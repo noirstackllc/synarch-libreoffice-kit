@@ -64,9 +64,9 @@ export function auditBytes(bytes, location, options = privacyOptions()) {
       if (match[0].startsWith('/home/eric/') && location.endsWith('/schart/ui/steppedlinesdlg.ui')) continue; // Upstream Glade comment.
       fail(location, 'personal home path');
     }
-    if (/(?:^|[\r\n])Vendor=(?!DeepSeek(?:\r?\n|$))[^\r\n]+/.test(text)
-      || /oor:name="ooVendor"><value>(?!DeepSeek<)[^<]+<\/value>/.test(text)) fail(location, 'non-public vendor');
-    if (/github\.com\/deepseek-harness\/deepseek-harness(?:\/|\b)/.test(text)) fail(location, 'internal application link');
+    if (/(?:^|[\r\n])Vendor=(?!Synarch(?:\r?\n|$))[^\r\n]+/.test(text)
+      || /oor:name="ooVendor"><value>(?!Synarch<)[^<]+<\/value>/.test(text)) fail(location, 'non-public vendor');
+    if (/github\.com\/[^/\s]+\/internal-application(?:\/|\b)/.test(text)) fail(location, 'internal application link');
   };
   for (let offset = 0; offset < bytes.length; offset += 1024 * 1024) {
     const chunk = bytes.subarray(offset, offset + 1024 * 1024 + 16384);

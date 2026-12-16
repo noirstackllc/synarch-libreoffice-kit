@@ -27,7 +27,7 @@ test('known credentials and personal paths fail without disclosing matched value
   }
   assert.throws(() => auditBytes(Buffer.from('Vendor=private-builder\n'), 'versionrc', options), /vendor/);
   assert.throws(() => auditBytes(Buffer.from('build identity private-builder'), 'payload', { ...options, identifiers: ['private-builder'] }), /identity/);
-  assert.doesNotThrow(() => auditBytes(Buffer.from('Vendor=DeepSeek\n'), 'versionrc', options));
+  assert.doesNotThrow(() => auditBytes(Buffer.from('Vendor=Synarch\n'), 'versionrc', options));
 });
 
 test('binary chunk boundaries and embedded private keys are checked, format constants are allowed', () => {
@@ -55,7 +55,7 @@ test('npm archives reject ownership, private files, duplicate paths and internal
   assert.throws(() => check({}, { uid: 501, uname: 'private-builder' }), /ownership/);
   assert.throws(() => check({ 'package/.npmrc': 'config' }), /private file/);
   assert.throws(() => check({ 'package/._worker': 'metadata' }), /private file/);
-  assert.throws(() => check({ 'package/README.md': 'https://github.com/deepseek-harness/deepseek-harness/tree/private' }), /internal application link/);
+  assert.throws(() => check({ 'package/README.md': 'https://github.com/noirstackllc/internal-application/tree/private' }), /internal application link/);
   const entry = tarFixture({ 'package/worker': 'engine' }).subarray(0, 1024);
   assert.throws(() => visitTar(Buffer.concat([entry, entry, Buffer.alloc(1024)]), () => {}), /Duplicate/);
 });

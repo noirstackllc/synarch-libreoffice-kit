@@ -474,7 +474,7 @@ test('npm legacy transfer handling still rejects private inner contents and repo
   legacyCandidate(candidate, { 'package/worker': '/Users/private-builder/source' });
   const { directory, env, release, evidence, save } = candidate;
   const adapter = join(directory, tarballName(kitManifest()));
-  writeFileSync(adapter, npmFixture(kitManifest(), { 'package/README.md': 'https://github.com/deepseek-harness/deepseek-harness/' }));
+  writeFileSync(adapter, npmFixture(kitManifest(), { 'package/README.md': 'https://github.com/noirstackllc/internal-application/' }));
   for (const platform of evidence.platforms) {
     if (platform.wasm) platform.wasm.adapter.sha256 = sha256(adapter);
     if (platform.native) platform.native.adapter.sha256 = sha256(adapter);

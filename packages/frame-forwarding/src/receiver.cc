@@ -1175,7 +1175,7 @@ napi_value create(napi_env env, napi_callback_info info) {
     if (max_bytes > value->budget->limit) return fail(env, "Channel budget exceeds shared frame-forwarding budget");
     value->endpoint.pid = process_id(); value->endpoint.token = token();
 #if defined(__APPLE__)
-    value->endpoint.name = "ai.deepseek.render." + token();
+    value->endpoint.name = "ai.synarch render." + token();
 #else
     value->endpoint.name = "\\\\.\\pipe\\dsh-render-" + token();
 #endif

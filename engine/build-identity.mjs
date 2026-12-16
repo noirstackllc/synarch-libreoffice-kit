@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
-export const buildVendor = 'DeepSeek';
+export const buildVendor = 'Synarch';
 const compilerFlagKeys = ['CFLAGS', 'CXXFLAGS', 'OBJCFLAGS', 'OBJCXXFLAGS', 'ENVCFLAGS', 'ENVCFLAGSCXX'];
 
 /** Map the most specific paths first, including external build directories. */

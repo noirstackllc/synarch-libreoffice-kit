@@ -70,7 +70,7 @@ export function stageNative({ platform, core, build, repo = root }) {
   copyFileSync(join(build, `dsoffice${targets[platform].os === 'win32' ? '.exe' : ''}`), join(dir, prebuild.engine.executable));
   if (targets[platform].os !== 'win32') chmodSync(join(dir, prebuild.engine.executable), 0o755);
   copyFileSync(join(core, 'COPYING.MPL'), join(dir, 'licenses/LibreOffice-MPL-2.0.txt'));
-  copyFileSync(join(repo, 'NOTICE'), join(dir, 'licenses/DeepSeek-Harness-MIT.txt'));
+  copyFileSync(join(repo, 'NOTICE'), join(dir, 'licenses/Synarch-Harness-MIT.txt'));
   const combinedLicense = join(build, 'workdir/CustomTarget/readlicense_oo/license/LICENSE.html');
   assert(existsSync(combinedLicense), 'Core build has not generated its dependency license notices');
   copyFileSync(combinedLicense, join(dir, 'licenses/LibreOffice-third-party.html'));
@@ -137,7 +137,7 @@ export function stageNative({ platform, core, build, repo = root }) {
     licenses: [
       ...webgpuLicenses,
       { component: 'LibreOffice', spdx: 'MPL-2.0', path: 'licenses/LibreOffice-MPL-2.0.txt' },
-      { component: 'DeepSeek Harness', spdx: 'MIT', path: 'licenses/DeepSeek-Harness-MIT.txt' },
+      { component: 'Synarch Harness', spdx: 'MIT', path: 'licenses/Synarch-Harness-MIT.txt' },
       { component: 'LibreOffice bundled dependencies', spdx: 'LicenseRef-LibreOffice-Third-Party', path: 'licenses/LibreOffice-third-party.html' },
     ],
     files: Object.fromEntries(['bin', 'program', 'sources', 'licenses'].flatMap(inventory)),

@@ -99,7 +99,7 @@ for (const platform of ['win32-x64', 'win32-arm64', 'darwin-arm64', 'linux-arm64
     const { directory, put } = fixture(t);
     const discarded = [`${resources}/registry/xsltfilter.xcd`, `${notices}/CREDITS.fodt`,
       ...['wordml', 'spreadsheetml', 'uof', 'docbook', 'xhtml'].map(name => `${resources}/xslt/import/${name}/filter.xsl`)];
-    const kept = [`${program}/library`, 'licenses/LibreOffice-MPL-2.0.txt', 'licenses/DeepSeek-Harness-MIT.txt',
+    const kept = [`${program}/library`, 'licenses/LibreOffice-MPL-2.0.txt', 'licenses/Synarch-Harness-MIT.txt',
       `${resources}/registry/main.xcd`, `${resources}/registry/writer.xcd`, `${resources}/registry/calc.xcd`,
       `${resources}/registry/impress.xcd`, `${resources}/filter/ooxml.xcu`, `${resources}/filter/msword.xcu`,
       `${resources}/filter/msexcel.xcu`, `${resources}/filter/mspowerpoint.xcu`, `${resources}/filter/pdf.xcu`];

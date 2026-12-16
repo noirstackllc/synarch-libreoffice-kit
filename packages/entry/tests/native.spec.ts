@@ -186,7 +186,7 @@ describe('native font profiles', () => {
 describe('native helper environment', () => {
   it('excludes credentials and inherited loader overrides', () => {
     expect(nativeEnvironment('/private/profile', '/installed/program',
-      { PATH: '/usr/bin', LANG: 'en_US.UTF-8', HOME: '/real/home', DEEPSEEK_API_KEY: 'fixture', OPENAI_API_KEY: 'fixture', NODE_OPTIONS: '--inspect', DYLD_INSERT_LIBRARIES: '/fixture' },
+      { PATH: '/usr/bin', LANG: 'en_US.UTF-8', HOME: '/real/home', SYNARCH_API_KEY: 'fixture', OPENAI_API_KEY: 'fixture', NODE_OPTIONS: '--inspect', DYLD_INSERT_LIBRARIES: '/fixture' },
       'darwin')).toEqual({
       PATH: '/usr/bin', LANG: 'en_US.UTF-8', HOME: '/private/profile', USERPROFILE: '/private/profile',
       TMPDIR: '/private/profile', TMP: '/private/profile', TEMP: '/private/profile',

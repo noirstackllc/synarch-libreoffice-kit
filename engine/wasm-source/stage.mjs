@@ -40,7 +40,7 @@ try {
   for (const name of ['assets', 'sources', 'licenses']) mkdirSync(join(destination, name), { recursive: true });
   for (const name of readdirSync(paths.bundle)) copyFileSync(join(paths.bundle, name), join(destination, 'assets', name));
   for (const name of ['LICENSE', 'NOTICE']) copyFileSync(join(paths.build, 'instdir', name), join(destination, 'licenses', name));
-  copyFileSync(join(root, 'NOTICE'), join(destination, 'licenses/DeepSeek-Harness-MIT.txt'));
+  copyFileSync(join(root, 'NOTICE'), join(destination, 'licenses/Synarch-Harness-MIT.txt'));
   // Preserve repository-relative imports in the corresponding-source recipe.
   const sourceFiles = ['engine/document-operations.hxx', 'engine/build-identity.mjs', 'engine/ui-resource-policy.mjs', 'scripts/minimize-ui-resources.py', 'docs/ui-resources.md', 'engine/core-source.mjs',
     ...['source.json', 'source.mjs', 'autogen.input', 'lok.cxx', 'build.mjs', 'stage.mjs', 'slim.mjs',
@@ -72,7 +72,7 @@ try {
       files: Object.keys(files).filter(name => name.startsWith('sources/')) },
     licenses: [
       { component: 'LibreOffice', spdx: 'MPL-2.0', path: 'licenses/LICENSE' },
-      { component: 'DeepSeek Harness portions', spdx: 'MIT', path: 'licenses/DeepSeek-Harness-MIT.txt' },
+      { component: 'Synarch Harness portions', spdx: 'MIT', path: 'licenses/Synarch-Harness-MIT.txt' },
       { component: 'LibreOffice third-party notices', spdx: 'LicenseRef-LibreOffice-Notices', path: 'licenses/NOTICE' },
     ],
   };

@@ -53,7 +53,7 @@ int other_producer(const char* tx, uint32_t version, uint32_t capabilities) {
 Endpoint published() {
   Endpoint endpoint{process_id(), hex(32), ""};
 #if defined(__APPLE__)
-  endpoint.name = "ai.deepseek.render." + hex(32);
+  endpoint.name = "ai.synarch render." + hex(32);
 #else
   endpoint.name = "\\\\.\\pipe\\dsh-render-" + hex(32);
 #endif

@@ -4,7 +4,7 @@
      /// @see lok::Document::setColorPreviewState().
      void (*setColorPreviewState) (LibreOfficeKitDocument* pThis, int nId, bool nEnabled);
  
-+    // DeepSeek Kit: synchronously calculate every formula; return zero on failure.
++    // Synarch Kit: synchronously calculate every formula; return zero on failure.
 +    int (*calculateAll)(LibreOfficeKitDocument* pThis);
 +
  #endif // defined LOK_USE_UNSTABLE_API || defined LIBO_INTERNAL_ONLY
