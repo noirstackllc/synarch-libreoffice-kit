@@ -1,15 +1,25 @@
 # @synarch-ai/libreoffice-kit
 
-**Synarch Office engine layer by Noir Stack LLC.**
+**A font-aware Office document engine for Node.js.**
 
-## Project links
+`@synarch-ai/libreoffice-kit` is the Synarch Office engine layer developed by **Noir Stack LLC**. It packages a reduced, application-oriented LibreOffice runtime with Node.js APIs for document conversion, rendering, spreadsheet recalculation, and native Office document editing.
 
-- **Website:** [noirstack.com](https://noirstack.com)
-- **GitHub:** [noirstackllc/synarch-libreoffice-kit](https://github.com/noirstackllc/synarch-libreoffice-kit)
-- **GitLab:** [noirstackllc/synarch-libreoffice-kit](https://git.noirstack.com/noirstackllc/synarch-libreoffice-kit)
-- **npm:** [@synarch-ai/libreoffice-kit](https://www.npmjs.com/package/@synarch-ai/libreoffice-kit)
-- **Releases:** [GitHub Releases](https://github.com/noirstackllc/synarch-libreoffice-kit/releases) · [Noir Stack releases index](https://noirstack.com/releases)
-- **Issues:** [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues) · [GitLab Issues](https://git.noirstack.com/noirstackllc/synarch-libreoffice-kit/-/issues)
+The package is designed for applications that need reliable document processing without distributing or managing a full desktop LibreOffice installation.
+
+It supports native platform engines and an optional portable WebAssembly engine, with configurable font discovery, font substitution, resource limits, and runtime selection.
+
+## Project Links
+
+| Resource | Link |
+|---|---|
+| Website | [Noir Stack](https://noirstack.com/) |
+| GitHub | [synarch-libreoffice-kit](https://github.com/noirstackllc/synarch-libreoffice-kit) |
+| GitLab | [synarch-libreoffice-kit](https://git.noirstack.com/noirstackllc/synarch-libreoffice-kit) |
+| npm | [@synarch-ai/libreoffice-kit](https://www.npmjs.com/package/@synarch-ai/libreoffice-kit) |
+| Releases | [GitHub Releases](https://github.com/noirstackllc/synarch-libreoffice-kit/releases) |
+| Issues | [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues) |
+| Upgrade Guide | [Upgrading to alpha6](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/docs/upgrading-alpha6.md) |
+
 
 Convert, recalculate, and directly render local Office documents with prebuilt LibreOffice engines. Use the same API in a server, desktop application, or document-processing job, with configurable fonts, cancellation, and resource limits.
 
