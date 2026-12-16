@@ -49,5 +49,8 @@
     "url": "https://github.com/noirstackllc/synarch-libreoffice-kit"
   },
   "homepage": "https://github.com/noirstackllc/synarch-libreoffice-kit",
-  "author": "Hira Barton"
+  "author": "Hira Barton",
+  "bugs": {
+    "url": "https://github.com/noirstackllc/synarch-libreoffice-kit/issues"
+  }
 }

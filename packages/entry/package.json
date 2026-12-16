@@ -136,5 +136,8 @@
   "scripts": {
     "prepack": "node ../frame-forwarding/scripts/stage.mjs"
   },
-  "author": "Hira Barton"
+  "author": "Hira Barton",
+  "bugs": {
+    "url": "https://github.com/noirstackllc/synarch-libreoffice-kit/issues"
+  }
 }

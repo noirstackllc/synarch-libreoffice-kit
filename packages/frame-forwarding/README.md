@@ -1,5 +1,14 @@
 # Frame forwarding SDK
 
+## Project links
+
+- **Website:** [noirstack.com](https://noirstack.com)
+- **GitHub:** [noirstackllc/synarch-libreoffice-kit](https://github.com/noirstackllc/synarch-libreoffice-kit)
+- **npm:** [@synarch-ai/libreoffice-kit](https://www.npmjs.com/package/@synarch-ai/libreoffice-kit)
+- **Releases:** [GitHub Releases](https://github.com/noirstackllc/synarch-libreoffice-kit/releases) · [Noir Stack releases index](https://noirstack.com/releases)
+- **Issues:** [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues)
+
+
 The `@synarch-ai/libreoffice-kit/frame-forwarding` package connects an authorized native producer to Electron Main without routing pixels through the Synarch host. This public Kit subpath contains Node/TypeScript producer and receiver APIs backed by the same Electron-independent C/C++ SDK. Its payload includes explicitly listed C/C++ build sources; source globs and source maps are excluded. macOS uses IOSurface with Mach port transfer; Windows uses D3D11 shared NT handles and an owner-only named pipe. Separate browser and Electron subpaths provide presentation and texture ownership; consumers own authorization and application commands.
 
 Installing Kit with `--omit=optional` provides the SDK without Office engines or the Windows Office pipe dependency Koffi. Normal installation retains both optional dependency selections. Neither SDK installation nor SDK communication compiles or downloads binaries.

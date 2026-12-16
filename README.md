@@ -8,6 +8,14 @@ kind: "package-library"
 
 **Synarch Office engine layer by Noir Stack LLC.**
 
+## Project links
+
+- **Website:** [noirstack.com](https://noirstack.com)
+- **GitHub:** [noirstackllc/synarch-libreoffice-kit](https://github.com/noirstackllc/synarch-libreoffice-kit)
+- **npm:** [@synarch-ai/libreoffice-kit](https://www.npmjs.com/package/@synarch-ai/libreoffice-kit)
+- **Releases:** [GitHub Releases](https://github.com/noirstackllc/synarch-libreoffice-kit/releases) · [Noir Stack releases index](https://noirstack.com/releases)
+- **Issues:** [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues)
+
 ## Current goal
 
 **Font-friendly Office conversion, rendering, and native editing in Node.js.** `0.2.5` provides persistent DOCX, XLSX, and PPTX editing with optional native Skia Graphite rendering alongside format conversion, spreadsheet recalculation, the CLI, direct PNG rendering, and shared converter-factory font caches.

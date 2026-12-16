@@ -2,6 +2,14 @@
 
 **Synarch Office engine layer by Noir Stack LLC.**
 
+## Project links
+
+- **Website:** [noirstack.com](https://noirstack.com)
+- **GitHub:** [noirstackllc/synarch-libreoffice-kit](https://github.com/noirstackllc/synarch-libreoffice-kit)
+- **npm:** [@synarch-ai/libreoffice-kit](https://www.npmjs.com/package/@synarch-ai/libreoffice-kit)
+- **Releases:** [GitHub Releases](https://github.com/noirstackllc/synarch-libreoffice-kit/releases) · [Noir Stack releases index](https://noirstack.com/releases)
+- **Issues:** [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues)
+
 Convert, recalculate, and directly render local Office documents with prebuilt LibreOffice engines. Use the same API in a server, desktop application, or document-processing job, with configurable fonts, cancellation, and resource limits.
 
 The conversion and native preview entry points can run together in one process, in either initialization order.
@@ -157,7 +165,7 @@ For reproducible comparisons, use identical documents, fonts, DPI, and limits; W
 
 ## Source and license
 
-This package is licensed under [MPL-2.0](LICENSE). The engine packages include `prebuilds.json` integrity inventories, corresponding source recipes and patches in `sources/`, and third-party redistribution notices in `licenses/`.
+This package is licensed under [MPL-2.0](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/entry/LICENSE). The engine packages include `prebuilds.json` integrity inventories, corresponding source recipes and patches in `sources/`, and third-party redistribution notices in `licenses/`.
 
 ## Limitations
 
@@ -170,8 +178,8 @@ This package is licensed under [MPL-2.0](LICENSE). The engine packages include `
 
 ## Frame forwarding SDK
 
-`@synarch-ai/libreoffice-kit/frame-forwarding` provides the standalone Node producer/receiver and C/C++ SDK for macOS and Windows x64/ARM64. Install with `--omit=optional` when LibreOffice engines are not needed. All four addons and static libraries ship in the main Kit package. `./frame-forwarding/sdk` describes source and library paths, and `./frame-forwarding/verify` checks complete SDK payloads. Installation and normal runtime do not compile or download native code. See the [SDK documentation](../frame-forwarding/README.md) for ownership and explicit diagnostic builds.
+`@synarch-ai/libreoffice-kit/frame-forwarding` provides the standalone Node producer/receiver and C/C++ SDK for macOS and Windows x64/ARM64. Install with `--omit=optional` when LibreOffice engines are not needed. All four addons and static libraries ship in the main Kit package. `./frame-forwarding/sdk` describes source and library paths, and `./frame-forwarding/verify` checks complete SDK payloads. Installation and normal runtime do not compile or download native code. See the [SDK documentation](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/frame-forwarding/README.md) for ownership and explicit diagnostic builds.
 
 ---
 
-© 2026 Hira Barton. Synarch fork modifications are licensed to Noir Stack LLC under [MPL-2.0](LICENSE). Third-party attribution and notices are preserved in [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+© 2026 Hira Barton. Synarch fork modifications are licensed to Noir Stack LLC under [MPL-2.0](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/entry/LICENSE). Third-party attribution and notices are preserved in [NOTICE](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/entry/NOTICE) and [THIRD-PARTY-NOTICES.md](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/THIRD-PARTY-NOTICES.md).
