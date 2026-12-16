@@ -47,7 +47,7 @@ export function publicFrameForwardingSdkBuildReceipt(receipt) {
   const mappings = [
     [argument('-S'), '/syn-sdk'],
     [build && posix.dirname(build.replaceAll('\\', '/')), '/syn-build'],
-    [definition('DSH_DAWN_SOURCE_DIR'), '/dawn'],
+    [definition('SYN_DAWN_SOURCE_DIR'), '/dawn'],
     [definition('CMAKE_INSTALL_PREFIX'), '/syn-install'],
     [definition('Python3_EXECUTABLE'), 'python3'],
   ];

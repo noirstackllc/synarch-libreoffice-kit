@@ -18,11 +18,11 @@ test('failed handle delivery returns budget while displayed frames survive recei
   });
   const output = join(temporary, 'prebuilds', `win32-${process.arch}`);
   await mkdir(output, { recursive: true });
-  const nodeInclude = process.env.DSH_NODE_INCLUDE, nodeLib = process.env.DSH_NODE_LIB;
+  const nodeInclude = process.env.SYN_NODE_INCLUDE, nodeLib = process.env.SYN_NODE_LIB;
   assert.ok(nodeInclude && nodeLib, 'Receiver fault fixture requires the native build Node headers and import library');
   const build = spawnSync('cl', [
     '/nologo', '/std:c++17', '/O2', '/EHsc', '/MD', '/D_WIN32_WINNT=0x0602', '/Iinclude', '/Isrc', `/I${nodeInclude}`,
-    '/DNAPI_VERSION=8', '/DNODE_GYP_MODULE_NAME=dsh_frame_forwarding', '/LD',
+    '/DNAPI_VERSION=8', '/DNODE_GYP_MODULE_NAME=syn_frame_forwarding', '/LD',
     'test/receiver-fault.cc', 'src/node-producer.cc', 'src/producer.cc', 'src/transport.cc', 'src/win-delay-load.cc',
     `/Fo${temporary}/`, '/link', '/DELAYLOAD:node.exe', 'delayimp.lib', `/OUT:${join(output, 'frame-forwarding.node')}`,
     nodeLib, 'd3d11.lib', 'dxgi.lib', 'advapi32.lib', 'bcrypt.lib', 'user32.lib', 'gdi32.lib', 'comctl32.lib', 'ole32.lib', 'windowscodecs.lib',

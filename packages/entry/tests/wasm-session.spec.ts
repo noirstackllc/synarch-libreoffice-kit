@@ -24,13 +24,13 @@ module.exports=async options=>{
   UTF8ToString(){return 'session engine failure'},
   PThread:{terminateAllThreads(){record('terminate')}},
   ccall(name,ret,types,args){record(name,args);
-   if(name==='dsh_lok_error')return 16;
+   if(name==='syn_lok_error')return 16;
    if(name==='malloc')return behavior.allocationFails?0:256;
-   if(name==='dsh_pdf_open')return behavior.pdfOpenFails?0:3;
-   if(name==='dsh_lok_initialize')return 1;
-   if(name==='dsh_lok_document_load')return 2;
-   if(name==='dsh_lok_document_command')return behavior.commandFails?0:1;
-   if(name==='dsh_lok_pump'){
+   if(name==='syn_pdf_open')return behavior.pdfOpenFails?0:3;
+   if(name==='syn_lok_initialize')return 1;
+   if(name==='syn_lok_document_load')return 2;
+   if(name==='syn_lok_document_command')return behavior.commandFails?0:1;
+   if(name==='syn_lok_pump'){
     pumps++;
     if(behavior.pumpFails)return -1;
     if(pumps===(behavior.idleAfter??1))options.dshOnCallback(16,JSON.stringify({commandName:'.uno:ReportWhenIdle',idleID:'node-raster'}));
@@ -64,8 +64,8 @@ it('ignores unrelated callbacks, pumps queued work across turns, and tears down 
   const f = await fixture({ idleAfter: 10, pauseFirstPump: true })
   await f.run(async session => { await session.idle(); expect(session.missingFonts).toEqual([]) })
   const calls = await f.calls()
-  expect(calls.filter(([name]) => name === 'dsh_lok_pump')).toHaveLength(10)
-  expect(calls.slice(-3).map(([name]) => name)).toEqual(['dsh_lok_document_destroy', 'dsh_lok_destroy', 'terminate'])
+  expect(calls.filter(([name]) => name === 'syn_lok_pump')).toHaveLength(10)
+  expect(calls.slice(-3).map(([name]) => name)).toEqual(['syn_lok_document_destroy', 'syn_lok_destroy', 'terminate'])
 })
 it.each([
   [{ commandFails: true }, /session engine failure/],
@@ -74,22 +74,22 @@ it.each([
 ] as const)('rejects failed or unresponsive raster idle barriers and releases the document %j', async (behavior, message) => {
   const f = await fixture(behavior)
   await expect(f.run(session => session.idle())).rejects.toThrow(message)
-  expect((await f.calls()).slice(-3).map(([name]) => name)).toEqual(['dsh_lok_document_destroy', 'dsh_lok_destroy', 'terminate'])
+  expect((await f.calls()).slice(-3).map(([name]) => name)).toEqual(['syn_lok_document_destroy', 'syn_lok_destroy', 'terminate'])
 })
 it('mounts complete PDF fonts before opening and lets immutable PDF sessions skip the Office idle pump', async () => {
   const f = await fixture({ extension: 'pdf', preloadFonts: true })
   await f.run(async session => { expect(session.pdf).toBe(true); await session.idle() })
-  const calls = await f.calls(), opened = calls.findIndex(([name]) => name === 'dsh_pdf_open')
+  const calls = await f.calls(), opened = calls.findIndex(([name]) => name === 'syn_pdf_open')
   expect(calls.slice(0, opened).find(([name, path]) => name === 'write' && String(path).startsWith('/usr/share/fonts/syn-pdfium/')))
     .toEqual(['write', expect.stringMatching(/^\/usr\/share\/fonts\/syn-pdfium\/.*\.otf$/), 36])
-  expect(calls.some(([name]) => name === 'dsh_lok_pump' || name === 'dsh_lok_initialize')).toBe(false)
-  expect(calls.slice(-2).map(([name]) => name)).toEqual(['dsh_pdf_destroy', 'terminate'])
+  expect(calls.some(([name]) => name === 'syn_lok_pump' || name === 'syn_lok_initialize')).toBe(false)
+  expect(calls.slice(-2).map(([name]) => name)).toEqual(['syn_pdf_destroy', 'terminate'])
 })
 it.each([{ allocationFails: true }, { pdfOpenFails: true }])('releases PDF input memory and workers if open fails %j', async behavior => {
   const f = await fixture({ extension: 'pdf', ...behavior })
   await expect(f.run(() => { throw new Error('Must never receive an unopened PDF') })).rejects.toThrow(/session engine failure/)
   const calls = await f.calls()
   if ('pdfOpenFails' in behavior) expect(calls.some(([name, pointer]) => name === 'free' && pointer === 256)).toBe(true)
-  expect(calls.some(([name]) => name === 'dsh_pdf_destroy')).toBe(false)
+  expect(calls.some(([name]) => name === 'syn_pdf_destroy')).toBe(false)
   expect(calls.at(-1)).toEqual(['terminate'])
 })

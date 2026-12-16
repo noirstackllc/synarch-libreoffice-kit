@@ -21,8 +21,8 @@
 #include <vcl/svapp.hxx>
 #include <vcl/virdev.hxx>
 #ifdef SK_GRAPHITE
-#include <skia/dsh_graphite.hxx>
-#include <skia/dsh_ganesh.hxx>
+#include <skia/syn_graphite.hxx>
+#include <skia/syn_ganesh.hxx>
 #endif
 #include <algorithm>
 #include <chrono>
@@ -213,7 +213,7 @@ struct Player {
 };
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT void* dsh_native_slideshow_create(LibreOfficeKitDocument* document, int width, int height, int part)
+extern "C" SAL_DLLPUBLIC_EXPORT void* syn_native_slideshow_create(LibreOfficeKitDocument* document, int width, int height, int part)
 {
     SolarMutexGuard guard;
     if (!document || width < 1 || height < 1 || width > 4096 || height > 4096) throw std::runtime_error("Invalid slideshow size");
@@ -221,12 +221,12 @@ extern "C" SAL_DLLPUBLIC_EXPORT void* dsh_native_slideshow_create(LibreOfficeKit
     player->display(part);
     return player.release();
 }
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_slideshow_destroy(void* player)
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_slideshow_destroy(void* player)
 {
     SolarMutexGuard guard;
     delete static_cast<Player*>(player);
 }
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_slideshow_control(void* pointer, int action, int argument)
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_slideshow_control(void* pointer, int action, int argument)
 {
     SolarMutexGuard guard;
     auto& player = *static_cast<Player*>(pointer);
@@ -238,13 +238,13 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_slideshow_control(void* pointer,
         default: throw std::runtime_error("Invalid slideshow action");
     }
 }
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_slideshow_resize(void* pointer, int width, int height)
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_slideshow_resize(void* pointer, int width, int height)
 {
     SolarMutexGuard guard;
     if (width < 1 || height < 1 || width > 4096 || height > 4096) throw std::runtime_error("Invalid slideshow size");
     static_cast<Player*>(pointer)->resize(width, height);
 }
-extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_slideshow_frame(void* pointer, unsigned char* pixels, int* part)
+extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_slideshow_frame(void* pointer, unsigned char* pixels, int* part)
 {
     SolarMutexGuard guard;
     auto& player = *static_cast<Player*>(pointer);
@@ -252,39 +252,39 @@ extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_slideshow_frame(void* pointer, un
     return player.ended ? 1 : 0;
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_slideshow_frame_rate(void* pointer, int framesPerSecond)
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_slideshow_frame_rate(void* pointer, int framesPerSecond)
 {
     beans::PropertyValue property; property.Name = "LOKPreferredFramesPerSecond";
     property.Value <<= static_cast<sal_Int32>(framesPerSecond);
     if (!static_cast<Player*>(pointer)->show->setProperty(property)) throw std::runtime_error("Unsupported native slideshow frame rate");
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_slideshow_state(void* pointer, int* part)
+extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_slideshow_state(void* pointer, int* part)
 {
     const auto& player = *static_cast<Player*>(pointer); *part = player.part;
     return player.ended ? 1 : 0;
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT double dsh_native_slideshow_delay(void* pointer)
+extern "C" SAL_DLLPUBLIC_EXPORT double syn_native_slideshow_delay(void* pointer)
 {
     return static_cast<Player*>(pointer)->nextUpdate;
 }
 
 // Prepare retained slideshow state before acquiring a transport surface. A
 // pending canvas update survives a missed credit and includes the final frame.
-extern "C" SAL_DLLPUBLIC_EXPORT bool dsh_native_slideshow_prepare(void* pointer, bool force)
+extern "C" SAL_DLLPUBLIC_EXPORT bool syn_native_slideshow_prepare(void* pointer, bool force)
 {
     SolarMutexGuard guard;
     return static_cast<Player*>(pointer)->advance(force);
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_slideshow_draw_bgra(void* pointer, unsigned char* pixels)
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_slideshow_draw_bgra(void* pointer, unsigned char* pixels)
 {
     SolarMutexGuard guard;
     static_cast<Player*>(pointer)->drawPixels(pixels, true);
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_slideshow_frame_bgra(void* pointer, unsigned char* pixels, int* part)
+extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_slideshow_frame_bgra(void* pointer, unsigned char* pixels, int* part)
 {
     SolarMutexGuard guard;
     auto& player = *static_cast<Player*>(pointer);
@@ -294,21 +294,21 @@ extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_slideshow_frame_bgra(void* pointe
 
 // The diagnostic uses the production player and its clock: four RGBA frames
 // before the click and at 100/500/1200 ms after starting the next effect.
-extern "C" SAL_DLLPUBLIC_EXPORT bool dsh_native_probe_slideshow(
+extern "C" SAL_DLLPUBLIC_EXPORT bool syn_native_probe_slideshow(
     LibreOfficeKitDocument* document, unsigned char* frames, int width, int height)
 {
     try {
-        std::unique_ptr<void, decltype(&dsh_native_slideshow_destroy)> player(
-            dsh_native_slideshow_create(document, width, height, 0), dsh_native_slideshow_destroy);
+        std::unique_ptr<void, decltype(&syn_native_slideshow_destroy)> player(
+            syn_native_slideshow_create(document, width, height, 0), syn_native_slideshow_destroy);
         int part = 0;
-        dsh_native_slideshow_frame(player.get(), frames, &part);
-        dsh_native_slideshow_control(player.get(), 0, 0);
+        syn_native_slideshow_frame(player.get(), frames, &part);
+        syn_native_slideshow_control(player.get(), 0, 0);
         const auto started = std::chrono::steady_clock::now();
         int index = 1;
         for (int milliseconds : {100, 500, 1200}) {
             auto* destination = frames + static_cast<size_t>(index++) * width * height * 4;
             do {
-                dsh_native_slideshow_frame(player.get(), destination, &part);
+                syn_native_slideshow_frame(player.get(), destination, &part);
                 std::this_thread::sleep_for(std::chrono::milliseconds(1));
             } while (std::chrono::steady_clock::now() - started < std::chrono::milliseconds(milliseconds));
         }
@@ -319,13 +319,13 @@ extern "C" SAL_DLLPUBLIC_EXPORT bool dsh_native_probe_slideshow(
 }
 
 #ifdef SK_GRAPHITE
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_slideshow_draw_ganesh(void* handle, const office_ganesh::Target* target)
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_slideshow_draw_ganesh(void* handle, const office_ganesh::Target* target)
 {
     SolarMutexGuard guard;
     static_cast<Player*>(handle)->drawGanesh(*target);
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_slideshow_ganesh(void* handle, const office_ganesh::Target* target, int* part)
+extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_slideshow_ganesh(void* handle, const office_ganesh::Target* target, int* part)
 {
     SolarMutexGuard guard;
     auto& player = *static_cast<Player*>(handle);
@@ -335,13 +335,13 @@ extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_slideshow_ganesh(void* handle, co
     return player.ended;
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_slideshow_draw_graphite(void* handle, WGPUTexture texture)
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_slideshow_draw_graphite(void* handle, WGPUTexture texture)
 {
     SolarMutexGuard guard;
     static_cast<Player*>(handle)->drawGraphite(texture);
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_slideshow_graphite(void* handle, WGPUTexture texture, int* part)
+extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_slideshow_graphite(void* handle, WGPUTexture texture, int* part)
 {
     SolarMutexGuard guard;
     auto& player = *static_cast<Player*>(handle);

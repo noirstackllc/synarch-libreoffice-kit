@@ -1,6 +1,6 @@
 // Graphite owns the rendering recorder; SYN supplies the actual WebGPU objects.
-#include <skia/dsh_graphite.hxx>
-#include <skia/dsh_ganesh.hxx>
+#include <skia/syn_graphite.hxx>
+#include <skia/syn_ganesh.hxx>
 #include <skia/gdiimpl.hxx>
 #include <skia/utils.hxx>
 #include <salgdi.hxx>

@@ -36,13 +36,13 @@ function fixture(extension: string, reply: EngineReply = {}) {
     switch (name) {
       case 'malloc': return 1024
       case 'free': return 0
-      case 'dsh_lok_error': return text('engine ABI failed')
-      case 'dsh_lok_document_type': return reply.type ?? (extension === 'xlsx' ? 1 : extension === 'pptx' ? 2 : 0)
-      case 'dsh_lok_document_parts': return reply.parts ?? 2
-      case 'dsh_lok_document_page_rectangles': return text('0,0,30,30;0,60,30,30')
-      case 'dsh_lok_document_part_info': return text(JSON.stringify({ name: Number(args[1]) === 0 ? 'Data' : 'Other',
+      case 'syn_lok_error': return text('engine ABI failed')
+      case 'syn_lok_document_type': return reply.type ?? (extension === 'xlsx' ? 1 : extension === 'pptx' ? 2 : 0)
+      case 'syn_lok_document_parts': return reply.parts ?? 2
+      case 'syn_lok_document_page_rectangles': return text('0,0,30,30;0,60,30,30')
+      case 'syn_lok_document_part_info': return text(JSON.stringify({ name: Number(args[1]) === 0 ? 'Data' : 'Other',
         visible: reply.hidden ? 0 : 1, rtllayout: 0, lastcolumn: 1, lastrow: 1 }))
-      case 'dsh_lok_document_command_values': {
+      case 'syn_lok_document_command_values': {
         const command = String(args[1])
         if (reply.zeroCommand !== undefined && command.startsWith(reply.zeroCommand)) return 0
         if (command === '.uno:AllPageSize') return text(JSON.stringify(reply.sizes ?? { parts: [{ width: 30, height: 30 }, { width: 30, height: 30 }] }))
@@ -52,7 +52,7 @@ function fixture(extension: string, reply: EngineReply = {}) {
         }))
         return text('{}')
       }
-      case 'dsh_lok_document_tile_mode': return 0
+      case 'syn_lok_document_tile_mode': return 0
       default: return 1
     }
   })
@@ -71,15 +71,15 @@ function fixture(extension: string, reply: EngineReply = {}) {
   return { render, call, outputDir }
 }
 
-it.each(['dsh_lok_document_initialize_rendering', 'dsh_lok_document_listen'])('does not inspect or paint a document after %s fails', async name => {
+it.each(['syn_lok_document_initialize_rendering', 'syn_lok_document_listen'])('does not inspect or paint a document after %s fails', async name => {
   const h = fixture('docx', { zeroCall: { name } })
   await expect(h.render()).rejects.toThrow('engine ABI failed')
-  expect(h.call.mock.calls.some(call => call[0] === 'dsh_lok_document_type')).toBe(false)
+  expect(h.call.mock.calls.some(call => call[0] === 'syn_lok_document_type')).toBe(false)
   expect(readdirSync(h.outputDir)).toEqual([])
 })
 
 it('surfaces the engine error when Writer geometry is unavailable', async () => {
-  const h = fixture('docx', { zeroCall: { name: 'dsh_lok_document_page_rectangles' } })
+  const h = fixture('docx', { zeroCall: { name: 'syn_lok_document_page_rectangles' } })
   await expect(h.render()).rejects.toThrow('engine ABI failed')
   expect(readdirSync(h.outputDir)).toEqual([])
 })
@@ -87,13 +87,13 @@ it('surfaces the engine error when Writer geometry is unavailable', async () => 
 it('rejects a mismatched imported document type before querying its geometry', async () => {
   const h = fixture('docx', { type: 1 })
   await expect(h.render()).rejects.toMatchObject({ code: 'invalid-document', message: expect.stringMatching(/unexpected document type/) })
-  expect(h.call.mock.calls.some(call => call[0] === 'dsh_lok_document_parts')).toBe(false)
+  expect(h.call.mock.calls.some(call => call[0] === 'syn_lok_document_parts')).toBe(false)
 })
 
 it.each([0, -1, 1.5, 100001])('rejects invalid part count %s before reading parts', async parts => {
   const h = fixture('pptx', { parts })
   await expect(h.render()).rejects.toMatchObject({ code: 'invalid-document', message: 'Invalid document part count.' })
-  expect(h.call.mock.calls.some(call => call[0] === 'dsh_lok_document_command_values')).toBe(false)
+  expect(h.call.mock.calls.some(call => call[0] === 'syn_lok_document_command_values')).toBe(false)
 })
 
 it.each([{}, { parts: [] }, { parts: [{ width: 30, height: 30 }] }])('rejects an incomplete slide size response %j', async sizes => {
@@ -117,24 +117,24 @@ it.each([false, true])('rejects %s hidden-sheet selection without creating outpu
 it('counts selected worksheets before attempting geometry or raster work', async () => {
   const h = fixture('xlsx')
   await expect(h.render({ maxPages: 1 })).rejects.toMatchObject({ code: 'output-too-large', message: expect.stringMatching(/worksheet count exceeds maxPages/) })
-  expect(h.call.mock.calls.some(call => call[0] === 'dsh_lok_document_part')).toBe(false)
+  expect(h.call.mock.calls.some(call => call[0] === 'syn_lok_document_part')).toBe(false)
 })
 
 it.each([
-  { zeroCall: { name: 'dsh_lok_document_part', occurrence: 1 } },
-  { zeroCall: { name: 'dsh_lok_document_part', occurrence: 2 } },
-  { zeroCall: { name: 'dsh_lok_document_viewport' } },
+  { zeroCall: { name: 'syn_lok_document_part', occurrence: 1 } },
+  { zeroCall: { name: 'syn_lok_document_part', occurrence: 2 } },
+  { zeroCall: { name: 'syn_lok_document_viewport' } },
   { zeroCommand: '.uno:SheetGeometryData' },
   { zeroCommand: '.uno:ViewRowColumnHeaders?' },
 ] satisfies EngineReply[])('does not publish a spreadsheet image after setup failure %j', async reply => {
   const h = fixture('xlsx', reply)
   await expect(h.render({ sheet: 'Data' })).rejects.toThrow('engine ABI failed')
-  expect(h.call.mock.calls.some(call => call[0] === 'dsh_lok_document_paint')).toBe(false)
+  expect(h.call.mock.calls.some(call => call[0] === 'syn_lok_document_paint')).toBe(false)
   expect(readdirSync(h.outputDir)).toEqual([])
 })
 
 it('releases raster memory and retains the engine failure when painting fails', async () => {
-  const h = fixture('docx', { zeroCall: { name: 'dsh_lok_document_paint' } })
+  const h = fixture('docx', { zeroCall: { name: 'syn_lok_document_paint' } })
   await expect(h.render()).rejects.toThrow('engine ABI failed')
   expect(h.call.mock.calls.filter(call => call[0] === 'free').map(call => call[3])).toContainEqual([1024])
   expect(readdirSync(h.outputDir)).toEqual([])
@@ -143,7 +143,7 @@ it('releases raster memory and retains the engine failure when painting fails', 
 it('stops before writing a PNG that would overflow the complete batch byte limit', async () => {
   const h = fixture('docx')
   await expect(h.render({}, 100)).rejects.toMatchObject({ code: 'output-too-large', message: 'PNG batch exceeds maxOutputBytes.' })
-  expect(h.call.mock.calls.filter(call => call[0] === 'dsh_lok_document_paint')).toHaveLength(2)
+  expect(h.call.mock.calls.filter(call => call[0] === 'syn_lok_document_paint')).toHaveLength(2)
   expect(readdirSync(h.outputDir)).toEqual(['page-0001.png'])
   expect(statSync(join(h.outputDir, 'page-0001.png')).size).toBeLessThanOrEqual(100)
 })

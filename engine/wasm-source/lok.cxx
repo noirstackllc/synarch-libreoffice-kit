@@ -1,7 +1,7 @@
 // The browser Worker owns one LibreOfficeKit instance and serializes all calls.
 // Pointers remain inside that worker's WebAssembly memory.
 
-#include "dsh_document_operations.hxx"
+#include "syn_document_operations.hxx"
 
 #include <cstdlib>
 #include <cstdio>
@@ -18,9 +18,9 @@
 #include <vcl/pdf/PDFBitmapType.hxx>
 
 extern "C" LibreOfficeKit* libreofficekit_hook_2(const char*, const char*);
-extern "C" bool dsh_lok_yield();
+extern "C" bool syn_lok_yield();
 
-EM_JS(void, dsh_lok_callback, (int type, const char* payload), {
+EM_JS(void, syn_lok_callback, (int type, const char* payload), {
     if (Module['dshOnCallback']) Module['dshOnCallback'](type, payload ? UTF8ToString(payload) : '');
 });
 
@@ -54,7 +54,7 @@ basegfx::B2DSize pdfPageSize(PdfDocument* pdf, int page)
 
 void editorCallback(int type, const char* payload, void*)
 {
-    dsh_lok_callback(type, payload);
+    syn_lok_callback(type, payload);
 }
 
 template <typename Result, typename Function>
@@ -88,7 +88,7 @@ extern "C" {
  * installPath names the virtual program directory; profileUrl is a file URL.
  * Returns null when initialization fails. The caller must not initialize twice.
  */
-LibreOfficeKit* dsh_lok_initialize(const char* installPath, const char* profileUrl)
+LibreOfficeKit* syn_lok_initialize(const char* installPath, const char* profileUrl)
 {
     return guarded([&] {
         // The owning Worker drives nonblocking event slices for editing sessions.
@@ -101,7 +101,7 @@ LibreOfficeKit* dsh_lok_initialize(const char* installPath, const char* profileU
 }
 
 /** Loads a virtual file URL with LOK options; returns null on load failure. */
-LibreOfficeKitDocument* dsh_lok_document_load(LibreOfficeKit* office, const char* url,
+LibreOfficeKitDocument* syn_lok_document_load(LibreOfficeKit* office, const char* url,
                                              const char* options)
 {
     return guarded([&] {
@@ -110,7 +110,7 @@ LibreOfficeKitDocument* dsh_lok_document_load(LibreOfficeKit* office, const char
 }
 
 /** Writes PDF to a virtual file URL; returns nonzero only when LOK reports success. */
-int dsh_lok_document_save_pdf(LibreOfficeKitDocument* document, const char* url,
+int syn_lok_document_save_pdf(LibreOfficeKitDocument* document, const char* url,
                               const char* filterOptions)
 {
     return guarded([&] {
@@ -119,70 +119,70 @@ int dsh_lok_document_save_pdf(LibreOfficeKitDocument* document, const char* url,
 }
 
 /** Export an editable snapshot in its original Office format. */
-int dsh_lok_document_save(LibreOfficeKitDocument* document, const char* url, const char* format)
+int syn_lok_document_save(LibreOfficeKitDocument* document, const char* url, const char* format)
 {
     return guarded([&] { return document->pClass->saveAs(document, url, format, "TakeOwnership"); }, 0);
 }
 
 /** Register the single owning Worker's document notifications. */
-int dsh_lok_document_listen(LibreOfficeKitDocument* document)
+int syn_lok_document_listen(LibreOfficeKitDocument* document)
 {
     return guarded([&] { document->pClass->registerCallback(document, editorCallback, nullptr); return 1; }, 0);
 }
 
 /** Process pending VCL events and timers without blocking the Worker message loop. */
-int dsh_lok_pump()
+int syn_lok_pump()
 {
-    return guarded([&] { return dsh_lok_yield() ? 1 : 0; }, -1);
+    return guarded([&] { return syn_lok_yield() ? 1 : 0; }, -1);
 }
 
-int dsh_lok_document_key(LibreOfficeKitDocument* document, int type, int character, int key)
+int syn_lok_document_key(LibreOfficeKitDocument* document, int type, int character, int key)
 {
     return guarded([&] { document->pClass->postKeyEvent(document, type, character, key); return 1; }, 0);
 }
 
-int dsh_lok_document_mouse(LibreOfficeKitDocument* document, int type, int x, int y,
+int syn_lok_document_mouse(LibreOfficeKitDocument* document, int type, int x, int y,
                            int count, int buttons, int modifiers)
 {
     return guarded([&] { document->pClass->postMouseEvent(document, type, x, y, count, buttons, modifiers); return 1; }, 0);
 }
 
-int dsh_lok_document_composition(LibreOfficeKitDocument* document, int type, const char* text)
+int syn_lok_document_composition(LibreOfficeKitDocument* document, int type, const char* text)
 {
     return guarded([&] { document->pClass->postWindowExtTextInputEvent(document, 0, type, text); return 1; }, 0);
 }
 
-int dsh_lok_document_command(LibreOfficeKitDocument* document, const char* command, const char* arguments)
+int syn_lok_document_command(LibreOfficeKitDocument* document, const char* command, const char* arguments)
 {
     return guarded([&] { document->pClass->postUnoCommand(document, command, arguments, true); return 1; }, 0);
 }
 
-char* dsh_lok_document_command_values(LibreOfficeKitDocument* document, const char* command)
+char* syn_lok_document_command_values(LibreOfficeKitDocument* document, const char* command)
 {
     return guarded([&] { return document->pClass->getCommandValues(document, command); }, static_cast<char*>(nullptr));
 }
 
-int dsh_lok_document_paste(LibreOfficeKitDocument* document, const char* mime, const char* text, int size)
+int syn_lok_document_paste(LibreOfficeKitDocument* document, const char* mime, const char* text, int size)
 {
     return guarded([&] { return document->pClass->paste(document, mime, text, size); }, false) ? 1 : 0;
 }
 
-char* dsh_lok_document_selection(LibreOfficeKitDocument* document)
+char* syn_lok_document_selection(LibreOfficeKitDocument* document)
 {
     return guarded([&] { return document->pClass->getTextSelection(document, "text/plain;charset=utf-8", nullptr); }, static_cast<char*>(nullptr));
 }
 
-int dsh_lok_document_part(LibreOfficeKitDocument* document, int part)
+int syn_lok_document_part(LibreOfficeKitDocument* document, int part)
 {
     return guarded([&] { document->pClass->setPart(document, part); return 1; }, 0);
 }
 
-char* dsh_lok_document_part_name(LibreOfficeKitDocument* document, int part)
+char* syn_lok_document_part_name(LibreOfficeKitDocument* document, int part)
 {
     return guarded([&] { return document->pClass->getPartName(document, part); }, static_cast<char*>(nullptr));
 }
 
-int dsh_lok_document_viewport(LibreOfficeKitDocument* document, int pixels, int twips,
+int syn_lok_document_viewport(LibreOfficeKitDocument* document, int pixels, int twips,
                              int x, int y, int width, int height)
 {
     return guarded([&] {
@@ -193,13 +193,13 @@ int dsh_lok_document_viewport(LibreOfficeKitDocument* document, int pixels, int 
 }
 
 /** Part metadata includes Calc's actual data area, visibility, and RTL layout. */
-char* dsh_lok_document_part_info(LibreOfficeKitDocument* document, int part)
+char* syn_lok_document_part_info(LibreOfficeKitDocument* document, int part)
 {
     return guarded([&] { return document->pClass->getPartInfo(document, part); }, static_cast<char*>(nullptr));
 }
 
 /** A capture view is separate from the user's active edit/IME view. */
-int dsh_lok_document_create_view(LibreOfficeKitDocument* document)
+int syn_lok_document_create_view(LibreOfficeKitDocument* document)
 {
     return guarded([&] {
         const int view = document->pClass->createView(document);
@@ -208,12 +208,12 @@ int dsh_lok_document_create_view(LibreOfficeKitDocument* document)
     }, -1);
 }
 
-int dsh_lok_document_get_view(LibreOfficeKitDocument* document)
+int syn_lok_document_get_view(LibreOfficeKitDocument* document)
 {
     return guarded([&] { return document->pClass->getView(document); }, -1);
 }
 
-int dsh_lok_document_set_view(LibreOfficeKitDocument* document, int view)
+int syn_lok_document_set_view(LibreOfficeKitDocument* document, int view)
 {
     return guarded([&] {
         if (view < 0) throw std::runtime_error("Invalid document view");
@@ -222,7 +222,7 @@ int dsh_lok_document_set_view(LibreOfficeKitDocument* document, int view)
     }, 0);
 }
 
-int dsh_lok_document_destroy_view(LibreOfficeKitDocument* document, int view)
+int syn_lok_document_destroy_view(LibreOfficeKitDocument* document, int view)
 {
     return guarded([&] {
         if (view < 0) throw std::runtime_error("Invalid document view");
@@ -232,7 +232,7 @@ int dsh_lok_document_destroy_view(LibreOfficeKitDocument* document, int view)
 }
 
 /** Initializes read-only Writer pages or normal Impress slides for tiled rendering. */
-int dsh_lok_document_initialize_rendering(LibreOfficeKitDocument* document)
+int syn_lok_document_initialize_rendering(LibreOfficeKitDocument* document)
 {
     return guarded([&] {
         document->pClass->initializeForRendering(document, "{\".uno:ShowBorderShadow\":{\"type\":\"boolean\",\"value\":\"false\"}}");
@@ -243,25 +243,25 @@ int dsh_lok_document_initialize_rendering(LibreOfficeKitDocument* document)
 }
 
 /** Returns a LibreOfficeKitDocumentType, or -1 when the query throws. */
-int dsh_lok_document_type(LibreOfficeKitDocument* document)
+int syn_lok_document_type(LibreOfficeKitDocument* document)
 {
     return guarded([&] { return document->pClass->getDocumentType(document); }, -1);
 }
 
 /** Returns the number of Impress slides, or -1 when the query throws. */
-int dsh_lok_document_parts(LibreOfficeKitDocument* document)
+int syn_lok_document_parts(LibreOfficeKitDocument* document)
 {
     return guarded([&] { return document->pClass->getParts(document); }, -1);
 }
 
 /** Returns owned Writer page rectangles in twips; free with the exported free function. */
-char* dsh_lok_document_page_rectangles(LibreOfficeKitDocument* document)
+char* syn_lok_document_page_rectangles(LibreOfficeKitDocument* document)
 {
     return guarded([&] { return document->pClass->getPartPageRectangles(document); }, static_cast<char*>(nullptr));
 }
 
 /** Writes the selected slide's twip dimensions into two wasm32 longs. */
-int dsh_lok_document_size(LibreOfficeKitDocument* document, int part, long* width, long* height)
+int syn_lok_document_size(LibreOfficeKitDocument* document, int part, long* width, long* height)
 {
     return guarded([&] {
         // Writer's part setter navigates to a page and moves its selection.
@@ -274,13 +274,13 @@ int dsh_lok_document_size(LibreOfficeKitDocument* document, int part, long* widt
 }
 
 /** Returns the LibreOfficeKitTileMode, or -1 when the query throws. */
-int dsh_lok_document_tile_mode(LibreOfficeKitDocument* document)
+int syn_lok_document_tile_mode(LibreOfficeKitDocument* document)
 {
     return guarded([&] { return document->pClass->getTileMode(document); }, -1);
 }
 
 /** Paints twip coordinates into a premultiplied RGBA/BGRA buffer; part -1 selects Writer. */
-int dsh_lok_document_paint(LibreOfficeKitDocument* document, unsigned char* buffer, int part,
+int syn_lok_document_paint(LibreOfficeKitDocument* document, unsigned char* buffer, int part,
                          int canvasWidth, int canvasHeight, int x, int y, int width, int height)
 {
     return guarded([&] {
@@ -294,7 +294,7 @@ int dsh_lok_document_paint(LibreOfficeKitDocument* document, unsigned char* buff
 }
 
 /** Export any supported format after synchronous calculation and CSV selection. */
-int dsh_lok_document_export(LibreOfficeKit* office, LibreOfficeKitDocument* document,
+int syn_lok_document_export(LibreOfficeKit* office, LibreOfficeKitDocument* document,
     const char* url, const char* format, const char* filterOptions, int calculate, const char* sheet)
 {
     return guarded([&] {
@@ -305,7 +305,7 @@ int dsh_lok_document_export(LibreOfficeKit* office, LibreOfficeKitDocument* docu
 }
 
 /** Open PDF directly in PDFium; never import it as an editable Draw document. */
-PdfDocument* dsh_pdf_open(const unsigned char* bytes, int length, const char* password)
+PdfDocument* syn_pdf_open(const unsigned char* bytes, int length, const char* password)
 {
     return guarded([&] {
         if (!bytes || length < 5 || std::memcmp(bytes, "%PDF-", 5) != 0)
@@ -320,7 +320,7 @@ PdfDocument* dsh_pdf_open(const unsigned char* bytes, int length, const char* pa
     }, static_cast<PdfDocument*>(nullptr));
 }
 
-int dsh_pdf_page_count(PdfDocument* pdf)
+int syn_pdf_page_count(PdfDocument* pdf)
 {
     return guarded([&] {
         if (!pdf || !pdf->document) throw std::runtime_error("Invalid PDF handle");
@@ -329,7 +329,7 @@ int dsh_pdf_page_count(PdfDocument* pdf)
 }
 
 /** Coordinates use int32 twips, consistent with the LOK raster ABI. */
-int dsh_pdf_page_size(PdfDocument* pdf, int page, int* width, int* height)
+int syn_pdf_page_size(PdfDocument* pdf, int page, int* width, int* height)
 {
     return guarded([&] {
         const auto size = pdfPageSize(pdf, page);
@@ -340,7 +340,7 @@ int dsh_pdf_page_size(PdfDocument* pdf, int page, int* width, int* height)
 }
 
 /** Paint an opaque white PDF page/crop as owned straight RGBA at the requested scale. */
-int dsh_pdf_paint(PdfDocument* pdf, unsigned char* buffer, int page, int canvasWidth,
+int syn_pdf_paint(PdfDocument* pdf, unsigned char* buffer, int page, int canvasWidth,
                   int canvasHeight, int x, int y, int width, int height)
 {
     return guarded([&] {
@@ -385,13 +385,13 @@ int dsh_pdf_paint(PdfDocument* pdf, unsigned char* buffer, int page, int canvasW
     }, 0);
 }
 
-int dsh_pdf_destroy(PdfDocument* pdf)
+int syn_pdf_destroy(PdfDocument* pdf)
 {
     return guarded([&] { delete pdf; return 1; }, 0);
 }
 
 /** Releases a document after conversion; returns zero when destruction throws. */
-int dsh_lok_document_destroy(LibreOfficeKitDocument* document)
+int syn_lok_document_destroy(LibreOfficeKitDocument* document)
 {
     return guarded([&] {
         document->pClass->destroy(document);
@@ -404,7 +404,7 @@ int dsh_lok_document_destroy(LibreOfficeKitDocument* document)
  * A null office reads shim exceptions after initialization or teardown failure.
  * Call before another operation; exception messages are limited to 4095 bytes.
  */
-char* dsh_lok_error(LibreOfficeKit* office)
+char* syn_lok_error(LibreOfficeKit* office)
 {
     if (lastError[0] != '\0') return copyLastError();
     auto* error = guarded([&] {
@@ -417,7 +417,7 @@ char* dsh_lok_error(LibreOfficeKit* office)
  * Releases the office after all documents are destroyed; returns zero on exception.
  * No later operations may use the office, including after destruction fails.
  */
-int dsh_lok_destroy(LibreOfficeKit* office)
+int syn_lok_destroy(LibreOfficeKit* office)
 {
     return guarded([&] {
         office->pClass->destroy(office);

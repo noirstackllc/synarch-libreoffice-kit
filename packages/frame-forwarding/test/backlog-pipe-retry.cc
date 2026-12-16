@@ -28,7 +28,7 @@ HANDLE WINAPI scripted_open(LPCSTR name, DWORD access, DWORD share, LPSECURITY_A
 #undef WaitNamedPipeA
 
 int main() {
-  using namespace dsh_frame_forwarding;
+  using namespace syn_frame_forwarding;
   Endpoint endpoint{process_id(), {}, "\\\\.\\pipe\\syn-backlog-retry-" + std::to_string(process_id())};
   auto server = CreateNamedPipeA(endpoint.name.c_str(), PIPE_ACCESS_DUPLEX | FILE_FLAG_FIRST_PIPE_INSTANCE,
     PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 4096, 4096, 0, nullptr);

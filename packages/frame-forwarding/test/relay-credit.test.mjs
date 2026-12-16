@@ -24,12 +24,12 @@ test('relay returns source credits independently of held presentation textures',
   await writeFile(join(temporary, 'relay-credit-receiver.inc'), receiver
     .replace('if (producer == display && keyed_mutex) return PresentationPath::shared_texture;', '')
     .replace(selection, 'return PresentationPath::cpu_relay;'));
-  assert.ok(process.env.DSH_NODE_INCLUDE && process.env.DSH_NODE_LIB);
+  assert.ok(process.env.SYN_NODE_INCLUDE && process.env.SYN_NODE_LIB);
   const build = spawnSync('cl', ['/nologo', '/std:c++17', '/O2', '/EHsc', '/MD', '/D_WIN32_WINNT=0x0602',
-    '/Iinclude', '/Isrc', `/I${temporary}`, `/I${process.env.DSH_NODE_INCLUDE}`, '/DNAPI_VERSION=8', '/DNODE_GYP_MODULE_NAME=dsh_frame_forwarding', '/LD',
+    '/Iinclude', '/Isrc', `/I${temporary}`, `/I${process.env.SYN_NODE_INCLUDE}`, '/DNAPI_VERSION=8', '/DNODE_GYP_MODULE_NAME=syn_frame_forwarding', '/LD',
     'test/relay-credit.cc', 'src/node-producer.cc', 'src/producer.cc', 'src/transport.cc', 'src/win-delay-load.cc',
     `/Fo${temporary}/`, '/link', '/DELAYLOAD:node.exe', 'delayimp.lib', `/OUT:${join(output, 'frame-forwarding.node')}`,
-    process.env.DSH_NODE_LIB, 'd3d11.lib', 'dxgi.lib', 'advapi32.lib', 'bcrypt.lib', 'user32.lib', 'gdi32.lib', 'comctl32.lib', 'ole32.lib', 'windowscodecs.lib'],
+    process.env.SYN_NODE_LIB, 'd3d11.lib', 'dxgi.lib', 'advapi32.lib', 'bcrypt.lib', 'user32.lib', 'gdi32.lib', 'comctl32.lib', 'ole32.lib', 'windowscodecs.lib'],
   { cwd: root, encoding: 'utf8', timeout: 60000, windowsHide: true });
   assert.equal(build.error, undefined, `${build.error}\n${build.stdout}\n${build.stderr}`);
   assert.equal(build.signal, null, build.stdout + build.stderr);

@@ -54,7 +54,7 @@ diff --git a/desktop/source/lib/init.cxx b/desktop/source/lib/init.cxx
 +}
 +
 +// The seekable stream owns its bytes for as long as the document retains it.
-+extern "C" SAL_DLLPUBLIC_EXPORT LibreOfficeKitDocument* dsh_native_document_load_bytes(
++extern "C" SAL_DLLPUBLIC_EXPORT LibreOfficeKitDocument* syn_native_document_load_bytes(
 +    LibreOfficeKit* pThis, const unsigned char* pBytes, int nLength, const char* pOptions)
 +{
 +    if (!pBytes || nLength <= 0)

@@ -4,7 +4,7 @@
   */
  
  #include <sal/config.h>
-+#include <skia/dsh_graphite.hxx>
++#include <skia/syn_graphite.hxx>
  
  #include <config_features.h>
  
@@ -49,7 +49,7 @@
  
  #include <skia/gdiimpl.hxx>
 +#include <stdexcept>
-+#include <skia/dsh_graphite.hxx>
++#include <skia/syn_graphite.hxx>
  
  #include <salgdi.hxx>
  #include <skia/salbmp.hxx>
@@ -147,7 +147,7 @@
   */
  
  #include <skia/salbmp.hxx>
-+#include <skia/dsh_graphite.hxx>
++#include <skia/syn_graphite.hxx>
  
  #include <o3tl/safeint.hxx>
  #include <tools/helpers.hxx>
@@ -166,7 +166,7 @@
   */
  
  #include <skia/salbmp.hxx>
-+#include <skia/dsh_graphite.hxx>
++#include <skia/syn_graphite.hxx>
  #include <skia/zone.hxx>
  #include <SkBitmap.h>
  #include <SkCanvas.h>
@@ -195,7 +195,7 @@
  
  #include <skia/osx/gdiimpl.hxx>
 +#include <vcl/svapp.hxx>
-+#include <skia/dsh_graphite.hxx>
++#include <skia/syn_graphite.hxx>
  
  #include <skia/utils.hxx>
  #include <skia/zone.hxx>
@@ -217,7 +217,7 @@
  #include <config_skia.h>
  
  #include <skia/win/gdiimpl.hxx>
-+#include <skia/dsh_graphite.hxx>
++#include <skia/syn_graphite.hxx>
  
  #include <win/saldata.hxx>
  #include <win/salvd.h>
@@ -240,7 +240,7 @@
  #endif
  #include <vcl/virdev.hxx>
 +#ifdef SK_GRAPHITE
-+#include <skia/dsh_graphite.hxx>
++#include <skia/syn_graphite.hxx>
 +#else
 +using WGPUTexture = void*;
 +#endif
@@ -306,7 +306,7 @@
 +
 +
 +#ifdef SK_GRAPHITE
-+extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_paint_graphite(LibreOfficeKitDocument* document,
++extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_paint_graphite(LibreOfficeKitDocument* document,
 +    WGPUTexture texture, int width, int height, int x, int y, int tileWidth, int tileHeight)
 +{
 +    if (!texture || !office_graphite::enabled())

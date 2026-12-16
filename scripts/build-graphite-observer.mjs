@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
  * Build the Windows reader in-process so sampling does not launch a process per frame.
  * @param sdk - Current SDK source directory containing test/texture-inspector.cc.
  * @param output - Destination addon; compiler intermediates stay beside it.
- * @param nodeInclude - Matching Node headers; DSH_NODE_LIB supplies the import library.
+ * @param nodeInclude - Matching Node headers; SYN_NODE_LIB supplies the import library.
  * @returns Addon path and a blocking, test-only BGRA reader for a retained frame.
  */
 function buildWindowsGraphiteObserver(sdk, output, nodeInclude) {
@@ -18,11 +18,11 @@ function buildWindowsGraphiteObserver(sdk, output, nodeInclude) {
   const source = resolve(sdk, 'test/texture-inspector.cc'), addon = resolve(output), include = resolve(nodeInclude);
   assert(existsSync(source), 'The SDK must include test/texture-inspector.cc.');
   assert(existsSync(resolve(include, 'node_api.h')), 'The Node include directory must contain node_api.h.');
-  assert(process.env.DSH_NODE_LIB && existsSync(process.env.DSH_NODE_LIB), 'Set DSH_NODE_LIB to the matching Node node.lib');
+  assert(process.env.SYN_NODE_LIB && existsSync(process.env.SYN_NODE_LIB), 'Set SYN_NODE_LIB to the matching Node node.lib');
   mkdirSync(dirname(addon), { recursive: true });
   const build = spawnSync('cl', ['/nologo', '/std:c++17', '/O2', '/EHsc', '/MD', '/LD',
-    '/DDSH_TEXTURE_OBSERVER_NODE', '/DNAPI_VERSION=8', '/DNODE_GYP_MODULE_NAME=inspect_frame', '/I' + include, source,
-    '/Fo' + resolve(dirname(addon), 'inspect.obj'), '/Fe' + addon, '/link', process.env.DSH_NODE_LIB, 'd3d11.lib', 'dxgi.lib'],
+    '/DSYN_TEXTURE_OBSERVER_NODE', '/DNAPI_VERSION=8', '/DNODE_GYP_MODULE_NAME=inspect_frame', '/I' + include, source,
+    '/Fo' + resolve(dirname(addon), 'inspect.obj'), '/Fe' + addon, '/link', process.env.SYN_NODE_LIB, 'd3d11.lib', 'dxgi.lib'],
   { cwd: dirname(addon), stdio: 'inherit', windowsHide: true });
   if (build.error) throw build.error;
   assert.equal(build.status, 0, 'Failed to compile the Windows shared-frame observer');

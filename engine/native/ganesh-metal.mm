@@ -1,5 +1,5 @@
 // Metal blits reuse the device that owns LibreOffice's Ganesh texture.
-#include <skia/dsh_ganesh.hxx>
+#include <skia/syn_ganesh.hxx>
 #include <ganesh/GrBackendSurface.h>
 #include <ganesh/SkSurfaceGanesh.h>
 #include <ganesh/mtl/GrMtlBackendSurface.h>

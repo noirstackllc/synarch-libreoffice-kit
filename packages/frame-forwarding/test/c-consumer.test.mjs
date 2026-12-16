@@ -26,24 +26,24 @@ test('a C consumer links the static SDK and closes after a bidirectional exchang
 #include <string.h>
 int main(int argc, char** argv) {
   char error[256] = {0};
-  dsh_frame_forwarding_connect_options options = {0}; options.timeout_ms = 10000;
+  syn_frame_forwarding_connect_options options = {0}; options.timeout_ms = 10000;
   if (argc != 2) return 2;
-  dsh_frame_forwarding_client* client = dsh_frame_forwarding_connect_with_options(argv[1], &options, error, sizeof(error));
+  syn_frame_forwarding_client* client = syn_frame_forwarding_connect_with_options(argv[1], &options, error, sizeof(error));
   if (!client) return 3;
   int result = 4;
-  if (dsh_frame_forwarding_send(client, "from-c")) {
-    dsh_frame_forwarding_event event = {0};
+  if (syn_frame_forwarding_send(client, "from-c")) {
+    syn_frame_forwarding_event event = {0};
     int polled = 0;
     /* A poll may return 0 before its timeout; keep polling until the reply or a failure. */
-    for (int attempt = 0; attempt < 100 && polled == 0; ++attempt) polled = dsh_frame_forwarding_poll(client, 100, &event);
+    for (int attempt = 0; attempt < 100 && polled == 0; ++attempt) polled = syn_frame_forwarding_poll(client, 100, &event);
     if (polled == 1 && strcmp(event.text, "from-node") == 0) result = 0;
   }
-  dsh_frame_forwarding_close(client); return result;
+  syn_frame_forwarding_close(client); return result;
 }
 `);
   const windows = process.platform === 'win32';
   const include = join(packageRoot, 'include');
-  const library = join(packageRoot, 'prebuilds', `${process.platform}-${process.arch}`, windows ? 'dsh_frame_forwarding_sdk.lib' : 'libdsh_frame_forwarding_sdk.a');
+  const library = join(packageRoot, 'prebuilds', `${process.platform}-${process.arch}`, windows ? 'syn_frame_forwarding_sdk.lib' : 'libsyn_frame_forwarding_sdk.a');
   const commands = windows
     ? [['cl', ['/nologo', '/TC', '/std:c11', '/MD', '/c', '/I' + include, source, '/Fo' + object]],
       ['cl', ['/nologo', '/MD', object, library, '/Fe' + executable, '/link', 'd3d11.lib', 'dxgi.lib', 'advapi32.lib']]]

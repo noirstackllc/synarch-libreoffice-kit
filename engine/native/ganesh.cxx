@@ -1,5 +1,5 @@
 // Preserve VCL drawing and scaling while copying its final image entirely on the GPU.
-#include <skia/dsh_ganesh.hxx>
+#include <skia/syn_ganesh.hxx>
 #include <skia/gdiimpl.hxx>
 #include <skia/utils.hxx>
 #include <salgdi.hxx>

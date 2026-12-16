@@ -49,8 +49,8 @@ LUID adapterId(ID3D11Device* device) {
       || FAILED(adapter->GetDesc(&description))) throw std::runtime_error("Cannot identify display adapter");
   return description.AdapterLuid;
 }
-void compatible(Context& context, dsh_frame_forwarding_client* client) {
-  auto producer = static_cast<ID3D11Device*>(dsh_frame_forwarding_device(client));
+void compatible(Context& context, syn_frame_forwarding_client* client) {
+  auto producer = static_cast<ID3D11Device*>(syn_frame_forwarding_device(client));
   if (!producer) throw std::runtime_error("Display has no D3D11 device");
   auto expected = adapterId(producer);
   DXGI_ADAPTER_DESC description{};
@@ -65,8 +65,8 @@ void compatible(Context& context, dsh_frame_forwarding_client* client) {
 struct InteropContext { std::shared_ptr<Context> state; };
 struct InteropFrame {
   std::shared_ptr<Context> context;
-  dsh_frame_forwarding_client* client = nullptr;
-  dsh_frame_forwarding_surface* surface = nullptr;
+  syn_frame_forwarding_client* client = nullptr;
+  syn_frame_forwarding_surface* surface = nullptr;
   wgpu::SharedTextureMemory memory;
   wgpu::Texture texture;
   bool active = false;
@@ -132,27 +132,27 @@ InteropContext* create_context(const WGPUDeviceDescriptor* requested,
   } catch (const std::exception& exception) { errorText(error, size, exception.what()); return nullptr; }
 }
 
-int acquire(InteropContext* context, dsh_frame_forwarding_client* client,
+int acquire(InteropContext* context, syn_frame_forwarding_client* client,
   uint32_t width, uint32_t height, InteropFrame** output, char* error, size_t size) {
   if (output) *output = nullptr;
-  dsh_frame_forwarding_surface* acquired = nullptr;
+  syn_frame_forwarding_surface* acquired = nullptr;
   try {
     if (!context || !client || !output) throw std::runtime_error("WebGPU context, display and frame output are required");
     if (context->state->failed || dawn::native::IsDeviceLost(context->state->device.Get())) throw std::runtime_error("WebGPU display context has failed");
 #if defined(_WIN32)
     compatible(*context->state, client);
 #endif
-    acquired = dsh_frame_forwarding_acquire(client, width, height);
+    acquired = syn_frame_forwarding_acquire(client, width, height);
     if (!acquired) return 0;
     auto frame = std::make_unique<InteropFrame>();
     frame->context = context->state; frame->client = client; frame->surface = acquired;
     wgpu::SharedTextureMemoryDescriptor descriptor{};
 #if defined(__APPLE__)
     wgpu::SharedTextureMemoryIOSurfaceDescriptor source{};
-    source.ioSurface = dsh_frame_forwarding_surface_native(acquired); source.allowStorageBinding = false;
+    source.ioSurface = syn_frame_forwarding_surface_native(acquired); source.allowStorageBinding = false;
 #else
     wgpu::SharedTextureMemoryDXGISharedHandleDescriptor source{};
-    source.handle = dsh_frame_forwarding_surface_shared_handle(acquired); source.useKeyedMutex = true;
+    source.handle = syn_frame_forwarding_surface_shared_handle(acquired); source.useKeyedMutex = true;
 #endif
     descriptor.nextInChain = &source;
     frame->memory = context->state->device.ImportSharedTextureMemory(&descriptor);
@@ -168,7 +168,7 @@ int acquire(InteropContext* context, dsh_frame_forwarding_client* client,
     frame->active = true; *output = frame.release(); return 1;
   } catch (const std::exception& exception) {
     // No submitted commands can refer to an acquisition that has not been returned.
-    if (acquired) dsh_frame_forwarding_discard(client, acquired);
+    if (acquired) syn_frame_forwarding_discard(client, acquired);
     errorText(error, size, exception.what()); return -1;
   }
 }
@@ -195,25 +195,25 @@ bool finish(InteropFrame* frame, char* error, size_t size) {
 }
 namespace {
 int submitFrame(InteropFrame* frame, uint64_t frameId, const char* metadata, char* error, size_t size,
-  int (*submit)(dsh_frame_forwarding_client*, dsh_frame_forwarding_surface*, uint64_t, const char*)) {
+  int (*submit)(syn_frame_forwarding_client*, syn_frame_forwarding_surface*, uint64_t, const char*)) {
   if (!finish(frame, error, size)) return 0;
   auto* surface = frame->surface; frame->surface = nullptr;
   if (submit(frame->client, surface, frameId, metadata)) return 1;
-  dsh_frame_forwarding_discard(frame->client, surface);
+  syn_frame_forwarding_discard(frame->client, surface);
   errorText(error, size, "Display rejected WebGPU frame"); return 0;
 }
 }
 int publish(InteropFrame* frame, uint64_t frameId,
   const char* metadata, char* error, size_t size) {
-  return submitFrame(frame, frameId, metadata, error, size, dsh_frame_forwarding_submit);
+  return submitFrame(frame, frameId, metadata, error, size, syn_frame_forwarding_submit);
 }
 int publish_latest(InteropFrame* frame, uint64_t frameId,
   const char* metadata, char* error, size_t size) {
-  return submitFrame(frame, frameId, metadata, error, size, dsh_frame_forwarding_submit_latest);
+  return submitFrame(frame, frameId, metadata, error, size, syn_frame_forwarding_submit_latest);
 }
 int discard(InteropFrame* frame, char* error, size_t size) {
   if (!finish(frame, error, size)) return 0;
-  dsh_frame_forwarding_discard(frame->client, frame->surface); frame->surface = nullptr; return 1;
+  syn_frame_forwarding_discard(frame->client, frame->surface); frame->surface = nullptr; return 1;
 }
 void release_frame(InteropFrame* frame) {
   if (frame && frame->active) discard(frame, nullptr, 0);

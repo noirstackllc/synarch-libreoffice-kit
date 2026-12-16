@@ -1,5 +1,5 @@
-#ifndef DSH_GRAPHITE_INTEROP_INTERNAL_HXX
-#define DSH_GRAPHITE_INTEROP_INTERNAL_HXX
+#ifndef SYN_GRAPHITE_INTEROP_INTERNAL_HXX
+#define SYN_GRAPHITE_INTEROP_INTERNAL_HXX
 /* Internal Graphite texture adapter; not part of the public frame-forwarding SDK. */
 #include "syn_frame_forwarding.h"
 #include <webgpu/webgpu.h>
@@ -20,10 +20,10 @@ struct DawnObjects {
 InteropContext* create_context(const WGPUDeviceDescriptor* descriptor,
   DawnObjects* objects, char* error, size_t error_size);
 /** Borrow an exclusive BGRA8 premultiplied display texture. Returns 1 when ready,
- * 0 while credits are pending, -1 on error. Poll client through dsh_frame_forwarding_poll;
+ * 0 while credits are pending, -1 on error. Poll client through syn_frame_forwarding_poll;
  * this adapter never consumes application control messages. Serialize context calls.
  * client must outlive every frame acquired from it. */
-int acquire(InteropContext* context, dsh_frame_forwarding_client* client,
+int acquire(InteropContext* context, syn_frame_forwarding_client* client,
   uint32_t width, uint32_t height, InteropFrame** frame, char* error, size_t error_size);
 /** Borrow the current texture; NULL after publish/discard. Supports RenderAttachment,
  * TextureBinding, CopySrc and CopyDst. Retained texture/views expire at handoff. */
@@ -35,7 +35,7 @@ WGPUTexture texture(InteropFrame* frame);
  * Returns 1 on success, 0 on failure; release_frame remains required. */
 int publish(InteropFrame* frame, uint64_t frame_id,
   const char* metadata_json, char* error, size_t error_size);
-/** Publish like publish through dsh_frame_forwarding_submit_latest: the frame is
+/** Publish like publish through syn_frame_forwarding_submit_latest: the frame is
  * sent or queued without waiting for receiver credit. */
 int publish_latest(InteropFrame* frame, uint64_t frame_id,
   const char* metadata_json, char* error, size_t error_size);

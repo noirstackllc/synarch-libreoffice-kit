@@ -79,11 +79,11 @@
  ))
  
 +ifeq ($(DISABLE_DYNLOADING),TRUE)
-+$(eval $(call gb_Executable_add_defs,soffice_bin,-DDSH_STATIC_LOK))
++$(eval $(call gb_Executable_add_defs,soffice_bin,-DSYN_STATIC_LOK))
 +# Keep the owned helper on the same C++17 filesystem API as the dynamic build.
 +$(eval $(call gb_Executable_add_cxxflags,soffice_bin,$(if $(filter MSC,$(COM)),-std:c++17,-std=c++17)))
 +$(eval $(call gb_Executable_add_exception_objects,soffice_bin,\
-+    desktop/source/app/dsh_native_worker \
++    desktop/source/app/syn_native_worker \
 +))
 +ifeq ($(OS),MACOSX)
 +$(eval $(call gb_Executable_use_system_darwin_frameworks,soffice_bin,CoreFoundation CoreText))

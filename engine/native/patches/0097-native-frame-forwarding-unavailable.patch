@@ -14,14 +14,14 @@ diff --git a/desktop/Library_sofficeapp.mk b/desktop/Library_sofficeapp.mk
  ifeq ($(DISABLE_DYNLOADING),TRUE)
 +ifneq ($(filter MACOSX WNT,$(OS)),)
  $(eval $(call gb_Library_add_exception_objects,sofficeapp,\
-     desktop/source/lib/dsh_frame_forwarding_transport \
-     desktop/source/lib/dsh_frame_forwarding_producer \
+     desktop/source/lib/syn_frame_forwarding_transport \
+     desktop/source/lib/syn_frame_forwarding_producer \
  ))
 +else
 +# The frame-forwarding SDK has transports only for macOS and Windows; other
 +# native engines are raster-only and reject shared output at connection.
 +$(eval $(call gb_Library_add_exception_objects,sofficeapp,\
-+    desktop/source/lib/dsh_frame_forwarding_unavailable \
++    desktop/source/lib/syn_frame_forwarding_unavailable \
 +))
 +endif
  ifeq ($(OS),MACOSX)

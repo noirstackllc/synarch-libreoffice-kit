@@ -14,8 +14,8 @@
 @@ -20,6 +20,7 @@
  #include <skia/gdiimpl.hxx>
  #include <stdexcept>
- #include <skia/dsh_graphite.hxx>
-+#include <skia/dsh_ganesh.hxx>
+ #include <skia/syn_graphite.hxx>
++#include <skia/syn_ganesh.hxx>
  
  #include <salgdi.hxx>
  #include <skia/salbmp.hxx>
@@ -48,15 +48,15 @@
 +++ b/vcl/Library_vcl.mk
 @@ -879,3 +879,13 @@
  ifneq ($(filter MACOSX WNT,$(OS)),)
- $(eval $(call gb_Library_add_exception_objects,vcl,vcl/skia/dsh_graphite))
+ $(eval $(call gb_Library_add_exception_objects,vcl,vcl/skia/syn_graphite))
  endif
 +
 +ifneq ($(filter MACOSX WNT,$(OS)),)
-+$(eval $(call gb_Library_add_exception_objects,vcl,vcl/skia/dsh_ganesh))
++$(eval $(call gb_Library_add_exception_objects,vcl,vcl/skia/syn_ganesh))
 +ifeq ($(OS),MACOSX)
-+$(eval $(call gb_Library_add_objcxxobjects,vcl,vcl/skia/dsh_ganesh_metal))
++$(eval $(call gb_Library_add_objcxxobjects,vcl,vcl/skia/syn_ganesh_metal))
 +else
-+$(eval $(call gb_Library_add_exception_objects,vcl,vcl/skia/dsh_ganesh_vulkan))
++$(eval $(call gb_Library_add_exception_objects,vcl,vcl/skia/syn_ganesh_vulkan))
 +$(eval $(call gb_Library_use_system_win32_libs,vcl,d3d11 dxgi))
 +endif
 +endif
@@ -65,8 +65,8 @@
 @@ -198,8 +198,10 @@
  #include <vcl/virdev.hxx>
  #ifdef SK_GRAPHITE
- #include <skia/dsh_graphite.hxx>
-+#include <skia/dsh_ganesh.hxx>
+ #include <skia/syn_graphite.hxx>
++#include <skia/syn_ganesh.hxx>
  #else
  using WGPUTexture = void*;
 +namespace office_ganesh { struct Target; }
@@ -113,14 +113,14 @@
  
  
  #ifdef SK_GRAPHITE
-+extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_paint_ganesh(LibreOfficeKitDocument* document,
++extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_paint_ganesh(LibreOfficeKitDocument* document,
 +    const office_ganesh::Target* target, int width, int height, int x, int y, int tileWidth, int tileHeight)
 +{
 +    if (!target) throw std::runtime_error("Ganesh tile output requires an acquired shared image");
 +    paintTileOutput(document, nullptr, width, height, x, y, tileWidth, tileHeight, nullptr, target);
 +}
 +
- extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_paint_graphite(LibreOfficeKitDocument* document,
+ extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_paint_graphite(LibreOfficeKitDocument* document,
      WGPUTexture texture, int width, int height, int x, int y, int tileWidth, int tileHeight)
  {
 --- a/external/skia/UnpackedTarball_skia.mk

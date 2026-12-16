@@ -403,7 +403,7 @@ jobs:
           const archive = join(directory, filename);
           writeFileSync(archive, bytes);
           run('tar', ['-xzf', archive, '-C', directory]);
-          appendFileSync(process.env.GITHUB_ENV, `DSH_NODE_INCLUDE=${join(directory, `node-v${version}`, 'include/node')}\n`);
+          appendFileSync(process.env.GITHUB_ENV, `SYN_NODE_INCLUDE=${join(directory, `node-v${version}`, 'include/node')}\n`);
           NODE
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows' && steps.sdk.outputs.enabled == 'true'
@@ -432,8 +432,8 @@ jobs:
           }
           tar -xzf $headers -C $directory
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          "DSH_NODE_INCLUDE=$directory/node-v$version/include/node" >> $env:GITHUB_ENV
-          "DSH_NODE_LIB=$library" >> $env:GITHUB_ENV
+          "SYN_NODE_INCLUDE=$directory/node-v$version/include/node" >> $env:GITHUB_ENV
+          "SYN_NODE_LIB=$library" >> $env:GITHUB_ENV
       - name: Prepare Electron for native presentation qualification
         if: steps.sdk.outputs.enabled == 'true'
         run: node packages/frame-forwarding/node_modules/electron/install.js
@@ -444,7 +444,7 @@ jobs:
       - name: Preserve frame-forwarding diagnostics
         if: runner.os == 'Windows'
         shell: pwsh
-        run: '"DSH_FRAME_FORWARDING_DIAGNOSTICS=$env:RUNNER_TEMP/frame-forwarding-diagnostics" >> $env:GITHUB_ENV'
+        run: '"SYN_FRAME_FORWARDING_DIAGNOSTICS=$env:RUNNER_TEMP/frame-forwarding-diagnostics" >> $env:GITHUB_ENV'
       - name: Install Windows ARM64 C++ runtime
         if: runner.os == 'Windows' && runner.arch == 'ARM64'
         shell: pwsh
@@ -586,11 +586,11 @@ jobs:
           await verified(`node-v${version}-headers.tar.gz`, headers);
           const tar = process.platform === 'win32' ? join(process.env.SystemRoot, 'System32/tar.exe') : 'tar';
           execFileSync(tar, ['-xzf', headers, '-C', directory]);
-          appendFileSync(process.env.GITHUB_ENV, `DSH_NODE_INCLUDE=${join(directory, `node-v${version}`, 'include/node')}\n`);
+          appendFileSync(process.env.GITHUB_ENV, `SYN_NODE_INCLUDE=${join(directory, `node-v${version}`, 'include/node')}\n`);
           if (process.platform === 'win32') {
             const library = join(directory, 'node.lib');
             await verified(`win-${process.arch}/node.lib`, library);
-            appendFileSync(process.env.GITHUB_ENV, `DSH_NODE_LIB=${library}\n`);
+            appendFileSync(process.env.GITHUB_ENV, `SYN_NODE_LIB=${library}\n`);
           }
           NODE
       - name: Build SDK at the selected source commit

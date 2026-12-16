@@ -1,6 +1,6 @@
 {
   "name": "@synarch-ai/libreoffice-kit-wasm",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "type": "module",
   "license": "MPL-2.0",
   "engines": {
@@ -21,6 +21,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "README.md",
     "prebuilds.json",
     "assets/",
     "sources/",

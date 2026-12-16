@@ -1,6 +1,6 @@
 {
   "name": "@synarch-ai/libreoffice-kit-darwin-arm64",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "type": "module",
   "license": "MPL-2.0",
   "engines": {
@@ -27,6 +27,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "README.md",
     "prebuilds.json",
     "bin/",
     "program/",

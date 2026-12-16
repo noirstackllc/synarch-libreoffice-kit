@@ -19,7 +19,7 @@ export async function stageFrameForwarding({ source = sdkRoot, destination = joi
   await rm(destination, { recursive: true, force: true, maxRetries: 3 });
   const files = [...payloadFiles];
   for (const target of targets) {
-    for (const file of ['frame-forwarding.node', target.startsWith('win32-') ? 'dsh_frame_forwarding_sdk.lib' : 'libdsh_frame_forwarding_sdk.a', 'manifest.json']) {
+    for (const file of ['frame-forwarding.node', target.startsWith('win32-') ? 'syn_frame_forwarding_sdk.lib' : 'libsyn_frame_forwarding_sdk.a', 'manifest.json']) {
       const path = `prebuilds/${target}/${file}`;
       if (requirePrebuilds || existsSync(join(source, path))) files.push(path);
     }

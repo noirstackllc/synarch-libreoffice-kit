@@ -66,7 +66,7 @@ export async function verifyFrameForwardingPackage(directory, target) {
     || JSON.stringify(sdk.buildSources) !== JSON.stringify(buildSources)
     || manifest.platform !== name || manifest.protocolVersion !== sdk.protocolVersion || manifest.version !== sdk.version
     || !/^[a-f0-9]{40}$/.test(manifest.sourceCommit) || typeof manifest.sourceDirty !== 'boolean') throw new Error(`Frame-forwarding build receipt does not match ${name}`);
-  const library = target.platform === 'win32' ? 'dsh_frame_forwarding_sdk.lib' : 'libdsh_frame_forwarding_sdk.a';
+  const library = target.platform === 'win32' ? 'syn_frame_forwarding_sdk.lib' : 'libsyn_frame_forwarding_sdk.a';
   if (sdk.staticLibraries?.[name] !== `prebuilds/${name}/${library}`) throw new Error(`Frame-forwarding library metadata differs: ${name}`);
   if (Object.keys(manifest.files ?? {}).sort().join(',') !== [library, 'frame-forwarding.node'].sort().join(',')) throw new Error(`Frame-forwarding artifact inventory differs: ${name}`);
   for (const filename of ['frame-forwarding.node', library]) {

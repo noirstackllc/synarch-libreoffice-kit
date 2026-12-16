@@ -17,28 +17,28 @@
 #include <wrl/client.h>
 using Microsoft::WRL::ComPtr;
 #endif
-using namespace dsh_frame_forwarding;
-struct dsh_frame_forwarding_surface {
+using namespace syn_frame_forwarding;
+struct syn_frame_forwarding_surface {
   uint32_t width = 0, height = 0, stride = 0;
   uint64_t bytes = 0, frame_id = 0, allocation_id = 0;
   // A queued surface holds a complete latest-frame submission that waits for receiver credit.
   enum { pending, granted, available, acquired, submitted, queued } state = pending;
   std::string metadata;
-  dsh_frame_forwarding_client* owner = nullptr;
+  syn_frame_forwarding_client* owner = nullptr;
 #if defined(__APPLE__)
   IOSurfaceRef surface = nullptr;
-  ~dsh_frame_forwarding_surface() { if (surface) CFRelease(surface); }
+  ~syn_frame_forwarding_surface() { if (surface) CFRelease(surface); }
 #else
   ComPtr<ID3D11Texture2D> texture;
   ComPtr<IDXGIKeyedMutex> keyed_mutex;
   HANDLE handle = nullptr;
-  ~dsh_frame_forwarding_surface() { if (handle) CloseHandle(handle); }
+  ~syn_frame_forwarding_surface() { if (handle) CloseHandle(handle); }
 #endif
 };
-struct dsh_frame_forwarding_client {
+struct syn_frame_forwarding_client {
   std::unique_ptr<Channel> channel;
   std::mutex pool_mutex;
-  std::vector<std::unique_ptr<dsh_frame_forwarding_surface>> surfaces;
+  std::vector<std::unique_ptr<syn_frame_forwarding_surface>> surfaces;
   uint32_t max_frames = 0;
   uint64_t max_bytes = 0, next_allocation = 1;
   std::string error;
@@ -50,7 +50,7 @@ struct dsh_frame_forwarding_client {
 };
 namespace {
 /** Send a complete surface, marked replaceable for a latest-frame submission; the caller holds pool_mutex. */
-bool send_frame(dsh_frame_forwarding_client* client, dsh_frame_forwarding_surface* surface, uint64_t frame_id, const char* metadata_json,
+bool send_frame(syn_frame_forwarding_client* client, syn_frame_forwarding_surface* surface, uint64_t frame_id, const char* metadata_json,
     bool replaceable) {
   Packet packet; packet.kind = frame; packet.max_frames = replaceable ? frame_replaceable : 0;
   if (!metadata_json || std::strlen(metadata_json) >= sizeof(packet.text)) return false;
@@ -63,19 +63,19 @@ bool send_frame(dsh_frame_forwarding_client* client, dsh_frame_forwarding_surfac
   auto resource = reinterpret_cast<uintptr_t>(surface->handle);
 #endif
   if (!client->channel->send(packet, resource)) return false;
-  surface->frame_id = frame_id; surface->state = dsh_frame_forwarding_surface::submitted; return true;
+  surface->frame_id = frame_id; surface->state = syn_frame_forwarding_surface::submitted; return true;
 }
 /** Whether fewer submissions await release than the latest-frame limit, which leaves one surface with the producer. */
-bool latest_credit(const dsh_frame_forwarding_client* client) {
+bool latest_credit(const syn_frame_forwarding_client* client) {
   uint32_t outstanding = 0;
-  for (auto& surface : client->surfaces) if (surface->state == dsh_frame_forwarding_surface::submitted) ++outstanding;
+  for (auto& surface : client->surfaces) if (surface->state == syn_frame_forwarding_surface::submitted) ++outstanding;
   return outstanding < std::max<uint32_t>(1, client->max_frames - 1);
 }
 /** Send the queued latest frame once credit allows; the caller holds pool_mutex. */
-void send_queued(dsh_frame_forwarding_client* client) {
+void send_queued(syn_frame_forwarding_client* client) {
   if (!latest_credit(client)) return;
   for (auto& surface : client->surfaces) {
-    if (surface->state != dsh_frame_forwarding_surface::queued) continue;
+    if (surface->state != syn_frame_forwarding_surface::queued) continue;
     if (!send_frame(client, surface.get(), surface->frame_id, surface->metadata.c_str(), true)) client->error = "Frame-forwarding frame channel closed";
     surface->metadata.clear(); return;
   }
@@ -87,10 +87,10 @@ void copy_error(char* output, size_t size, const char* message) {
  * Return every surface that is neither acquired nor submitted to the receiver; the caller holds pool_mutex.
  * @returns Whether every deallocation was sent.
  */
-bool release_idle(dsh_frame_forwarding_client* client) {
+bool release_idle(syn_frame_forwarding_client* client) {
   bool sent = true;
   client->surfaces.erase(std::remove_if(client->surfaces.begin(), client->surfaces.end(), [&](auto& surface) {
-    if (surface->state == dsh_frame_forwarding_surface::acquired || surface->state == dsh_frame_forwarding_surface::submitted) return false;
+    if (surface->state == syn_frame_forwarding_surface::acquired || surface->state == syn_frame_forwarding_surface::submitted) return false;
     Packet packet; packet.kind = deallocate; packet.allocation_id = surface->allocation_id;
     sent = client->channel->send(packet) && sent; return true;
   }), client->surfaces.end());
@@ -119,15 +119,15 @@ void set_number(CFMutableDictionaryRef dictionary, CFStringRef key, int64_t valu
 #endif
 }
 extern "C" {
-dsh_frame_forwarding_client* dsh_frame_forwarding_connect(const char* endpoint_text, char* error, size_t error_size) {
-  return dsh_frame_forwarding_connect_with_device(endpoint_text, nullptr, error, error_size);
+syn_frame_forwarding_client* syn_frame_forwarding_connect(const char* endpoint_text, char* error, size_t error_size) {
+  return syn_frame_forwarding_connect_with_device(endpoint_text, nullptr, error, error_size);
 }
-static dsh_frame_forwarding_client* connect_impl(const char* endpoint_text, void* device,
-    const dsh_frame_forwarding_connect_options* options, char* error, size_t error_size) {
+static syn_frame_forwarding_client* connect_impl(const char* endpoint_text, void* device,
+    const syn_frame_forwarding_connect_options* options, char* error, size_t error_size) {
   try {
     if (!endpoint_text) throw std::runtime_error("Missing frame-forwarding TX credential");
     auto endpoint = parse_endpoint(endpoint_text);
-    auto client = std::make_unique<dsh_frame_forwarding_client>();
+    auto client = std::make_unique<syn_frame_forwarding_client>();
     const auto started = std::chrono::steady_clock::now();
     const auto cancelled = [&] {
       return options && ((options->cancelled && options->cancelled(options->cancellation_context)) ||
@@ -156,7 +156,7 @@ static dsh_frame_forwarding_client* connect_impl(const char* endpoint_text, void
       result = client->channel->receive(received, 100);
     } while (result == 0);
     const auto& reply = received.packet;
-    if (result < 0 || reply.marker != magic || reply.version != DSH_FRAME_FORWARDING_PROTOCOL_VERSION)
+    if (result < 0 || reply.marker != magic || reply.version != SYN_FRAME_FORWARDING_PROTOCOL_VERSION)
       throw std::runtime_error("Frame-forwarding receiver rejected handshake");
     if (reply.kind == goodbye) throw std::runtime_error(refusal(reply));
     const auto connection = parse_connection(reply.token);
@@ -170,32 +170,32 @@ static dsh_frame_forwarding_client* connect_impl(const char* endpoint_text, void
     return client.release();
   } catch (const std::exception& exception) { copy_error(error, error_size, exception.what()); return nullptr; }
 }
-dsh_frame_forwarding_client* dsh_frame_forwarding_connect_with_device(const char* endpoint, void* device, char* error, size_t error_size) {
+syn_frame_forwarding_client* syn_frame_forwarding_connect_with_device(const char* endpoint, void* device, char* error, size_t error_size) {
   return connect_impl(endpoint, device, nullptr, error, error_size);
 }
-dsh_frame_forwarding_client* dsh_frame_forwarding_connect_with_options(const char* endpoint,
-    const dsh_frame_forwarding_connect_options* options, char* error, size_t error_size) {
+syn_frame_forwarding_client* syn_frame_forwarding_connect_with_options(const char* endpoint,
+    const syn_frame_forwarding_connect_options* options, char* error, size_t error_size) {
   if (!options || !options->timeout_ms) { copy_error(error, error_size, "Connection requires a positive timeout"); return nullptr; }
   return connect_impl(endpoint, options->device, options, error, error_size);
 }
-dsh_frame_forwarding_surface* dsh_frame_forwarding_acquire(dsh_frame_forwarding_client* client, uint32_t width, uint32_t height) {
+syn_frame_forwarding_surface* syn_frame_forwarding_acquire(syn_frame_forwarding_client* client, uint32_t width, uint32_t height) {
   if (!client || client->stopped) return nullptr;
   std::lock_guard<std::mutex> lock(client->pool_mutex);
   if (!width || !height || width > 16384 || height > 16384) { client->error = "Frame-forwarding dimensions outside supported range"; return nullptr; }
-  dsh_frame_forwarding_surface *granted_surface = nullptr, *queued_surface = nullptr;
+  syn_frame_forwarding_surface *granted_surface = nullptr, *queued_surface = nullptr;
   bool allocation_pending = false;
   for (auto& surface : client->surfaces) {
     if (surface->width != width || surface->height != height) continue;
-    if (surface->state == dsh_frame_forwarding_surface::available) {
-      surface->state = dsh_frame_forwarding_surface::acquired; return surface.get();
+    if (surface->state == syn_frame_forwarding_surface::available) {
+      surface->state = syn_frame_forwarding_surface::acquired; return surface.get();
     }
-    if (surface->state == dsh_frame_forwarding_surface::pending) allocation_pending = true;
-    if (surface->state == dsh_frame_forwarding_surface::queued) queued_surface = surface.get();
-    if (surface->state == dsh_frame_forwarding_surface::granted && !granted_surface) granted_surface = surface.get();
+    if (surface->state == syn_frame_forwarding_surface::pending) allocation_pending = true;
+    if (surface->state == syn_frame_forwarding_surface::queued) queued_surface = surface.get();
+    if (surface->state == syn_frame_forwarding_surface::granted && !granted_surface) granted_surface = surface.get();
   }
   // The newer frame rendered into an unsent latest submission replaces it.
   if (!granted_surface && queued_surface) {
-    queued_surface->metadata.clear(); queued_surface->state = dsh_frame_forwarding_surface::acquired; return queued_surface;
+    queued_surface->metadata.clear(); queued_surface->state = syn_frame_forwarding_surface::acquired; return queued_surface;
   }
   if (!granted_surface && allocation_pending) return nullptr;
   if (!granted_surface) {
@@ -212,7 +212,7 @@ dsh_frame_forwarding_surface* dsh_frame_forwarding_acquire(dsh_frame_forwarding_
 #endif
     if (required_bytes > client->max_bytes) { client->error = "Frame-forwarding texture exceeds view byte budget"; return nullptr; }
     if (client->surfaces.size() >= client->max_frames || allocated_bytes + required_bytes > client->max_bytes) return nullptr;
-    auto pending_surface = std::make_unique<dsh_frame_forwarding_surface>();
+    auto pending_surface = std::make_unique<syn_frame_forwarding_surface>();
     pending_surface->width = width; pending_surface->height = height; pending_surface->owner = client;
     pending_surface->bytes = required_bytes; pending_surface->allocation_id = client->next_allocation++;
     Packet request; request.kind = allocate; request.allocation_id = pending_surface->allocation_id; request.max_bytes = required_bytes;
@@ -241,10 +241,10 @@ dsh_frame_forwarding_surface* dsh_frame_forwarding_acquire(dsh_frame_forwarding_
   if (FAILED(surface->texture.As(&shared)) || FAILED(shared->CreateSharedHandle(nullptr, DXGI_SHARED_RESOURCE_READ | DXGI_SHARED_RESOURCE_WRITE, nullptr, &surface->handle))) { client->error = "DXGI shared handle creation failed"; return nullptr; }
   surface->stride = width * 4; surface->bytes = static_cast<uint64_t>(width) * height * 4;
 #endif
-  surface->state = dsh_frame_forwarding_surface::acquired;
+  surface->state = syn_frame_forwarding_surface::acquired;
   return surface;
 }
-void* dsh_frame_forwarding_surface_native(dsh_frame_forwarding_surface* surface) {
+void* syn_frame_forwarding_surface_native(syn_frame_forwarding_surface* surface) {
   if (!surface) return nullptr;
 #if defined(__APPLE__)
   return surface->surface;
@@ -252,31 +252,31 @@ void* dsh_frame_forwarding_surface_native(dsh_frame_forwarding_surface* surface)
   return surface->texture.Get();
 #endif
 }
-void* dsh_frame_forwarding_surface_shared_handle(dsh_frame_forwarding_surface* surface) {
+void* syn_frame_forwarding_surface_shared_handle(syn_frame_forwarding_surface* surface) {
 #if defined(_WIN32)
-  return surface && surface->state == dsh_frame_forwarding_surface::acquired ? surface->handle : nullptr;
+  return surface && surface->state == syn_frame_forwarding_surface::acquired ? surface->handle : nullptr;
 #else
   (void)surface; return nullptr;
 #endif
 }
-void* dsh_frame_forwarding_device(dsh_frame_forwarding_client* client) {
+void* syn_frame_forwarding_device(syn_frame_forwarding_client* client) {
 #if defined(_WIN32)
   return client ? client->device.Get() : nullptr;
 #else
   (void)client; return nullptr;
 #endif
 }
-void* dsh_frame_forwarding_surface_keyed_mutex(dsh_frame_forwarding_surface* surface) {
+void* syn_frame_forwarding_surface_keyed_mutex(syn_frame_forwarding_surface* surface) {
 #if defined(_WIN32)
-  return surface && surface->state == dsh_frame_forwarding_surface::acquired ? surface->keyed_mutex.Get() : nullptr;
+  return surface && surface->state == syn_frame_forwarding_surface::acquired ? surface->keyed_mutex.Get() : nullptr;
 #else
   (void)surface; return nullptr;
 #endif
 }
-static int write_bgra(dsh_frame_forwarding_surface* surface, const void* pixels, size_t stride, uint32_t timeout_ms) {
+static int write_bgra(syn_frame_forwarding_surface* surface, const void* pixels, size_t stride, uint32_t timeout_ms) {
   if (!surface || !pixels || stride < static_cast<size_t>(surface->width) * 4 || stride > UINT32_MAX) return 0;
   auto client = surface->owner; std::lock_guard<std::mutex> lock(client->pool_mutex);
-  if (surface->state != dsh_frame_forwarding_surface::acquired || client->stopped) return 0;
+  if (surface->state != syn_frame_forwarding_surface::acquired || client->stopped) return 0;
 #if defined(__APPLE__)
   (void)timeout_ms;
   if (IOSurfaceLock(surface->surface, 0, nullptr) != kIOReturnSuccess) return 0;
@@ -294,39 +294,39 @@ static int write_bgra(dsh_frame_forwarding_surface* surface, const void* pixels,
   return 1;
 #endif
 }
-int dsh_frame_forwarding_write_bgra(dsh_frame_forwarding_surface* surface, const void* pixels, size_t stride) {
+int syn_frame_forwarding_write_bgra(syn_frame_forwarding_surface* surface, const void* pixels, size_t stride) {
   return write_bgra(surface, pixels, stride, 1000);
 }
-int dsh_frame_forwarding_write_bgra_with_timeout(dsh_frame_forwarding_surface* surface, const void* pixels, size_t stride, uint32_t timeout_ms) {
+int syn_frame_forwarding_write_bgra_with_timeout(syn_frame_forwarding_surface* surface, const void* pixels, size_t stride, uint32_t timeout_ms) {
   return timeout_ms ? write_bgra(surface, pixels, stride, timeout_ms) : 0;
 }
-int dsh_frame_forwarding_submit(dsh_frame_forwarding_client* client, dsh_frame_forwarding_surface* surface, uint64_t frame_id, const char* metadata_json) {
+int syn_frame_forwarding_submit(syn_frame_forwarding_client* client, syn_frame_forwarding_surface* surface, uint64_t frame_id, const char* metadata_json) {
   if (!client || !surface || surface->owner != client || !frame_id || frame_id > 9007199254740991ULL || client->stopped) return 0;
-  if (!metadata_json || std::strlen(metadata_json) >= DSH_FRAME_FORWARDING_TEXT_CAPACITY) return 0;
+  if (!metadata_json || std::strlen(metadata_json) >= SYN_FRAME_FORWARDING_TEXT_CAPACITY) return 0;
   std::lock_guard<std::mutex> lock(client->pool_mutex);
-  if (surface->state != dsh_frame_forwarding_surface::acquired) return 0;
+  if (surface->state != syn_frame_forwarding_surface::acquired) return 0;
   for (auto& other : client->surfaces) {
-    if ((other->state == dsh_frame_forwarding_surface::submitted || other->state == dsh_frame_forwarding_surface::queued)
+    if ((other->state == syn_frame_forwarding_surface::submitted || other->state == syn_frame_forwarding_surface::queued)
         && other->frame_id == frame_id) return 0;
   }
   return send_frame(client, surface, frame_id, metadata_json, false) ? 1 : 0;
 }
-int dsh_frame_forwarding_submit_latest(dsh_frame_forwarding_client* client, dsh_frame_forwarding_surface* surface, uint64_t frame_id, const char* metadata_json) {
+int syn_frame_forwarding_submit_latest(syn_frame_forwarding_client* client, syn_frame_forwarding_surface* surface, uint64_t frame_id, const char* metadata_json) {
   if (!client || !surface || surface->owner != client || !frame_id || frame_id > 9007199254740991ULL || client->stopped) return 0;
-  if (!metadata_json || std::strlen(metadata_json) >= DSH_FRAME_FORWARDING_TEXT_CAPACITY) return 0;
+  if (!metadata_json || std::strlen(metadata_json) >= SYN_FRAME_FORWARDING_TEXT_CAPACITY) return 0;
   std::lock_guard<std::mutex> lock(client->pool_mutex);
-  if (surface->state != dsh_frame_forwarding_surface::acquired) return 0;
-  for (auto& other : client->surfaces) if (other->state == dsh_frame_forwarding_surface::submitted && other->frame_id == frame_id) return 0;
+  if (surface->state != syn_frame_forwarding_surface::acquired) return 0;
+  for (auto& other : client->surfaces) if (other->state == syn_frame_forwarding_surface::submitted && other->frame_id == frame_id) return 0;
   // An unsent older latest frame returns to the pool; the receiver never saw it.
   for (auto& other : client->surfaces) {
-    if (other->state != dsh_frame_forwarding_surface::queued) continue;
-    other->metadata.clear(); other->state = dsh_frame_forwarding_surface::available;
+    if (other->state != syn_frame_forwarding_surface::queued) continue;
+    other->metadata.clear(); other->state = syn_frame_forwarding_surface::available;
   }
   if (latest_credit(client)) return send_frame(client, surface, frame_id, metadata_json, true) ? 1 : 0;
   try { surface->metadata = metadata_json; } catch (const std::bad_alloc&) { return 0; }
-  surface->frame_id = frame_id; surface->state = dsh_frame_forwarding_surface::queued; return 1;
+  surface->frame_id = frame_id; surface->state = syn_frame_forwarding_surface::queued; return 1;
 }
-int dsh_frame_forwarding_trim(dsh_frame_forwarding_client* client) {
+int syn_frame_forwarding_trim(syn_frame_forwarding_client* client) {
   if (!client || client->stopped) return 0;
   std::lock_guard<std::mutex> lock(client->pool_mutex);
   const bool sent = release_idle(client);
@@ -337,12 +337,12 @@ int dsh_frame_forwarding_trim(dsh_frame_forwarding_client* client) {
   if (sent) return 1;
   client->error = "Frame-forwarding allocation channel closed"; return 0;
 }
-void dsh_frame_forwarding_discard(dsh_frame_forwarding_client* client, dsh_frame_forwarding_surface* surface) {
+void syn_frame_forwarding_discard(syn_frame_forwarding_client* client, syn_frame_forwarding_surface* surface) {
   if (!client || !surface || surface->owner != client) return;
   std::lock_guard<std::mutex> lock(client->pool_mutex);
-  if (surface->state == dsh_frame_forwarding_surface::acquired) surface->state = dsh_frame_forwarding_surface::available;
+  if (surface->state == syn_frame_forwarding_surface::acquired) surface->state = syn_frame_forwarding_surface::available;
 }
-int dsh_frame_forwarding_poll_activity(dsh_frame_forwarding_client* client, uint32_t timeout, dsh_frame_forwarding_event* event, bool* received_packet) {
+int syn_frame_forwarding_poll_activity(syn_frame_forwarding_client* client, uint32_t timeout, syn_frame_forwarding_event* event, bool* received_packet) {
   *received_packet = false;
   if (!client || !event) return -1;
   event->kind = 0; event->text[0] = 0;
@@ -356,20 +356,20 @@ int dsh_frame_forwarding_poll_activity(dsh_frame_forwarding_client* client, uint
   if (result < 0 || client->stopped) { event->kind = -1; return -1; }
   if (!result) return 0;
   *received_packet = true;
-  if (received.packet.marker != magic || received.packet.version != DSH_FRAME_FORWARDING_PROTOCOL_VERSION) { event->kind = -1; return -1; }
+  if (received.packet.marker != magic || received.packet.version != SYN_FRAME_FORWARDING_PROTOCOL_VERSION) { event->kind = -1; return -1; }
   if (received.packet.kind == release) {
     std::lock_guard<std::mutex> lock(client->pool_mutex);
     for (auto& surface : client->surfaces) {
-      if (surface->state == dsh_frame_forwarding_surface::submitted && surface->frame_id == received.packet.frame_id) {
-        surface->state = dsh_frame_forwarding_surface::available; break;
+      if (surface->state == syn_frame_forwarding_surface::submitted && surface->frame_id == received.packet.frame_id) {
+        surface->state = syn_frame_forwarding_surface::available; break;
       }
     }
     send_queued(client);
   } else if (received.packet.kind == allocated) {
     std::lock_guard<std::mutex> lock(client->pool_mutex);
     for (auto& surface : client->surfaces) {
-      if (surface->allocation_id == received.packet.allocation_id && surface->state == dsh_frame_forwarding_surface::pending) {
-        surface->state = dsh_frame_forwarding_surface::granted; break;
+      if (surface->allocation_id == received.packet.allocation_id && surface->state == syn_frame_forwarding_surface::pending) {
+        surface->state = syn_frame_forwarding_surface::granted; break;
       }
     }
   } else if (received.packet.kind == message && std::memchr(received.packet.text, 0, sizeof(received.packet.text))) {
@@ -378,19 +378,19 @@ int dsh_frame_forwarding_poll_activity(dsh_frame_forwarding_client* client, uint
   else { event->kind = -1; return -1; }
   return event->kind;
 }
-int dsh_frame_forwarding_poll(dsh_frame_forwarding_client* client, uint32_t timeout, dsh_frame_forwarding_event* event) {
+int syn_frame_forwarding_poll(syn_frame_forwarding_client* client, uint32_t timeout, syn_frame_forwarding_event* event) {
   bool received;
-  return dsh_frame_forwarding_poll_activity(client, timeout, event, &received);
+  return syn_frame_forwarding_poll_activity(client, timeout, event, &received);
 }
-int dsh_frame_forwarding_send(dsh_frame_forwarding_client* client, const char* json) {
+int syn_frame_forwarding_send(syn_frame_forwarding_client* client, const char* json) {
   if (!client || client->stopped) return 0;
   Packet packet; packet.kind = message;
   return set_text(packet, json) && client->channel->send(packet);
 }
-void dsh_frame_forwarding_interrupt(dsh_frame_forwarding_client* client) { if (client) { client->stopped = true; client->channel->interrupt(); } }
-void dsh_frame_forwarding_close(dsh_frame_forwarding_client* client) {
+void syn_frame_forwarding_interrupt(syn_frame_forwarding_client* client) { if (client) { client->stopped = true; client->channel->interrupt(); } }
+void syn_frame_forwarding_close(syn_frame_forwarding_client* client) {
   if (!client) return;
   Packet packet; packet.kind = goodbye; client->channel->send(packet);
-  dsh_frame_forwarding_interrupt(client); delete client;
+  syn_frame_forwarding_interrupt(client); delete client;
 }
 }

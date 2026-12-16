@@ -3,7 +3,7 @@
 #include <cstdio>
 #include <stdexcept>
 #include <thread>
-using namespace dsh_frame_forwarding;
+using namespace syn_frame_forwarding;
 using Microsoft::WRL::ComPtr;
 static void require(bool value, const char* message) { if (!value) throw std::runtime_error(message); }
 static void check(HRESULT value) { require(value == S_OK, "GPU operation failed"); }

@@ -30,7 +30,7 @@ it.each([false, true])('copies %s PDF-mode pixels before releasing their tempora
   const module = moduleWith((name, _return, _types, args) => {
     if (name === 'malloc') return 64
     if (name === 'free') { module.HEAPU32.fill(0); return 0 }
-    if (name === 'dsh_lok_document_tile_mode') return 1
+    if (name === 'syn_lok_document_tile_mode') return 1
     const buffer = new Uint8Array(module.HEAPU32.buffer, Number(args[1]), 16)
     for (let index = 0; index < buffer.length; index += 4) buffer.set([32, 64, 96, 128], index)
     return 1
@@ -39,7 +39,7 @@ it.each([false, true])('copies %s PDF-mode pixels before releasing their tempora
   expect(result).toMatchObject({ width: 2, height: 2 })
   expect([...result.rgba.slice(0, 4)]).toEqual(pdf ? [32, 64, 96, 128] : [191, 128, 64, 128])
   expect(module.HEAPU32.every(value => value === 0)).toBe(true)
-  expect(module.ccall).toHaveBeenCalledWith(pdf ? 'dsh_pdf_paint' : 'dsh_lok_document_paint', 'number',
+  expect(module.ccall).toHaveBeenCalledWith(pdf ? 'syn_pdf_paint' : 'syn_lok_document_paint', 'number',
     Array(9).fill('number'), [7, 64, 4, 2, 2, 45, 90, 30, 30])
   expect(module.ccall).toHaveBeenLastCalledWith('free', 'number', ['number'], [64])
 })
@@ -53,27 +53,27 @@ it('refuses a failed raster allocation without painting or freeing a null pointe
 it.each([false, true])('releases an allocated raster after the %s PDF-mode paint fails', (pdf) => {
   const module = moduleWith(name => name === 'malloc' ? 64 : 0)
   expect(() => renderRegion(module, 7, request, [page], () => failure, pdf)).toThrow(failure)
-  expect(module.ccall.mock.calls.map(call => call[0])).toEqual(['malloc', pdf ? 'dsh_pdf_paint' : 'dsh_lok_document_paint', 'free'])
+  expect(module.ccall.mock.calls.map(call => call[0])).toEqual(['malloc', pdf ? 'syn_pdf_paint' : 'syn_lok_document_paint', 'free'])
 })
 
 it.each([0, -1, 1.5, 100001])('rejects PDF page count %s before allocating geometry storage', count => {
   const module = moduleWith(() => count)
   expect(() => pdfPages(module, 7, () => failure)).toThrow(failure)
-  expect(module.ccall).toHaveBeenCalledExactlyOnceWith('dsh_pdf_page_count', 'number', ['number'], [7])
+  expect(module.ccall).toHaveBeenCalledExactlyOnceWith('syn_pdf_page_count', 'number', ['number'], [7])
 })
 
 it('reports a failed PDF geometry allocation without querying page sizes', () => {
-  const module = moduleWith(name => name === 'dsh_pdf_page_count' ? 2 : 0)
+  const module = moduleWith(name => name === 'syn_pdf_page_count' ? 2 : 0)
   expect(() => pdfPages(module, 7, () => failure)).toThrow(failure)
-  expect(module.ccall.mock.calls.map(call => call[0])).toEqual(['dsh_pdf_page_count', 'malloc'])
+  expect(module.ccall.mock.calls.map(call => call[0])).toEqual(['syn_pdf_page_count', 'malloc'])
 })
 
 it('releases PDF geometry storage when a later page size query fails', () => {
   const module = moduleWith((name, _return, _types, args) => {
-    if (name === 'dsh_pdf_page_count') return 2
+    if (name === 'syn_pdf_page_count') return 2
     if (name === 'malloc') return 64
     module.HEAPU32[16] = 150; module.HEAPU32[17] = 300
-    return name === 'dsh_pdf_page_size' && args[1] === 0 ? 1 : 0
+    return name === 'syn_pdf_page_size' && args[1] === 0 ? 1 : 0
   })
   expect(() => pdfPages(module, 7, () => failure)).toThrow(failure)
   expect(module.ccall).toHaveBeenLastCalledWith('free', 'number', ['number'], [64])
@@ -92,8 +92,8 @@ it.each([[0, 150], [150, 0], [0x80000000, 150], [150, 0x80000000]])('rejects PDF
 it('converts PDF page sizes to CSS pixels while retaining each immutable page index', () => {
   const module = moduleWith((name, _return, _types, args) => {
     if (name === 'malloc') return 64
-    if (name === 'dsh_pdf_page_count') return 2
-    if (name === 'dsh_pdf_page_size') {
+    if (name === 'syn_pdf_page_count') return 2
+    if (name === 'syn_pdf_page_size') {
       module.HEAPU32[16] = 150 * (Number(args[1]) + 1); module.HEAPU32[17] = 300
     }
     return 1

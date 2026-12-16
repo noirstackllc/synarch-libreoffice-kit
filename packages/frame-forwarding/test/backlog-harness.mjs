@@ -34,9 +34,9 @@ if (process.platform === 'win32' || process.platform === 'darwin') {
   const include = join(packageRoot, 'include'), output = join(packageRoot, 'prebuilds', `${process.platform}-${process.arch}`);
   const source = join(root, 'test/backlog-producer.cc');
   const args = process.platform === 'darwin'
-    ? ['-arch', process.arch === 'x64' ? 'x86_64' : 'arm64', '-std=c++17', '-I' + include, source, join(output, 'libdsh_frame_forwarding_sdk.a'),
+    ? ['-arch', process.arch === 'x64' ? 'x86_64' : 'arm64', '-std=c++17', '-I' + include, source, join(output, 'libsyn_frame_forwarding_sdk.a'),
       '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-lbsm', '-o', producerPath]
-    : ['/nologo', '/std:c++17', '/EHsc', '/MD', '/I' + include, source, join(output, 'dsh_frame_forwarding_sdk.lib'), '/Fo' + scratch + '/',
+    : ['/nologo', '/std:c++17', '/EHsc', '/MD', '/I' + include, source, join(output, 'syn_frame_forwarding_sdk.lib'), '/Fo' + scratch + '/',
       '/Fe:' + producerPath, '/link', 'd3d11.lib', 'dxgi.lib', 'advapi32.lib'];
   const build = spawnSync(process.platform === 'darwin' ? 'clang++' : 'cl', args, { cwd: scratch, encoding: 'utf8', timeout: 120000, windowsHide: true });
   assert.equal(build.error, undefined, String(build.error));

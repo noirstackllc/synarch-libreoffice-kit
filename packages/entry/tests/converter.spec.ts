@@ -121,10 +121,10 @@ const wasmWritesPdf = `module.exports = async function factory(overrides) {
       isFile() { return true }, readFile(path) { return files.get(path) } },
     ENV: {},
     ccall(name, returnType, argTypes, args) {
-      if (name === 'dsh_lok_initialize') return 1
-      if (name === 'dsh_lok_document_load') return 2
-      if (name === 'dsh_lok_document_export') { files.set(String(args[2]).replace('file://', ''), new Uint8Array(Buffer.from(${pdfText}, 'latin1'))); return 1 }
-      if (name === 'dsh_lok_error') return 0
+      if (name === 'syn_lok_initialize') return 1
+      if (name === 'syn_lok_document_load') return 2
+      if (name === 'syn_lok_document_export') { files.set(String(args[2]).replace('file://', ''), new Uint8Array(Buffer.from(${pdfText}, 'latin1'))); return 1 }
+      if (name === 'syn_lok_error') return 0
       return 1
     },
     UTF8ToString() { return 'engine failure' },

@@ -109,7 +109,7 @@ struct RelayTexture;
 struct RelayReadback;
 #ifndef _WIN32
 #define _WIN32
-#define DSH_TEST_UNDEFINE_WIN32
+#define SYN_TEST_UNDEFINE_WIN32
 #endif
 #include "retirement-budget.inc"
 struct Event {
@@ -123,7 +123,7 @@ struct Event {
 // All OS calls in these extracted sections are replaced above; exercise Windows cleanup on every CI host.
 #ifndef _WIN32
 #define _WIN32
-#define DSH_TEST_UNDEFINE_WIN32
+#define SYN_TEST_UNDEFINE_WIN32
 #endif
 #include "retirement-job.inc"
 struct PostOwner {
@@ -177,7 +177,7 @@ struct CopierProbe {
   void window_loop() { assert(false && "Copy fixture must use its selected presentation path"); }
 #include "retirement-loop.inc"
 };
-#ifdef DSH_TEST_UNDEFINE_WIN32
+#ifdef SYN_TEST_UNDEFINE_WIN32
 #undef _WIN32
 #endif
 

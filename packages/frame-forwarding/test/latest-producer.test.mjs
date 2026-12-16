@@ -18,8 +18,8 @@ const output = join(packageRoot, 'prebuilds', `${process.platform}-${process.arc
 const executable = join(temporary, `latest-producer${process.platform === 'win32' ? '.exe' : ''}`);
 const include = join(packageRoot, 'include'), source = join(root, 'test/latest-producer.cc');
 const args = process.platform === 'darwin'
-  ? ['-arch', process.arch === 'x64' ? 'x86_64' : 'arm64', '-std=c++17', '-I' + include, source, join(output, 'libdsh_frame_forwarding_sdk.a'), '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-lbsm', '-o', executable]
-  : ['/nologo', '/std:c++17', '/EHsc', '/MD', '/I' + include, source, join(output, 'dsh_frame_forwarding_sdk.lib'), '/Fo' + temporary + '/', '/Fe:' + executable, '/link', 'd3d11.lib', 'dxgi.lib', 'advapi32.lib'];
+  ? ['-arch', process.arch === 'x64' ? 'x86_64' : 'arm64', '-std=c++17', '-I' + include, source, join(output, 'libsyn_frame_forwarding_sdk.a'), '-framework', 'IOSurface', '-framework', 'CoreFoundation', '-lbsm', '-o', executable]
+  : ['/nologo', '/std:c++17', '/EHsc', '/MD', '/I' + include, source, join(output, 'syn_frame_forwarding_sdk.lib'), '/Fo' + temporary + '/', '/Fe:' + executable, '/link', 'd3d11.lib', 'dxgi.lib', 'advapi32.lib'];
 const build = spawnSync(process.platform === 'darwin' ? 'clang++' : 'cl', args, { cwd: temporary, encoding: 'utf8', timeout: 30000, windowsHide: true });
 assert.equal(build.error, undefined, String(build.error));
 assert.equal(build.signal, null, build.stdout + build.stderr);

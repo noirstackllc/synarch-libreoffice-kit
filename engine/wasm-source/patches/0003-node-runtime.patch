@@ -25,9 +25,9 @@
  endif
  
 +ifeq ($(OS),EMSCRIPTEN)
-+$(eval $(call gb_Library_add_defs,sofficeapp,-DDSH_LOK_HEADLESS))
++$(eval $(call gb_Library_add_defs,sofficeapp,-DSYN_LOK_HEADLESS))
 +$(eval $(call gb_Library_add_exception_objects,sofficeapp, \
-+    desktop/source/lib/dsh_wasm \
++    desktop/source/lib/syn_wasm \
 +))
 +endif
 +
@@ -39,7 +39,7 @@
      comphelper::setProcessServiceFactory(xSFactory);
  
 -#if defined __EMSCRIPTEN__
-+#if defined __EMSCRIPTEN__ && !defined DSH_LOK_HEADLESS
++#if defined __EMSCRIPTEN__ && !defined SYN_LOK_HEADLESS
      initJsUnoScripting();
  #endif
  
@@ -49,43 +49,43 @@
  _lok_preinit_2
  _malloc
  _free
-+_dsh_lok_initialize
-+_dsh_lok_document_load
-+_dsh_lok_document_save_pdf
-+_dsh_lok_document_export
-+_dsh_lok_document_destroy
-+_dsh_lok_error
-+_dsh_lok_destroy
-+_dsh_lok_document_initialize_rendering
-+_dsh_lok_document_type
-+_dsh_lok_document_parts
-+_dsh_lok_document_page_rectangles
-+_dsh_lok_document_size
-+_dsh_lok_document_tile_mode
-+_dsh_lok_document_paint
-+_dsh_lok_document_save
-+_dsh_lok_document_listen
-+_dsh_lok_document_key
-+_dsh_lok_document_mouse
-+_dsh_lok_document_composition
-+_dsh_lok_document_command
-+_dsh_lok_document_command_values
-+_dsh_lok_document_paste
-+_dsh_lok_document_selection
-+_dsh_lok_document_part
-+_dsh_lok_document_part_name
-+_dsh_lok_document_viewport
-+_dsh_lok_pump
-+_dsh_lok_document_part_info
-+_dsh_lok_document_create_view
-+_dsh_lok_document_get_view
-+_dsh_lok_document_set_view
-+_dsh_lok_document_destroy_view
-+_dsh_pdf_open
-+_dsh_pdf_page_count
-+_dsh_pdf_page_size
-+_dsh_pdf_paint
-+_dsh_pdf_destroy
++_syn_lok_initialize
++_syn_lok_document_load
++_syn_lok_document_save_pdf
++_syn_lok_document_export
++_syn_lok_document_destroy
++_syn_lok_error
++_syn_lok_destroy
++_syn_lok_document_initialize_rendering
++_syn_lok_document_type
++_syn_lok_document_parts
++_syn_lok_document_page_rectangles
++_syn_lok_document_size
++_syn_lok_document_tile_mode
++_syn_lok_document_paint
++_syn_lok_document_save
++_syn_lok_document_listen
++_syn_lok_document_key
++_syn_lok_document_mouse
++_syn_lok_document_composition
++_syn_lok_document_command
++_syn_lok_document_command_values
++_syn_lok_document_paste
++_syn_lok_document_selection
++_syn_lok_document_part
++_syn_lok_document_part_name
++_syn_lok_document_viewport
++_syn_lok_pump
++_syn_lok_document_part_info
++_syn_lok_document_create_view
++_syn_lok_document_get_view
++_syn_lok_document_set_view
++_syn_lok_document_destroy_view
++_syn_pdf_open
++_syn_pdf_page_count
++_syn_pdf_page_size
++_syn_pdf_paint
++_syn_pdf_destroy
 --- a/solenv/gbuild/platform/EMSCRIPTEN_INTEL_GCC.mk
 +++ b/solenv/gbuild/platform/EMSCRIPTEN_INTEL_GCC.mk
 @@ -27,7 +27,7 @@

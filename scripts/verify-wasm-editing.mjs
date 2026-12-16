@@ -19,28 +19,28 @@ for (const extension of ['docx', 'xlsx', 'pptx']) {
   await withWasmSession({ engine, bytes, extension, options, document: inspectDocument(bytes, extension, options), faces }, async session => {
     const { module, document } = session;
     const call = (name, types = [], args = []) => module.ccall(name, 'number', types, args);
-    const action = command => assert.equal(call('dsh_lok_document_command', ['number', 'string', 'string'], [document, command, '']), 1);
-    assert.equal(call('dsh_lok_document_initialize_rendering', ['number'], [document]), 1);
-    assert.equal(call('dsh_lok_document_listen', ['number'], [document]), 1);
+    const action = command => assert.equal(call('syn_lok_document_command', ['number', 'string', 'string'], [document, command, '']), 1);
+    assert.equal(call('syn_lok_document_initialize_rendering', ['number'], [document]), 1);
+    assert.equal(call('syn_lok_document_listen', ['number'], [document]), 1);
     await session.idle();
     if (extension === 'pptx') {
-      const before = call('dsh_lok_document_parts', ['number'], [document]);
+      const before = call('syn_lok_document_parts', ['number'], [document]);
       action('.uno:DuplicatePage');
       await session.idle();
-      assert.equal(call('dsh_lok_document_parts', ['number'], [document]), before + 1);
+      assert.equal(call('syn_lok_document_parts', ['number'], [document]), before + 1);
       action('.uno:Undo');
       await session.idle();
-      assert.equal(call('dsh_lok_document_parts', ['number'], [document]), before);
+      assert.equal(call('syn_lok_document_parts', ['number'], [document]), before);
     } else {
       if (extension === 'docx') action('.uno:GoToEndOfDoc');
       const marker = 'SIZE_RELEASE_EDIT_CHECK';
-      assert.equal(call('dsh_lok_document_paste', ['number', 'string', 'string', 'number'], [document, 'text/plain;charset=utf-8', marker, marker.length]), 1);
+      assert.equal(call('syn_lok_document_paste', ['number', 'string', 'string', 'number'], [document, 'text/plain;charset=utf-8', marker, marker.length]), 1);
       await session.idle();
       const format = extension === 'docx' ? 'txt' : 'csv';
-      assert.equal(call('dsh_lok_document_save', ['number', 'string', 'string'], [document, `file:///syn/check.${format}`, format]), 1);
+      assert.equal(call('syn_lok_document_save', ['number', 'string', 'string'], [document, `file:///syn/check.${format}`, format]), 1);
       assert.ok(Buffer.from(module.FS.readFile(`/syn/check.${format}`)).toString().includes(marker), `${extension} saved text lost the edit`);
     }
-    assert.equal(call('dsh_lok_document_save_pdf', ['number', 'string', 'string'], [document, 'file:///syn/edited.pdf', '']), 1);
+    assert.equal(call('syn_lok_document_save_pdf', ['number', 'string', 'string'], [document, 'file:///syn/edited.pdf', '']), 1);
     const pdf = Buffer.from(module.FS.readFile('/syn/edited.pdf'));
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
     assert.match(pdf.subarray(-2048).toString('latin1'), /%%EOF/);

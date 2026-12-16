@@ -23,7 +23,7 @@
 #include <bcrypt.h>
 #endif
 void register_node_producer(napi_env env, napi_value exports);
-using namespace dsh_frame_forwarding;
+using namespace syn_frame_forwarding;
 namespace {
 enum class PresentationPath { iosurface, shared_texture, gpu_copy, cpu_relay };
 PresentationPath resolve_presentation_path(const std::string& producer, const std::string& display, bool keyed_mutex = false) {
@@ -524,7 +524,7 @@ struct Connection : std::enable_shared_from_this<Connection> {
           const auto complete = relay_readback_ready(reading->staging->texture, false, diagnostic);
           if (complete < 0) throw std::runtime_error(diagnostic);
           if (complete > 0) {
-            Packet packet; packet.kind = dsh_frame_forwarding::release; packet.frame_id = ledger->release_source(reading->event->delivery);
+            Packet packet; packet.kind = syn_frame_forwarding::release; packet.frame_id = ledger->release_source(reading->event->delivery);
             if (!enqueue(packet)) throw std::runtime_error("Cannot return frame-forwarding source credit");
             if (latest) pending.clear();
             // A staged replaceable frame supersedes older staged replaceable frames; ordered frames stay queued.
@@ -681,10 +681,10 @@ struct Connection : std::enable_shared_from_this<Connection> {
       if (packet.marker != magic || !std::memchr(packet.text, 0, sizeof(packet.text))) {
         release_resource(received.resource); fail_connection("Frame-forwarding producer sent an invalid packet"); break;
       }
-      if (packet.version != DSH_FRAME_FORWARDING_PROTOCOL_VERSION) {
+      if (packet.version != SYN_FRAME_FORWARDING_PROTOCOL_VERSION) {
         release_resource(received.resource);
         fail_connection("Frame-forwarding protocol mismatch: producer version " + std::to_string(packet.version)
-          + ", receiver version " + std::to_string(DSH_FRAME_FORWARDING_PROTOCOL_VERSION));
+          + ", receiver version " + std::to_string(SYN_FRAME_FORWARDING_PROTOCOL_VERSION));
         break;
       }
       if (packet.kind == allocate && !received.resource) {
@@ -876,9 +876,9 @@ struct Receiver {
   std::string authenticate(const Candidate& candidate) const {
     const auto& packet = candidate.hello.packet;
     if (packet.marker != magic || packet.kind != hello || !std::memchr(packet.text, 0, sizeof(packet.text))) return reject_credential;
-    if (packet.version != DSH_FRAME_FORWARDING_PROTOCOL_VERSION)
+    if (packet.version != SYN_FRAME_FORWARDING_PROTOCOL_VERSION)
       return std::string(reject_protocol) + ": producer version " + std::to_string(packet.version)
-        + ", receiver version " + std::to_string(DSH_FRAME_FORWARDING_PROTOCOL_VERSION);
+        + ", receiver version " + std::to_string(SYN_FRAME_FORWARDING_PROTOCOL_VERSION);
     if (!same_secret(packet.token, endpoint.token)) return reject_credential;
     if (!(packet.max_frames & hello_transferable)) return reject_capability;
     if (!(packet.max_frames & hello_producer_local_handles)) return reject_local_handles;
@@ -975,7 +975,7 @@ struct Receiver {
       if (!connection->ledger->release(delivery, true, &source_id)) continue;
       connection->notify_jobs();
       if (source_id) {
-        Packet packet; packet.kind = dsh_frame_forwarding::release; packet.frame_id = source_id;
+        Packet packet; packet.kind = syn_frame_forwarding::release; packet.frame_id = source_id;
         if (connection->ledger->connected && !connection->enqueue(packet)) connection->stop();
       }
       return true;

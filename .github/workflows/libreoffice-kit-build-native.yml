@@ -303,12 +303,12 @@ jobs:
           await verified(`node-v${version}-headers.tar.gz`, headers);
           const tar = process.platform === 'win32' ? join(process.env.SystemRoot, 'System32/tar.exe') : 'tar';
           execFileSync(tar, ['-xzf', headers, '-C', directory]);
-          appendFileSync(process.env.GITHUB_ENV, `DSH_NODE_INCLUDE=${join(directory, `node-v${version}`, 'include/node')}\n`);
+          appendFileSync(process.env.GITHUB_ENV, `SYN_NODE_INCLUDE=${join(directory, `node-v${version}`, 'include/node')}\n`);
           if (process.platform === 'win32') {
             // The build target, not the runner, selects its import library.
             const library = join(directory, 'node.lib');
             await verified(`win-${process.env.SDK_ARCH}/node.lib`, library);
-            appendFileSync(process.env.GITHUB_ENV, `DSH_NODE_LIB=${library}\n`);
+            appendFileSync(process.env.GITHUB_ENV, `SYN_NODE_LIB=${library}\n`);
           }
           NODE
       - name: Build the frame-forwarding SDK prebuild

@@ -30,39 +30,39 @@ static unsigned long long video_memory_usage() {
 int main(int argc, char** argv) {
   if (argc != 2 && argc != 3) return 2;
   char error[256] = {};
-  dsh_frame_forwarding_client* client;
+  syn_frame_forwarding_client* client;
   if (argc == 3) {
-    dsh_frame_forwarding_connect_options options{};
+    syn_frame_forwarding_connect_options options{};
     options.timeout_ms = static_cast<uint32_t>(std::strtoul(argv[2], nullptr, 10));
-    client = dsh_frame_forwarding_connect_with_options(argv[1], &options, error, sizeof(error));
-  } else client = dsh_frame_forwarding_connect(argv[1], error, sizeof(error));
+    client = syn_frame_forwarding_connect_with_options(argv[1], &options, error, sizeof(error));
+  } else client = syn_frame_forwarding_connect(argv[1], error, sizeof(error));
   if (!client) { std::fprintf(stderr, "%s\n", error); return 3; }
   std::printf("connected\n"); std::fflush(stdout);
   uint64_t frame = 1;
   bool requested = true;
   while (true) {
     if (requested) {
-      auto surface = dsh_frame_forwarding_acquire(client, 64, 64);
+      auto surface = syn_frame_forwarding_acquire(client, 64, 64);
       if (surface) {
         std::vector<uint32_t> pixels(64 * 64, 0xff3366cc);
-        if (!dsh_frame_forwarding_write_bgra(surface, pixels.data(), 64 * 4) || !dsh_frame_forwarding_submit(client, surface, frame++, "{\"tile\":\"test\"}")) return 4;
+        if (!syn_frame_forwarding_write_bgra(surface, pixels.data(), 64 * 4) || !syn_frame_forwarding_submit(client, surface, frame++, "{\"tile\":\"test\"}")) return 4;
         requested = false;
       }
     }
-    dsh_frame_forwarding_event event{};
-    if (dsh_frame_forwarding_poll(client, 100, &event) < 0) break;
+    syn_frame_forwarding_event event{};
+    if (syn_frame_forwarding_poll(client, 100, &event) < 0) break;
     if (event.kind == 1) {
       if (std::strcmp(event.text, "exit") == 0) break;
       if (std::strcmp(event.text, "render") == 0) requested = true;
-      if (std::strcmp(event.text, "ack") == 0) dsh_frame_forwarding_send(client, "{\"applied\":1}");
-      if (std::strcmp(event.text, "trim") == 0 && dsh_frame_forwarding_trim(client)) dsh_frame_forwarding_send(client, "{\"trimmed\":1}");
+      if (std::strcmp(event.text, "ack") == 0) syn_frame_forwarding_send(client, "{\"applied\":1}");
+      if (std::strcmp(event.text, "trim") == 0 && syn_frame_forwarding_trim(client)) syn_frame_forwarding_send(client, "{\"trimmed\":1}");
 #if defined(_WIN32)
       if (std::strcmp(event.text, "usage") == 0) {
         char usage[64]; std::snprintf(usage, sizeof(usage), "{\"usage\":%llu}", video_memory_usage());
-        dsh_frame_forwarding_send(client, usage);
+        syn_frame_forwarding_send(client, usage);
       }
 #endif
     }
   }
-  dsh_frame_forwarding_close(client); return 0;
+  syn_frame_forwarding_close(client); return 0;
 }

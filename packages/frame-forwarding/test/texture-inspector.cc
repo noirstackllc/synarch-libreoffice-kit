@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 #include <cstring>
-#ifdef DSH_TEXTURE_OBSERVER_NODE
+#ifdef SYN_TEXTURE_OBSERVER_NODE
 #include <node_api.h>
 #endif
 using Microsoft::WRL::ComPtr;
@@ -76,7 +76,7 @@ Pixels readTexture(HANDLE shared) {
   return result;
 }
 
-#ifdef DSH_TEXTURE_OBSERVER_NODE
+#ifdef SYN_TEXTURE_OBSERVER_NODE
 static napi_value inspect(napi_env env, napi_callback_info info) {
   try {
     napi_value args[3]; size_t argc = 3, length = 0; void* data = nullptr;

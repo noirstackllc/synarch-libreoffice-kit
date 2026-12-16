@@ -7,10 +7,10 @@
 #endif
 #include <cassert>
 #define LOK_USE_UNSTABLE_API
-#ifdef DSH_STATIC_LOK
+#ifdef SYN_STATIC_LOK
 #include <LibreOfficeKit/LibreOfficeKit.h>
 extern "C" LibreOfficeKit* libreofficekit_hook_2(const char*, const char*);
-extern "C" LibreOfficeKitDocument* dsh_native_document_load_bytes(LibreOfficeKit*, const unsigned char*, int, const char*);
+extern "C" LibreOfficeKitDocument* syn_native_document_load_bytes(LibreOfficeKit*, const unsigned char*, int, const char*);
 static LibreOfficeKit* lok_init_2(const char* program, const char* profile)
 {
     return libreofficekit_hook_2(program, profile);
@@ -287,14 +287,14 @@ DocumentPtr loadDocument(const Request& request, LibreOfficeKit* office)
     if (diagnostics) { std::fputs("officeLoad begin\n", stderr); std::fflush(stderr); }
     LibreOfficeKitDocument* loaded = nullptr;
     if (!request.source.empty()) {
-#ifdef DSH_STATIC_LOK
-        loaded = dsh_native_document_load_bytes(office, request.source.data(), static_cast<int>(request.source.size()), "Batch=true,EnableMacrosExecution=false");
+#ifdef SYN_STATIC_LOK
+        loaded = syn_native_document_load_bytes(office, request.source.data(), static_cast<int>(request.source.size()), "Batch=true,EnableMacrosExecution=false");
 #else
         char* loadedPath = nullptr;
         void* handle = lok_dlopen(request.program.c_str(), &loadedPath);
         std::free(loadedPath);
         using LoadBytes = LibreOfficeKitDocument* (*)(LibreOfficeKit*, const unsigned char*, int, const char*);
-        auto loadBytes = handle ? reinterpret_cast<LoadBytes>(lok_dlsym(handle, "dsh_native_document_load_bytes")) : nullptr;
+        auto loadBytes = handle ? reinterpret_cast<LoadBytes>(lok_dlsym(handle, "syn_native_document_load_bytes")) : nullptr;
         if (!loadBytes) throw ConversionError("unavailable", "LibreOffice memory-loading extension is unavailable");
         loaded = loadBytes(office, request.source.data(), static_cast<int>(request.source.size()), "Batch=true,EnableMacrosExecution=false");
 #endif
@@ -344,20 +344,20 @@ struct PdfApi {
     Destroy destroy = nullptr;
 };
 
-#ifdef DSH_STATIC_LOK
-extern "C" void* dsh_native_pdf_open(const unsigned char*, int, const char*) noexcept;
-extern "C" int dsh_native_pdf_page_count(void*) noexcept;
-extern "C" int dsh_native_pdf_page_size(void*, int, int*, int*) noexcept;
-extern "C" int dsh_native_pdf_paint(void*, unsigned char*, int, int, int, int, int, int, int) noexcept;
-extern "C" int dsh_native_pdf_destroy(void*) noexcept;
+#ifdef SYN_STATIC_LOK
+extern "C" void* syn_native_pdf_open(const unsigned char*, int, const char*) noexcept;
+extern "C" int syn_native_pdf_page_count(void*) noexcept;
+extern "C" int syn_native_pdf_page_size(void*, int, int*, int*) noexcept;
+extern "C" int syn_native_pdf_paint(void*, unsigned char*, int, int, int, int, int, int, int) noexcept;
+extern "C" int syn_native_pdf_destroy(void*) noexcept;
 #endif
 
 PdfApi pdfApi(const Request& request)
 {
-#ifdef DSH_STATIC_LOK
+#ifdef SYN_STATIC_LOK
     (void)request;
-    return { nullptr, dsh_native_pdf_open, dsh_native_pdf_page_count, dsh_native_pdf_page_size,
-        dsh_native_pdf_paint, dsh_native_pdf_destroy };
+    return { nullptr, syn_native_pdf_open, syn_native_pdf_page_count, syn_native_pdf_page_size,
+        syn_native_pdf_paint, syn_native_pdf_destroy };
 #else
     char* loadedPath = nullptr;
     void* handle = lok_dlopen(request.program.c_str(), &loadedPath);
@@ -365,11 +365,11 @@ PdfApi pdfApi(const Request& request)
     if (!handle) throw ConversionError("unavailable", "LibreOffice native PDFium library could not be loaded");
     PdfApi result;
     result.handle = handle;
-    result.open = reinterpret_cast<PdfApi::Open>(lok_dlsym(handle, "dsh_native_pdf_open"));
-    result.count = reinterpret_cast<PdfApi::Count>(lok_dlsym(handle, "dsh_native_pdf_page_count"));
-    result.size = reinterpret_cast<PdfApi::Size>(lok_dlsym(handle, "dsh_native_pdf_page_size"));
-    result.paint = reinterpret_cast<PdfApi::Paint>(lok_dlsym(handle, "dsh_native_pdf_paint"));
-    result.destroy = reinterpret_cast<PdfApi::Destroy>(lok_dlsym(handle, "dsh_native_pdf_destroy"));
+    result.open = reinterpret_cast<PdfApi::Open>(lok_dlsym(handle, "syn_native_pdf_open"));
+    result.count = reinterpret_cast<PdfApi::Count>(lok_dlsym(handle, "syn_native_pdf_page_count"));
+    result.size = reinterpret_cast<PdfApi::Size>(lok_dlsym(handle, "syn_native_pdf_page_size"));
+    result.paint = reinterpret_cast<PdfApi::Paint>(lok_dlsym(handle, "syn_native_pdf_paint"));
+    result.destroy = reinterpret_cast<PdfApi::Destroy>(lok_dlsym(handle, "syn_native_pdf_destroy"));
     if (!result.open || !result.count || !result.size || !result.paint || !result.destroy)
         throw ConversionError("unavailable", "LibreOffice native PDFium raster API is unavailable");
     return result;
@@ -510,15 +510,15 @@ void renderImages(const Request& request, FILE* result)
     throw std::runtime_error("Native raster protocol ended before DONE");
 }
 
-#ifdef DSH_STATIC_LOK
-extern "C" bool dsh_native_process_events();
-extern "C" void dsh_native_graphite_initialize(unsigned long long);
-extern "C" void dsh_native_graphite_shutdown();
-extern "C" const char* dsh_frame_forwarding_backend();
-extern "C" void dsh_native_ganesh_initialize(bool);
-extern "C" void dsh_native_editor_loading(FILE*);
-extern "C" void dsh_native_editor_session(LibreOfficeKitDocument*, FILE*, unsigned long long, bool);
-extern "C" bool dsh_native_probe_slideshow(LibreOfficeKitDocument*, unsigned char*, int, int);
+#ifdef SYN_STATIC_LOK
+extern "C" bool syn_native_process_events();
+extern "C" void syn_native_graphite_initialize(unsigned long long);
+extern "C" void syn_native_graphite_shutdown();
+extern "C" const char* syn_frame_forwarding_backend();
+extern "C" void syn_native_ganesh_initialize(bool);
+extern "C" void syn_native_editor_loading(FILE*);
+extern "C" void syn_native_editor_session(LibreOfficeKitDocument*, FILE*, unsigned long long, bool);
+extern "C" bool syn_native_probe_slideshow(LibreOfficeKitDocument*, unsigned char*, int, int);
 
 // The probe owns one document on the initialization thread. Callbacks only
 // record observations; they never re-enter LOK or throw across its C interface.
@@ -545,7 +545,7 @@ struct EditorProbe {
         while (!idle) {
             if (std::chrono::steady_clock::now() >= deadline)
                 throw std::runtime_error("Native editor idle callback timed out");
-            if (!dsh_native_process_events()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            if (!syn_native_process_events()) std::this_thread::sleep_for(std::chrono::milliseconds(1));
         }
     }
 
@@ -621,7 +621,7 @@ void probeEditor(const Request& request, FILE* result)
     save("edited." + format, format.c_str());
     const auto callbackDeadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
     while (probe.invalidations == 0 && std::chrono::steady_clock::now() < callbackDeadline) {
-        dsh_native_process_events(); std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        syn_native_process_events(); std::this_thread::sleep_for(std::chrono::milliseconds(1));
     }
     line(result, "{\"ok\":true,\"kind\":\"editing\",\"format\":" + jsonString(format)
         + ",\"callbacks\":" + std::to_string(probe.callbacks) + ",\"invalidations\":" + std::to_string(probe.invalidations) + '}');
@@ -687,7 +687,7 @@ void probeSlideshow(const Request& request, FILE* result)
     const size_t frameBytes = static_cast<size_t>(width) * height * 4;
     if (frameBytes * 4 > request.maxOutput) throw std::runtime_error("Slideshow probe exceeds maxOutputBytes");
     std::vector<unsigned char> frames(frameBytes * 4);
-    if (!dsh_native_probe_slideshow(document.get(), frames.data(), width, height))
+    if (!syn_native_probe_slideshow(document.get(), frames.data(), width, height))
         throw std::runtime_error("Native offscreen slideshow failed; inspect stderr");
     for (int index = 0; index < 4; ++index) {
         const std::vector<unsigned char> pixels(frames.begin() + index * frameBytes, frames.begin() + (index + 1) * frameBytes);
@@ -725,7 +725,7 @@ int execute(const std::vector<std::string>& args)
         if (request.operation == "edit") errors = stderr;
         if (request.operation == "render-images") renderImages(request, result);
         else if (request.operation == "edit") {
-#ifdef DSH_STATIC_LOK
+#ifdef SYN_STATIC_LOK
             prepareEnvironment(request);
             environment("SAL_ENABLESKIA", "1");
             // Skia GPU drawing needs the platform VCL plugin; the Core init patch selects it from
@@ -740,30 +740,30 @@ int execute(const std::vector<std::string>& args)
 #endif
             struct GraphiteLifetime {
                 bool active;
-                explicit GraphiteLifetime(bool enabled, unsigned long long cacheBytes) : active(enabled) { if (active) dsh_native_graphite_initialize(cacheBytes); }
-                ~GraphiteLifetime() { if (active) dsh_native_graphite_shutdown(); }
+                explicit GraphiteLifetime(bool enabled, unsigned long long cacheBytes) : active(enabled) { if (active) syn_native_graphite_initialize(cacheBytes); }
+                ~GraphiteLifetime() { if (active) syn_native_graphite_shutdown(); }
             } graphite(request.renderBackend == "graphite", request.graphiteCacheBytes);
             auto office = createOffice(request);
             if (gpuSkia) {
-                try { dsh_native_ganesh_initialize(request.renderBackend == "ganesh"); }
+                try { syn_native_ganesh_initialize(request.renderBackend == "ganesh"); }
                 catch (const std::exception& error) { throw ConversionError("unavailable", error.what()); }
             }
-            if (gpuSkia && std::strcmp(dsh_frame_forwarding_backend(), "ganesh") != 0) {
+            if (gpuSkia && std::strcmp(syn_frame_forwarding_backend(), "ganesh") != 0) {
                 // The driver denylist, a missing GPU context, or a build without Skia disabled GPU
                 // drawing. `ganesh` fails instead of degrading; `auto` keeps CPU drawing and reports it.
                 if (request.renderBackend == "ganesh")
                     throw ConversionError("unavailable", "Skia GPU rendering is unavailable on this device");
                 std::fprintf(stderr, "officeRenderBackendFallback: requested auto Skia GPU, using raster\n");
             }
-            dsh_native_editor_loading(result);
+            syn_native_editor_loading(result);
             auto document = loadDocument(request, office.get());
-            dsh_native_editor_session(document.get(), result, request.maxOutput, request.writable);
+            syn_native_editor_session(document.get(), result, request.maxOutput, request.writable);
 #else
             throw std::runtime_error("Native editing requires a static Core build");
 #endif
         }
         else if (request.operation == "probe-editor" || request.operation == "probe-slideshow") {
-#ifdef DSH_STATIC_LOK
+#ifdef SYN_STATIC_LOK
             if (request.operation == "probe-editor") probeEditor(request, result);
             else probeSlideshow(request, result);
 #else
@@ -806,7 +806,7 @@ int wmain(int argc, wchar_t** argv)
     return execute(args);
 }
 #else
-#ifdef DSH_STATIC_LOK
+#ifdef SYN_STATIC_LOK
 // SAL locates the executable with dlsym("main") on macOS.
 __attribute__((visibility("default")))
 #endif

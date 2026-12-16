@@ -30,7 +30,7 @@ function compile(sources, target, extra = []) {
   assert.equal(build.signal, null, build.stdout + build.stderr);
   assert.equal(build.status, 0, build.stdout + build.stderr);
 }
-compile([source, join(output, process.platform === 'darwin' ? 'libdsh_frame_forwarding_sdk.a' : 'dsh_frame_forwarding_sdk.lib')], executable);
+compile([source, join(output, process.platform === 'darwin' ? 'libsyn_frame_forwarding_sdk.a' : 'syn_frame_forwarding_sdk.lib')], executable);
 compile([join(root, 'test/compat-peer.cc'), join(root, 'src/transport.cc')], peer);
 
 /** A channel and its ordered event queue. */

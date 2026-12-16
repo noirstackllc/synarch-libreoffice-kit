@@ -48,7 +48,7 @@ index 4cdaf2f96..8a684a858 100644
 +}
 +}
 +
-+extern "C" SAL_DLLPUBLIC_EXPORT void* dsh_native_pdf_open(const unsigned char* bytes, int length,
++extern "C" SAL_DLLPUBLIC_EXPORT void* syn_native_pdf_open(const unsigned char* bytes, int length,
 +                                                           const char* password) noexcept
 +{
 +    try
@@ -70,7 +70,7 @@ index 4cdaf2f96..8a684a858 100644
 +    }
 +}
 +
-+extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_pdf_page_count(void* handle) noexcept
++extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_pdf_page_count(void* handle) noexcept
 +{
 +    try
 +    {
@@ -83,7 +83,7 @@ index 4cdaf2f96..8a684a858 100644
 +    }
 +}
 +
-+extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_pdf_page_size(void* handle, int page, int* width,
++extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_pdf_page_size(void* handle, int page, int* width,
 +                                                              int* height) noexcept
 +{
 +    try
@@ -103,7 +103,7 @@ index 4cdaf2f96..8a684a858 100644
 +    }
 +}
 +
-+extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_pdf_paint(void* handle, unsigned char* buffer,
++extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_pdf_paint(void* handle, unsigned char* buffer,
 +                                                         int page, int canvasWidth,
 +                                                         int canvasHeight, int x, int y,
 +                                                         int width, int height) noexcept
@@ -167,7 +167,7 @@ index 4cdaf2f96..8a684a858 100644
 +    }
 +}
 +
-+extern "C" SAL_DLLPUBLIC_EXPORT int dsh_native_pdf_destroy(void* handle) noexcept
++extern "C" SAL_DLLPUBLIC_EXPORT int syn_native_pdf_destroy(void* handle) noexcept
 +{
 +    try
 +    {

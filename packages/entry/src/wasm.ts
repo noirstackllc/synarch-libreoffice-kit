@@ -122,7 +122,7 @@ export interface WasmConversionResult {
 type EmscriptenFactory = (overrides: EmscriptenModuleOverrides) => Promise<EmscriptenModule>
 
 export function engineError(module: EmscriptenModule, office: number): Error {
-  const pointer = module.ccall('dsh_lok_error', 'number', ['number'], [office])
+  const pointer = module.ccall('syn_lok_error', 'number', ['number'], [office])
   if (!pointer) return new Error('LibreOffice WASM could not convert the document.')
   try { return new Error(module.UTF8ToString(pointer)) } finally { module.ccall('free', null, ['number'], [pointer]) }
 }
@@ -216,13 +216,13 @@ export async function withWasmSession<T>(request: Omit<WasmConversionRequest, 'o
       if (!pointer) throw engineError(instance, 0)
       try {
         new Uint8Array(instance.HEAPU32.buffer).set(bytes, pointer)
-        document = instance.ccall('dsh_pdf_open', 'number', ['number', 'number', 'string'], [pointer, bytes.length, ''])
+        document = instance.ccall('syn_pdf_open', 'number', ['number', 'number', 'string'], [pointer, bytes.length, ''])
       } finally { instance.ccall('free', null, ['number'], [pointer]) }
       if (!document) throw engineError(instance, 0)
     } else {
-      office = instance.ccall('dsh_lok_initialize', 'number', ['string', 'string'], [engine.programDirectory, 'file:///syn/profile'])
+      office = instance.ccall('syn_lok_initialize', 'number', ['string', 'string'], [engine.programDirectory, 'file:///syn/profile'])
       if (!office) throw engineError(instance, 0)
-      document = instance.ccall('dsh_lok_document_load', 'number', ['number', 'string', 'string'], [office, `file://${input}`, 'Batch=true,EnableMacrosExecution=false'])
+      document = instance.ccall('syn_lok_document_load', 'number', ['number', 'string', 'string'], [office, `file://${input}`, 'Batch=true,EnableMacrosExecution=false'])
       if (!document) throw engineError(instance, office)
     }
     const result = await use({ module: instance, office, document, pdf,
@@ -230,12 +230,12 @@ export async function withWasmSession<T>(request: Omit<WasmConversionRequest, 'o
       async idle() {
         if (pdf) return
         idleReady = false
-        if (!instance.ccall('dsh_lok_document_command', 'number', ['number', 'string', 'string'],
+        if (!instance.ccall('syn_lok_document_command', 'number', ['number', 'string', 'string'],
           [document, '.uno:ReportWhenIdle', '{"idleID":{"type":"string","value":"node-raster"}}'])) throw engineError(instance, office)
         const deadline = performance.now() + options.timeoutMs
         while (!idleReady) {
           for (let i = 0; i < 8 && !idleReady; i++) {
-            const pending = instance.ccall('dsh_lok_pump', 'number', [], [])
+            const pending = instance.ccall('syn_lok_pump', 'number', [], [])
             if (pending < 0) throw engineError(instance, office)
             if (!pending) break
           }
@@ -253,8 +253,8 @@ export async function withWasmSession<T>(request: Omit<WasmConversionRequest, 'o
   } finally {
     const errors: unknown[] = []
     if (module && !fatal) {
-      if (document) try { if (!module.ccall(pdf ? 'dsh_pdf_destroy' : 'dsh_lok_document_destroy', 'number', ['number'], [document])) throw engineError(module, office) } catch (error) { errors.push(error); fatal ||= error instanceof WebAssembly.RuntimeError }
-      if (office && !fatal) try { if (!module.ccall('dsh_lok_destroy', 'number', ['number'], [office])) throw engineError(module, 0) } catch (error) { errors.push(error) }
+      if (document) try { if (!module.ccall(pdf ? 'syn_pdf_destroy' : 'syn_lok_document_destroy', 'number', ['number'], [document])) throw engineError(module, office) } catch (error) { errors.push(error); fatal ||= error instanceof WebAssembly.RuntimeError }
+      if (office && !fatal) try { if (!module.ccall('syn_lok_destroy', 'number', ['number'], [office])) throw engineError(module, 0) } catch (error) { errors.push(error) }
     }
     if (module) try { module.PThread.terminateAllThreads() } catch (error) { errors.push(error) }
     if (errors.length) throw new AggregateError(failure ? [failure, ...errors] : errors, 'LibreOffice WASM cleanup failed.')
@@ -272,7 +272,7 @@ export async function convertWithWasm(request: WasmConversionRequest): Promise<W
       ExportBookmarks: { type: 'boolean', value: 'true' }, ReduceImageResolution: { type: 'boolean', value: 'true' },
       MaxImageResolution: { type: 'long', value: String(options.maxImageResolution) },
     }) : operation.format === 'txt' ? 'UTF8,LF' : ''
-    const succeeded = module.ccall('dsh_lok_document_export', 'number',
+    const succeeded = module.ccall('syn_lok_document_export', 'number',
       ['number', 'number', 'string', 'string', 'string', 'number', 'string'],
       [office, document, `file://${output}`, operation.format, filterOptions, Number(operation.recalculate), operation.sheet ?? ''])
     if (!succeeded) throw engineError(module, office)

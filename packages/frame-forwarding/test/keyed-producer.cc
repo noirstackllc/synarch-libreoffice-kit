@@ -11,7 +11,7 @@
 #include <string>
 #include <thread>
 using Microsoft::WRL::ComPtr;
-using namespace dsh_frame_forwarding;
+using namespace syn_frame_forwarding;
 
 namespace {
 constexpr uint32_t width = 1024, height = 1024;

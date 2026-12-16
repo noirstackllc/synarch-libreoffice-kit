@@ -59,7 +59,7 @@ static void say(const char* word, const std::string& details = {}) {
   std::abort();
 }
 
-static int refuse(const std::string& tx, dsh_frame_forwarding_connect_options& connect) {
+static int refuse(const std::string& tx, syn_frame_forwarding_connect_options& connect) {
   const long target = option("count", 1), max_ms = option("max-ms", 20000);
 #if defined(_WIN32)
   // One device for every attempt, so each attempt costs only the pipe handshake.
@@ -72,8 +72,8 @@ static int refuse(const std::string& tx, dsh_frame_forwarding_connect_options& c
   long credential = 0, other = 0, accepted = 0;
   std::string other_text;
   while ((target == 0 || credential < target) && elapsed() < max_ms) {
-    auto client = dsh_frame_forwarding_connect_with_options(tx.c_str(), &connect, error, sizeof(error));
-    if (client) { ++accepted; dsh_frame_forwarding_close(client); }
+    auto client = syn_frame_forwarding_connect_with_options(tx.c_str(), &connect, error, sizeof(error));
+    if (client) { ++accepted; syn_frame_forwarding_close(client); }
     else if (std::strstr(error, "credential was rejected")) { if (++credential == 1) say("refusing"); }
     else { ++other; other_text = error; }
   }
@@ -85,24 +85,24 @@ static int refuse(const std::string& tx, dsh_frame_forwarding_connect_options& c
   return 0;
 }
 
-static int produce(const std::string& tx, dsh_frame_forwarding_connect_options& connect) {
+static int produce(const std::string& tx, syn_frame_forwarding_connect_options& connect) {
   const long messages = option("messages", 0), length = option("length", 64), hold_ms = option("hold-ms", 10000);
   const long frames = option("frames", 0);
   const bool wait_go = option("wait-go", 0) != 0, retry_busy = option("retry-busy", 0) != 0;
   const bool frames_first = option("frames-first", 0) != 0;
   const std::string after = options.count("after") ? options["after"] : "goodbye";
   char error[512] = {};
-  dsh_frame_forwarding_client* client = nullptr;
+  syn_frame_forwarding_client* client = nullptr;
   long busy = 0;
   for (;;) {
-    client = dsh_frame_forwarding_connect_with_options(tx.c_str(), &connect, error, sizeof(error));
+    client = syn_frame_forwarding_connect_with_options(tx.c_str(), &connect, error, sizeof(error));
     if (client || !retry_busy || std::strncmp(error, "channel-busy", 12) != 0 || elapsed() > 20000) break;
     ++busy;
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
   }
   if (!client) { say("connect-failed", error); return 3; }
   say("connected", "busy=" + std::to_string(busy));
-  auto event = std::make_unique<dsh_frame_forwarding_event>();
+  auto event = std::make_unique<syn_frame_forwarding_event>();
   bool closed = false;
   std::string closed_text;
   const auto submit_frames = [&] {
@@ -111,13 +111,13 @@ static int produce(const std::string& tx, dsh_frame_forwarding_connect_options& 
     std::string failure;
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
     while (submitted < frames && failure.empty() && std::chrono::steady_clock::now() < deadline) {
-      if (auto surface = dsh_frame_forwarding_acquire(client, 64, 64)) {
-        if (!dsh_frame_forwarding_write_bgra(surface, pixels.data(), 64 * 4) ||
-            !dsh_frame_forwarding_submit(client, surface, static_cast<uint64_t>(submitted + 1), "{}")) failure = "submit";
+      if (auto surface = syn_frame_forwarding_acquire(client, 64, 64)) {
+        if (!syn_frame_forwarding_write_bgra(surface, pixels.data(), 64 * 4) ||
+            !syn_frame_forwarding_submit(client, surface, static_cast<uint64_t>(submitted + 1), "{}")) failure = "submit";
         else ++submitted;
         continue;
       }
-      const int kind = dsh_frame_forwarding_poll(client, 20, event.get());
+      const int kind = syn_frame_forwarding_poll(client, 20, event.get());
       if (kind < 0) { failure = std::string("closed:") + event->text; closed = true; closed_text = event->text; }
     }
     say("frames", "submitted=" + std::to_string(submitted) + " failure=" + failure);
@@ -127,11 +127,11 @@ static int produce(const std::string& tx, dsh_frame_forwarding_connect_options& 
     bool go = false;
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(20);
     while (!go && std::chrono::steady_clock::now() < deadline) {
-      const int kind = dsh_frame_forwarding_poll(client, 100, event.get());
-      if (kind < 0) { say("closed-before-go", event->text); dsh_frame_forwarding_close(client); return 4; }
+      const int kind = syn_frame_forwarding_poll(client, 100, event.get());
+      if (kind < 0) { say("closed-before-go", event->text); syn_frame_forwarding_close(client); return 4; }
       if (kind == 1 && std::strcmp(event->text, "go") == 0) go = true;
     }
-    if (!go) { say("go-timeout"); dsh_frame_forwarding_close(client); return 5; }
+    if (!go) { say("go-timeout"); syn_frame_forwarding_close(client); return 5; }
     say("go");
   }
   long sent = 0, failed = 0;
@@ -140,22 +140,22 @@ static int produce(const std::string& tx, dsh_frame_forwarding_connect_options& 
     const long pad = length - static_cast<long>(json.size()) - 2;
     if (pad > 0) json.append(static_cast<size_t>(pad), 'x');
     json += "\"}";
-    if (dsh_frame_forwarding_send(client, json.c_str())) ++sent; else ++failed;
+    if (syn_frame_forwarding_send(client, json.c_str())) ++sent; else ++failed;
   }
   say("sent", "ok=" + std::to_string(sent) + " failed=" + std::to_string(failed));
   if (frames > 0 && !frames_first) submit_frames();
   if (after == "crash") { say("crashing"); crash(); }
-  if (after == "goodbye") { dsh_frame_forwarding_close(client); say("goodbye"); return 0; }
-  if (closed) { say("closed", closed_text); dsh_frame_forwarding_close(client); return 0; }
+  if (after == "goodbye") { syn_frame_forwarding_close(client); say("goodbye"); return 0; }
+  if (closed) { say("closed", closed_text); syn_frame_forwarding_close(client); return 0; }
   const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(hold_ms);
   while (std::chrono::steady_clock::now() < deadline) {
-    const int kind = dsh_frame_forwarding_poll(client, 100, event.get());
-    if (kind < 0) { say("closed", event->text); dsh_frame_forwarding_close(client); return 0; }
-    if (kind == 1 && std::strcmp(event->text, "exit") == 0) { say("exit-request"); dsh_frame_forwarding_close(client); say("goodbye"); return 0; }
-    if (kind == 1 && std::strcmp(event->text, "ping") == 0) dsh_frame_forwarding_send(client, "{\"pong\":1}");
+    const int kind = syn_frame_forwarding_poll(client, 100, event.get());
+    if (kind < 0) { say("closed", event->text); syn_frame_forwarding_close(client); return 0; }
+    if (kind == 1 && std::strcmp(event->text, "exit") == 0) { say("exit-request"); syn_frame_forwarding_close(client); say("goodbye"); return 0; }
+    if (kind == 1 && std::strcmp(event->text, "ping") == 0) syn_frame_forwarding_send(client, "{\"pong\":1}");
   }
   say("hold-timeout");
-  dsh_frame_forwarding_close(client);
+  syn_frame_forwarding_close(client);
   return 0;
 }
 
@@ -168,7 +168,7 @@ int main(int argc, char** argv) {
     options[argument.substr(0, equals)] = argument.substr(equals + 1);
   }
   const std::string tx = argv[1], mode = argv[2];
-  dsh_frame_forwarding_connect_options connect{};
+  syn_frame_forwarding_connect_options connect{};
   connect.timeout_ms = static_cast<uint32_t>(option("timeout-ms", 10000));
   if (mode == "refuse") return refuse(tx, connect);
   if (mode == "produce") return produce(tx, connect);

@@ -4,7 +4,7 @@
  
  ifneq ($(ENABLE_SKIA),)
  define gb_LinkTarget__use_skia
-+$(call gb_LinkTarget_set_include,$(1),-I$(DSH_DAWN_PREFIX)/include $$(INCLUDE))
++$(call gb_LinkTarget_set_include,$(1),-I$(SYN_DAWN_PREFIX)/include $$(INCLUDE))
 +$(if $(filter MACOSX WNT,$(OS)),$(call gb_LinkTarget_add_defs,$(1),-DSK_GRAPHITE -DSK_DAWN))
  $(call gb_LinkTarget_set_include,$(1),\
  	-I$(gb_UnpackedTarball_workdir)/skia/include/core \
@@ -17,7 +17,7 @@
  # vim: set noet sw=4 ts=4:
 +
 +ifneq ($(filter MACOSX WNT,$(OS)),)
-+$(eval $(call gb_Library_set_include,skia,-I$(DSH_DAWN_PREFIX)/include $$(INCLUDE)))
++$(eval $(call gb_Library_set_include,skia,-I$(SYN_DAWN_PREFIX)/include $$(INCLUDE)))
 +$(eval $(call gb_Library_add_defs,skia,-DSK_GRAPHITE -DSK_DAWN))
 +$(eval $(call gb_Library_add_generated_exception_objects,skia,\
 +    UnpackedTarball/skia/src/gpu/graphite/AtlasProvider \
@@ -146,7 +146,7 @@
  # vim: set noet sw=4 ts=4:
 +
 +ifneq ($(filter MACOSX WNT,$(OS)),)
-+$(eval $(call gb_Library_add_exception_objects,vcl,vcl/skia/dsh_graphite))
++$(eval $(call gb_Library_add_exception_objects,vcl,vcl/skia/syn_graphite))
 +endif
 --- a/desktop/Library_sofficeapp.mk
 +++ b/desktop/Library_sofficeapp.mk
@@ -158,7 +158,7 @@
 +ifneq ($(filter MACOSX WNT,$(OS)),)
 +$(eval $(call gb_Library_use_externals,sofficeapp,skia))
 +$(eval $(call gb_Library_set_include,sofficeapp,$$(INCLUDE) -I$(SRCDIR)/vcl/inc))
-+$(eval $(call gb_Library_add_libs,sofficeapp,$(DSH_DAWN_LIBS)))
++$(eval $(call gb_Library_add_libs,sofficeapp,$(SYN_DAWN_LIBS)))
 +ifeq ($(OS),MACOSX)
 +$(eval $(call gb_Library_use_system_darwin_frameworks,sofficeapp,Metal QuartzCore IOKit))
 +endif

@@ -105,7 +105,7 @@ test('packaged SDK recipes omit external cache and Python home paths without cha
     const path = value => home + slash + value.replaceAll('/', slash);
     const receipt = { sources: { 'src/graphite-interop.cc': 'a'.repeat(64) }, artifacts: { 'lib/dawn.lib': 'b'.repeat(64) },
       configure: ['-S', path('sdk'), '-B', path('external-cache/win32-x64-clang'),
-        `-DDSH_DAWN_SOURCE_DIR=${path('custom-dawn')}`, `-DCMAKE_INSTALL_PREFIX=${path('engine/syn-webgpu')}`,
+        `-DSYN_DAWN_SOURCE_DIR=${path('custom-dawn')}`, `-DCMAKE_INSTALL_PREFIX=${path('engine/syn-webgpu')}`,
         `-DPython3_EXECUTABLE=${path('Python Tools/python.exe')}`, `-DDAWN_ABSEIL_DIR=${path('external-cache/dependencies/abseil')}`,
         `-DCMAKE_CXX_FLAGS=-ffile-prefix-map="${path('external-cache').replaceAll('\\', '/')}=/syn-build"`,
         '-DCMAKE_CXX_COMPILER_TARGET=aarch64-pc-windows-msvc'] };
@@ -130,8 +130,8 @@ test('Graphite interop ships as internal C++ source with only the frame-forwardi
     assert.ok(metadata.buildSources.includes(file));
     const source = readFileSync(join(sdk, file), 'utf8');
     assert.match(source, /namespace syn::graphite::detail/);
-    assert.doesNotMatch(source, /extern "C"|DshWebGPU|dsh_webgpu_/);
+    assert.doesNotMatch(source, /extern "C"|DshWebGPU|syn_webgpu_/);
   }
-  for (const file of ['include/dsh_webgpu.h', 'src/dsh_webgpu.h', 'src/webgpu.cc'])
+  for (const file of ['include/syn_webgpu.h', 'src/syn_webgpu.h', 'src/webgpu.cc'])
     assert.equal(existsSync(join(sdk, file)), false, file);
 });

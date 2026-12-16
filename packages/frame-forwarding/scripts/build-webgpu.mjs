@@ -90,7 +90,7 @@ async function prepare(name, dependency, cache) {
  * @param options - SDK source root, architecture, output/cache directories, optional pristine Dawn source and bounded parallelism.
  * @returns Installed prefix; receipt.json identifies source archives, build configuration and installed bytes.
  */
-export async function buildWebGPU({ root = defaultRoot, arch = process.arch, output, cache, source = process.env.DSH_DAWN_SOURCE,
+export async function buildWebGPU({ root = defaultRoot, arch = process.arch, output, cache, source = process.env.SYN_DAWN_SOURCE,
   jobs = Math.min(4, availableParallelism()), prepareOnly = false } = {}) {
   root = resolve(root);
   if (!['darwin', 'win32'].includes(process.platform) || !['arm64', 'x64'].includes(arch)) throw new Error('WebGPU SDK requires macOS or Windows x64/ARM64');
@@ -111,15 +111,15 @@ export async function buildWebGPU({ root = defaultRoot, arch = process.arch, out
   let dawn = prepared.dawn.path;
   if (source) {
     dawn = resolve(source);
-    verifyTree(await tree(dawn), prepared.dawn.files, 'DSH_DAWN_SOURCE');
+    verifyTree(await tree(dawn), prepared.dawn.files, 'SYN_DAWN_SOURCE');
   }
   for (const [name, dependency] of Object.entries(dependencies)) {
     if (name !== 'dawn' && !(await readFile(join(dawn, 'DEPS'), 'utf8')).includes(dependency.revision))
       throw new Error(`${name} revision is absent from the pinned Dawn DEPS`);
   }
   if (prepareOnly) return { source: dawn, dependencies: prepared, output };
-  const cmake = process.env.DSH_CMAKE ?? 'cmake';
-  const python = run(process.env.DSH_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3'),
+  const cmake = process.env.SYN_CMAKE ?? 'cmake';
+  const python = run(process.env.SYN_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3'),
     ['-c', 'import sys; print(sys.executable)'], root, true);
   const build = join(cache, process.platform === 'win32' ? `${platform}-clang` : platform);
   const pathFlags = [[root, '/syn-sdk'], [cache, '/syn-build'], [dawn, '/dawn']]
@@ -136,7 +136,7 @@ export async function buildWebGPU({ root = defaultRoot, arch = process.arch, out
     'TINT_BUILD_NULL_WRITER',
   ];
   const definitions = {
-    DSH_FRAME_FORWARDING_WEBGPU: 'ON', DSH_DAWN_SOURCE_DIR: dawn, CMAKE_BUILD_TYPE: 'Release',
+    SYN_FRAME_FORWARDING_WEBGPU: 'ON', SYN_DAWN_SOURCE_DIR: dawn, CMAKE_BUILD_TYPE: 'Release',
     CMAKE_INSTALL_PREFIX: output, CMAKE_INSTALL_LIBDIR: 'lib', CMAKE_POSITION_INDEPENDENT_CODE: 'ON',
     CMAKE_MSVC_RUNTIME_LIBRARY: 'MultiThreadedDLL', Python3_EXECUTABLE: python,
     DAWN_ENABLE_PIC: 'ON', DAWN_FORCE_SYSTEM_COMPONENT_LOAD: 'ON',
@@ -160,7 +160,7 @@ export async function buildWebGPU({ root = defaultRoot, arch = process.arch, out
   const sources = await webgpuBuildSources(root);
   const start = performance.now();
   run(cmake, configure, root);
-  run(cmake, ['--build', build, '--config', 'Release', '--target', 'dsh_webgpu', '--parallel', String(jobs)], root);
+  run(cmake, ['--build', build, '--config', 'Release', '--target', 'syn_webgpu', '--parallel', String(jobs)], root);
   run(cmake, ['--install', build, '--config', 'Release'], root);
   for (const [name, dependency] of Object.entries(dependencies)) {
     for (const license of dependency.licenses) {
@@ -170,7 +170,7 @@ export async function buildWebGPU({ root = defaultRoot, arch = process.arch, out
     }
   }
   await cp(join(root, 'LICENSE'), join(output, 'licenses', 'SYN-LICENSE'));
-  await rm(join(output, 'include/dsh_webgpu.h'), { force: true });
+  await rm(join(output, 'include/syn_webgpu.h'), { force: true });
   const artifacts = await tree(output);
   delete artifacts['receipt.json'];
   for (const [file, hash] of Object.entries(sources))

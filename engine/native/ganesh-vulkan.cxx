@@ -3,7 +3,7 @@
 #define NOMINMAX
 #endif
 #define VK_USE_PLATFORM_WIN32_KHR
-#include <skia/dsh_ganesh.hxx>
+#include <skia/syn_ganesh.hxx>
 #include <ganesh/GrBackendSurface.h>
 #include <ganesh/SkSurfaceGanesh.h>
 #include <ganesh/vk/GrVkBackendSurface.h>
@@ -46,26 +46,26 @@ void require(VkResult result, const char* operation)
 // deadline owns cancellation while the driver completes submitted GPU commands.
 class Copy {
     const skgpu::VulkanBackendContext& context;
-#define DSH_VK_PROC(name) PFN_vk##name name = reinterpret_cast<PFN_vk##name>(context.fGetProc("vk" #name, context.fInstance, context.fDevice));
-    DSH_VK_PROC(CreateImage)
-    DSH_VK_PROC(DestroyImage)
-    DSH_VK_PROC(GetImageMemoryRequirements)
-    DSH_VK_PROC(GetMemoryWin32HandlePropertiesKHR)
-    DSH_VK_PROC(AllocateMemory)
-    DSH_VK_PROC(FreeMemory)
-    DSH_VK_PROC(BindImageMemory)
-    DSH_VK_PROC(CreateCommandPool)
-    DSH_VK_PROC(DestroyCommandPool)
-    DSH_VK_PROC(AllocateCommandBuffers)
-    DSH_VK_PROC(BeginCommandBuffer)
-    DSH_VK_PROC(EndCommandBuffer)
-    DSH_VK_PROC(CmdPipelineBarrier)
-    DSH_VK_PROC(CmdCopyImage)
-    DSH_VK_PROC(CreateFence)
-    DSH_VK_PROC(DestroyFence)
-    DSH_VK_PROC(QueueSubmit)
-    DSH_VK_PROC(WaitForFences)
-#undef DSH_VK_PROC
+#define SYN_VK_PROC(name) PFN_vk##name name = reinterpret_cast<PFN_vk##name>(context.fGetProc("vk" #name, context.fInstance, context.fDevice));
+    SYN_VK_PROC(CreateImage)
+    SYN_VK_PROC(DestroyImage)
+    SYN_VK_PROC(GetImageMemoryRequirements)
+    SYN_VK_PROC(GetMemoryWin32HandlePropertiesKHR)
+    SYN_VK_PROC(AllocateMemory)
+    SYN_VK_PROC(FreeMemory)
+    SYN_VK_PROC(BindImageMemory)
+    SYN_VK_PROC(CreateCommandPool)
+    SYN_VK_PROC(DestroyCommandPool)
+    SYN_VK_PROC(AllocateCommandBuffers)
+    SYN_VK_PROC(BeginCommandBuffer)
+    SYN_VK_PROC(EndCommandBuffer)
+    SYN_VK_PROC(CmdPipelineBarrier)
+    SYN_VK_PROC(CmdCopyImage)
+    SYN_VK_PROC(CreateFence)
+    SYN_VK_PROC(DestroyFence)
+    SYN_VK_PROC(QueueSubmit)
+    SYN_VK_PROC(WaitForFences)
+#undef SYN_VK_PROC
     VkImage image = VK_NULL_HANDLE;
     VkDeviceMemory memory = VK_NULL_HANDLE;
     VkCommandPool pool = VK_NULL_HANDLE;

@@ -2,7 +2,7 @@
 #include "transport.h"
 #include <node_api.h>
 #include <atomic>
-using namespace dsh_frame_forwarding;
+using namespace syn_frame_forwarding;
 static std::atomic<unsigned> controls{0}, copies{0}, source_ready{0}, uploads{0};
 static bool credit_readback_begin(uintptr_t resource, uint32_t width, uint32_t height, uint32_t stride,
     std::shared_ptr<RelayReadback>& slot, std::shared_ptr<RelaySource>& imported,

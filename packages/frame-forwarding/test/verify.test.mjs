@@ -34,7 +34,7 @@ async function fixture(t) {
   const sources = Object.fromEntries(await Promise.all(buildSources.map(async file => [file, hash(await readFile(join(directory, file)))])));
   for (const target of targets) {
     const output = join(directory, 'prebuilds', target); await mkdir(output, { recursive: true });
-    const files = { 'frame-forwarding.node': object(target, true), [target.startsWith('win32-') ? 'dsh_frame_forwarding_sdk.lib' : 'libdsh_frame_forwarding_sdk.a']: archive(target) };
+    const files = { 'frame-forwarding.node': object(target, true), [target.startsWith('win32-') ? 'syn_frame_forwarding_sdk.lib' : 'libsyn_frame_forwarding_sdk.a']: archive(target) };
     for (const [file, bytes] of Object.entries(files)) await writeFile(join(output, file), bytes);
     await writeFile(join(output, 'manifest.json'), JSON.stringify({ version: sdk.version, protocolVersion: 2, capabilities: ['transferable-tx', 'producer-local-handles'],
       sourceCommit: 'a'.repeat(40), sourceDirty: false, platform: target, sources, files: Object.fromEntries(Object.entries(files).map(([file, bytes]) => [file, hash(bytes)])) }));
@@ -60,7 +60,7 @@ for (const target of targets) {
     test(`${target} rejects another architecture in its ${kind} even with a matching hash`, async t => {
       const { directory } = await fixture(t);
       const wrong = target.replace(/(arm64|x64)$/, target.endsWith('arm64') ? 'x64' : 'arm64');
-      const file = kind === 'addon' ? 'frame-forwarding.node' : target.startsWith('win32-') ? 'dsh_frame_forwarding_sdk.lib' : 'libdsh_frame_forwarding_sdk.a';
+      const file = kind === 'addon' ? 'frame-forwarding.node' : target.startsWith('win32-') ? 'syn_frame_forwarding_sdk.lib' : 'libsyn_frame_forwarding_sdk.a';
       const bytes = kind === 'addon' ? object(wrong, true) : archive(wrong);
       await writeFile(join(directory, 'prebuilds', target, file), bytes);
       await receipt(directory, target, value => { value.files[file] = hash(bytes); });

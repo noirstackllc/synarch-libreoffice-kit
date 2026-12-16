@@ -5,11 +5,11 @@ class RenderConnection {
 public:
     struct Frame {
         std::chrono::steady_clock::time_point drawingStarted;
-        dsh_frame_forwarding_surface* raster = nullptr;
+        syn_frame_forwarding_surface* raster = nullptr;
         bool ganesh = false;
 #ifdef SK_GRAPHITE
         office_ganesh::Target ganeshTarget(int width, int height) const {
-            return { dsh_frame_forwarding_surface_native(raster), dsh_frame_forwarding_surface_shared_handle(raster), width, height };
+            return { syn_frame_forwarding_surface_native(raster), syn_frame_forwarding_surface_shared_handle(raster), width, height };
         }
         syn::graphite::detail::InteropFrame* graphite = nullptr;
         WGPUTexture texture() const { return graphite ? syn::graphite::detail::texture(graphite) : nullptr; }
@@ -18,7 +18,7 @@ public:
 #endif
     };
 private:
-    dsh_frame_forwarding_client* client = nullptr;
+    syn_frame_forwarding_client* client = nullptr;
     std::thread reader;
     std::atomic<bool> stopping{false};
     std::mutex mutex;
@@ -43,7 +43,7 @@ private:
     void emit(tools::JsonWriter& json)
     {
         const OString message = json.finishAndGetAsOString();
-        if (!dsh_frame_forwarding_send(client, message.getStr())) throw std::runtime_error("Frame-forwarding control channel closed");
+        if (!syn_frame_forwarding_send(client, message.getStr())) throw std::runtime_error("Frame-forwarding control channel closed");
     }
     void clearInput()
     {
@@ -138,16 +138,16 @@ public:
         char error[256] = {};
         void* device = nullptr;
 #ifdef SK_GRAPHITE
-        if (std::strcmp(dsh_frame_forwarding_backend(), "ganesh") == 0) device = office_ganesh::producerDevice();
+        if (std::strcmp(syn_frame_forwarding_backend(), "ganesh") == 0) device = office_ganesh::producerDevice();
 #endif
-        dsh_frame_forwarding_connect_options options{};
+        syn_frame_forwarding_connect_options options{};
         options.device = device; options.timeout_ms = timeoutMs;
-        client = dsh_frame_forwarding_connect_with_options(tx.c_str(), &options, error, sizeof(error));
+        client = syn_frame_forwarding_connect_with_options(tx.c_str(), &options, error, sizeof(error));
         if (!client) throw std::runtime_error(error);
         reader = std::thread([this] {
             while (!stopping) {
-                dsh_frame_forwarding_event event{};
-                const int result = dsh_frame_forwarding_poll(client, 100, &event);
+                syn_frame_forwarding_event event{};
+                const int result = syn_frame_forwarding_poll(client, 100, &event);
                 {
                     std::lock_guard lock(mutex);
                     if (result < 0) { if (!stopping) failure = event.text[0] ? event.text : "Frame-forwarding producer disconnected"; break; }
@@ -163,9 +163,9 @@ public:
     }
     ~RenderConnection()
     {
-        stopping = true; dsh_frame_forwarding_interrupt(client);
+        stopping = true; syn_frame_forwarding_interrupt(client);
         if (reader.joinable()) reader.join();
-        dsh_frame_forwarding_close(client);
+        syn_frame_forwarding_close(client);
         try { clearInput(); } catch (const std::exception&) { /* Document teardown also clears native input state. */ }
     }
     void discard(Frame* frame)
@@ -174,7 +174,7 @@ public:
         if (frame->graphite) syn::graphite::detail::release_frame(frame->graphite);
         else
 #endif
-        dsh_frame_forwarding_discard(client, frame->raster);
+        syn_frame_forwarding_discard(client, frame->raster);
         delete frame;
     }
     void viewport(int x, int y, int pixels, int twips) { originX = x; originY = y; pixelSize = pixels; twipSize = twips; }
@@ -212,7 +212,7 @@ public:
                     ack.put("requestId", value.get<std::string>("requestId")); emit(ack);
                     // A hidden view returns its idle surfaces to the window budget; the next visible frame allocates
                     // again. A trim that cannot reach the receiver records the failure, which polling reports.
-                    if (!visible) dsh_frame_forwarding_trim(client);
+                    if (!visible) syn_frame_forwarding_trim(client);
                 } else if (type == "input" || type == "cancel-input") {
                     requireInputDevice();
                     const auto next = value.get<uint64_t>("sequence");
@@ -260,7 +260,7 @@ public:
     {
         auto frame = std::make_unique<Frame>();
 #ifdef SK_GRAPHITE
-        frame->ganesh = !graphiteContext && std::strcmp(dsh_frame_forwarding_backend(), "ganesh") == 0;
+        frame->ganesh = !graphiteContext && std::strcmp(syn_frame_forwarding_backend(), "ganesh") == 0;
         if (graphiteContext) {
             char error[512]{};
             const auto result = syn::graphite::detail::acquire(graphiteContext, client, width, height, &frame->graphite, error, sizeof(error));
@@ -269,7 +269,7 @@ public:
         } else
 #endif
         {
-            frame->raster = dsh_frame_forwarding_acquire(client, width, height);
+            frame->raster = syn_frame_forwarding_acquire(client, width, height);
             if (!frame->raster) return nullptr;
         }
         if (diagnostics) frame->drawingStarted = std::chrono::steady_clock::now();
@@ -312,8 +312,8 @@ public:
             syn::graphite::detail::release_frame(surface->graphite);
         } else
 #endif
-        if ((!surface->ganesh && !dsh_frame_forwarding_write_bgra(surface->raster, pixels.data(), static_cast<size_t>(width) * 4))
-            || !(latest ? dsh_frame_forwarding_submit_latest : dsh_frame_forwarding_submit)(client, surface->raster, ++frameId, text.getStr()))
+        if ((!surface->ganesh && !syn_frame_forwarding_write_bgra(surface->raster, pixels.data(), static_cast<size_t>(width) * 4))
+            || !(latest ? syn_frame_forwarding_submit_latest : syn_frame_forwarding_submit)(client, surface->raster, ++frameId, text.getStr()))
             throw std::runtime_error("Native shared frame submission failed");
         if (diagnostics) {
             const auto published = std::chrono::steady_clock::now();

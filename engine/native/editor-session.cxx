@@ -37,8 +37,8 @@
 #include "syn_frame_forwarding.h"
 #ifdef SK_GRAPHITE
 #include "graphite-interop-internal.hxx"
-#include <skia/dsh_graphite.hxx>
-#include <skia/dsh_ganesh.hxx>
+#include <skia/syn_graphite.hxx>
+#include <skia/syn_ganesh.hxx>
 #endif
 #include <cmath>
 #include <map>
@@ -46,12 +46,12 @@
 #include <functional>
 
 #ifdef SK_GRAPHITE
-extern "C" void dsh_native_paint_graphite(LibreOfficeKitDocument*, WGPUTexture, int, int, int, int, int, int);
-extern "C" int dsh_native_slideshow_graphite(void*, WGPUTexture, int*);
-extern "C" void dsh_native_slideshow_draw_graphite(void*, WGPUTexture);
-extern "C" void dsh_native_paint_ganesh(LibreOfficeKitDocument*, const office_ganesh::Target*, int, int, int, int, int, int);
-extern "C" int dsh_native_slideshow_ganesh(void*, const office_ganesh::Target*, int*);
-extern "C" void dsh_native_slideshow_draw_ganesh(void*, const office_ganesh::Target*);
+extern "C" void syn_native_paint_graphite(LibreOfficeKitDocument*, WGPUTexture, int, int, int, int, int, int);
+extern "C" int syn_native_slideshow_graphite(void*, WGPUTexture, int*);
+extern "C" void syn_native_slideshow_draw_graphite(void*, WGPUTexture);
+extern "C" void syn_native_paint_ganesh(LibreOfficeKitDocument*, const office_ganesh::Target*, int, int, int, int, int, int);
+extern "C" int syn_native_slideshow_ganesh(void*, const office_ganesh::Target*, int*);
+extern "C" void syn_native_slideshow_draw_ganesh(void*, const office_ganesh::Target*);
 namespace {
 syn::graphite::detail::InteropContext* graphiteContext = nullptr;
 /** Appends the recorded Graphite failure to a fixed message, when the backend recorded one. */
@@ -61,7 +61,7 @@ std::string withGraphiteCause(std::string message)
     return message;
 }
 }
-extern "C" void dsh_native_graphite_initialize(unsigned long long cacheBytes)
+extern "C" void syn_native_graphite_initialize(unsigned long long cacheBytes)
 {
     if (graphiteContext) throw std::runtime_error("Graphite is already initialized");
     char error[512]{};
@@ -84,7 +84,7 @@ extern "C" void dsh_native_graphite_initialize(unsigned long long cacheBytes)
     catch (...) { syn::graphite::detail::destroy_context(context); throw; }
     graphiteContext = context;
 }
-extern "C" void dsh_native_graphite_shutdown()
+extern "C" void syn_native_graphite_shutdown()
 {
     office_graphite::shutdown();
     syn::graphite::detail::destroy_context(graphiteContext);
@@ -92,35 +92,35 @@ extern "C" void dsh_native_graphite_shutdown()
 }
 #else
 using WGPUTexture = void*;
-extern "C" void dsh_native_graphite_initialize(unsigned long long)
+extern "C" void syn_native_graphite_initialize(unsigned long long)
 {
     throw std::runtime_error("Graphite requires a macOS or Windows engine");
 }
-extern "C" void dsh_native_graphite_shutdown() {}
-void dsh_native_paint_graphite(LibreOfficeKitDocument*, WGPUTexture, int, int, int, int, int, int)
+extern "C" void syn_native_graphite_shutdown() {}
+void syn_native_paint_graphite(LibreOfficeKitDocument*, WGPUTexture, int, int, int, int, int, int)
 {
     throw std::runtime_error("Graphite is unavailable in this engine");
 }
-int dsh_native_slideshow_graphite(void*, WGPUTexture, int*)
+int syn_native_slideshow_graphite(void*, WGPUTexture, int*)
 {
     throw std::runtime_error("Graphite is unavailable in this engine");
 }
-void dsh_native_slideshow_draw_graphite(void*, WGPUTexture)
+void syn_native_slideshow_draw_graphite(void*, WGPUTexture)
 {
     throw std::runtime_error("Graphite is unavailable in this engine");
 }
 #endif
-extern "C" void* dsh_native_slideshow_create(LibreOfficeKitDocument*, int, int, int);
-extern "C" void dsh_native_slideshow_destroy(void*);
-extern "C" void dsh_native_slideshow_control(void*, int, int);
-extern "C" void dsh_native_slideshow_resize(void*, int, int);
-extern "C" int dsh_native_slideshow_frame(void*, unsigned char*, int*);
-extern "C" int dsh_native_slideshow_frame_bgra(void*, unsigned char*, int*);
-extern "C" double dsh_native_slideshow_delay(void*);
-extern "C" int dsh_native_slideshow_state(void*, int*);
-extern "C" void dsh_native_slideshow_frame_rate(void*, int);
-extern "C" bool dsh_native_slideshow_prepare(void*, bool);
-extern "C" void dsh_native_slideshow_draw_bgra(void*, unsigned char*);
+extern "C" void* syn_native_slideshow_create(LibreOfficeKitDocument*, int, int, int);
+extern "C" void syn_native_slideshow_destroy(void*);
+extern "C" void syn_native_slideshow_control(void*, int, int);
+extern "C" void syn_native_slideshow_resize(void*, int, int);
+extern "C" int syn_native_slideshow_frame(void*, unsigned char*, int*);
+extern "C" int syn_native_slideshow_frame_bgra(void*, unsigned char*, int*);
+extern "C" double syn_native_slideshow_delay(void*);
+extern "C" int syn_native_slideshow_state(void*, int*);
+extern "C" void syn_native_slideshow_frame_rate(void*, int);
+extern "C" bool syn_native_slideshow_prepare(void*, bool);
+extern "C" void syn_native_slideshow_draw_bgra(void*, unsigned char*);
 
 namespace {
 void diagnosticStage(const char* stage)
@@ -267,7 +267,7 @@ std::string take(char* value)
 }
 
 /** Active Skia drawing backend: `ganesh` for Vulkan or Metal, `raster` for the CPU fallback. */
-extern "C" const char* dsh_frame_forwarding_backend()
+extern "C" const char* syn_frame_forwarding_backend()
 {
 #ifdef SK_GRAPHITE
     if (office_ganesh::initialized()) return "ganesh";
@@ -283,10 +283,10 @@ extern "C" const char* dsh_frame_forwarding_backend()
 }
 
 // Initialization precedes document drawing, so Raster fallback cannot mix cached GPU images.
-extern "C" void dsh_native_ganesh_initialize(bool required)
+extern "C" void syn_native_ganesh_initialize(bool required)
 {
 #ifdef SK_GRAPHITE
-    if (std::strcmp(dsh_frame_forwarding_backend(), "ganesh") != 0) return;
+    if (std::strcmp(syn_frame_forwarding_backend(), "ganesh") != 0) return;
     try { office_ganesh::initialize(); }
     catch (const std::exception& error) {
         if (required) throw;
@@ -303,7 +303,7 @@ void info(LibreOfficeKitDocument* document, tools::JsonWriter& json)
     long width = 0, height = 0;
     document->pClass->getDocumentSize(document, &width, &height);
     json.put("documentType", document->pClass->getDocumentType(document));
-    const char* activeBackend = dsh_frame_forwarding_backend();
+    const char* activeBackend = syn_frame_forwarding_backend();
 #ifdef SK_GRAPHITE
     // Graphite records into Dawn shared textures while VCL keeps its raster Skia method.
     if (graphiteContext) activeBackend = "graphite";
@@ -339,12 +339,12 @@ const std::vector<std::string> Commands {
 #include "editor-render.hxx"
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_loading(FILE* output)
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_editor_loading(FILE* output)
 {
     tools::JsonWriter event; event.put("kind", "loading"); event.put("stage", "document"); send(output, event);
 }
 
-extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
+extern "C" SAL_DLLPUBLIC_EXPORT void syn_native_editor_session(
     LibreOfficeKitDocument* document, FILE* output, unsigned long long maxOutputBytes, bool writable)
 {
     const auto state = std::make_shared<State>();
@@ -353,7 +353,7 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
         static_cast<desktop::LibLODocument_Impl*>(document)->mxComponent, css::uno::UNO_QUERY_THROW);
     broadcaster->addModifyListener(modifications);
     int64_t lastRevision = 0;
-    std::unique_ptr<void, decltype(&dsh_native_slideshow_destroy)> player(nullptr, dsh_native_slideshow_destroy);
+    std::unique_ptr<void, decltype(&syn_native_slideshow_destroy)> player(nullptr, syn_native_slideshow_destroy);
     int slideWidth = 0, slideHeight = 0;
     std::string streamId;
     bool streamFrameRequired = false;
@@ -364,7 +364,7 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
     bool reportedEnd = false;
     const auto reportPresentation = [&] {
         if (!player) { reportedPart = -1; return; }
-        int part = 0; const bool ended = dsh_native_slideshow_state(player.get(), &part) != 0;
+        int part = 0; const bool ended = syn_native_slideshow_state(player.get(), &part) != 0;
         if (part == reportedPart && ended == reportedEnd) return;
         reportedPart = part; reportedEnd = ended;
         tools::JsonWriter event; event.put("kind", "presentation"); event.put("part", part); event.put("ended", ended); send(output, event);
@@ -419,7 +419,7 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
         settle(*state, document, output);
         diagnosticStage("editor-first-idle-ready");
         tools::JsonWriter ready;
-        ready.put("kind", "ready"); ready.put("protocol", 4); ready.put("frameForwardingProtocol", DSH_FRAME_FORWARDING_PROTOCOL_VERSION); ready.put("frameForwardingTransferable", true); info(document, ready); send(output, ready);
+        ready.put("kind", "ready"); ready.put("protocol", 4); ready.put("frameForwardingProtocol", SYN_FRAME_FORWARDING_PROTOCOL_VERSION); ready.put("frameForwardingTransferable", true); info(document, ready); send(output, ready);
         modifications->suppressed = false;
         for (;;) {
             // Deferred view activation can outlive a background paint; input belongs to the primary view.
@@ -461,25 +461,25 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
                         if (width > 4096 || height > 4096 || static_cast<size_t>(width) * height * 4 > maxOutputBytes)
                             throw std::runtime_error("Shared slideshow viewport exceeds output limit");
                         if (slideWidth != width || slideHeight != height) {
-                            dsh_native_slideshow_resize(player.get(), width, height); slideWidth = width; slideHeight = height;
+                            syn_native_slideshow_resize(player.get(), width, height); slideWidth = width; slideHeight = height;
                         }
-                        const bool changed = dsh_native_slideshow_prepare(player.get(), streamFrameRequired || streamGeneration != render->generation());
-                        const double delay = dsh_native_slideshow_delay(player.get());
+                        const bool changed = syn_native_slideshow_prepare(player.get(), streamFrameRequired || streamGeneration != render->generation());
+                        const double delay = syn_native_slideshow_delay(player.get());
                         nextStreamFrame = delay < 0 ? std::chrono::steady_clock::time_point::max()
                             : std::chrono::steady_clock::now() + std::chrono::duration_cast<std::chrono::steady_clock::duration>(std::chrono::duration<double>(delay));
                         if (changed) surface = render->tryAcquire(width, height);
                         if (surface) {
                             std::vector<unsigned char> pixels;
-                            if (surface->texture()) dsh_native_slideshow_draw_graphite(player.get(), surface->texture());
+                            if (surface->texture()) syn_native_slideshow_draw_graphite(player.get(), surface->texture());
 #ifdef SK_GRAPHITE
                             else if (surface->ganesh) {
                                 const auto target = surface->ganeshTarget(width, height);
-                                dsh_native_slideshow_draw_ganesh(player.get(), &target);
+                                syn_native_slideshow_draw_ganesh(player.get(), &target);
                             }
 #endif
                             else {
                                 pixels.resize(static_cast<size_t>(width) * height * 4);
-                                dsh_native_slideshow_draw_bgra(player.get(), pixels.data());
+                                syn_native_slideshow_draw_bgra(player.get(), pixels.data());
                             }
                             boost::property_tree::ptree metadata;
                             streamGeneration = render->generation(); metadata.put("generation", streamGeneration); metadata.put("requestId", streamId);
@@ -559,18 +559,18 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
                             const auto target = surface->ganeshTarget(width, height);
                             if (presentation) {
                                 int part = 0;
-                                reply.put("ended", dsh_native_slideshow_ganesh(player.get(), &target, &part) != 0);
+                                reply.put("ended", syn_native_slideshow_ganesh(player.get(), &target, &part) != 0);
                                 reply.put("part", part);
-                            } else dsh_native_paint_ganesh(document, &target, width, height,
+                            } else syn_native_paint_ganesh(document, &target, width, height,
                                 bounded(value, "x", 0, INT_MAX), bounded(value, "y", 0, INT_MAX), bounded(value, "width", 1, INT_MAX), bounded(value, "height", 1, INT_MAX));
                         } else
 #endif
                         if (presentation) {
                             int part = 0;
-                            reply.put("ended", (surface->texture() ? dsh_native_slideshow_graphite(player.get(), surface->texture(), &part)
-                                : dsh_native_slideshow_frame_bgra(player.get(), pixels.data(), &part)) != 0); reply.put("part", part);
+                            reply.put("ended", (surface->texture() ? syn_native_slideshow_graphite(player.get(), surface->texture(), &part)
+                                : syn_native_slideshow_frame_bgra(player.get(), pixels.data(), &part)) != 0); reply.put("part", part);
                         } else if (surface->texture()) {
-                            dsh_native_paint_graphite(document, surface->texture(), width, height,
+                            syn_native_paint_graphite(document, surface->texture(), width, height,
                                 bounded(value, "x", 0, INT_MAX), bounded(value, "y", 0, INT_MAX), bounded(value, "width", 1, INT_MAX), bounded(value, "height", 1, INT_MAX));
                         } else {
                             document->pClass->paintTile(document, pixels.data(), width, height,
@@ -597,7 +597,7 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
                         if (static_cast<size_t>(width) * height * 4 > maxOutputBytes) throw std::runtime_error("Slideshow frame exceeds output limit");
                         settle(*state, document, output);
                         streamId.clear(); player.reset();
-                        player.reset(dsh_native_slideshow_create(document, width, height,
+                        player.reset(syn_native_slideshow_create(document, width, height,
                             bounded(value, "part", 0, document->pClass->getParts(document) - 1)));
                         slideWidth = width; slideHeight = height;
                     } else {
@@ -609,23 +609,23 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
                                 if (generation != render->generation()) throw std::runtime_error("Native stream viewport is stale");
                                 const auto requestId = value.get<std::string>("requestId");
                                 if (requestId.empty() || requestId.size() > 256) throw std::runtime_error("Invalid native stream request id");
-                                dsh_native_slideshow_frame_rate(player.get(), bounded(value, "frameRate", 1, 240));
+                                syn_native_slideshow_frame_rate(player.get(), bounded(value, "frameRate", 1, 240));
                                 streamId = requestId; streamGeneration = generation; streamFrameRequired = true;
                             } else if (value.get<std::string>("requestId") == streamId) streamId.clear();
                         } else if (action == "frame") {
                             pixels.resize(static_cast<size_t>(slideWidth) * slideHeight * 4);
                             int part = 0;
-                            reply.put("ended", dsh_native_slideshow_frame(player.get(), pixels.data(), &part) != 0);
+                            reply.put("ended", syn_native_slideshow_frame(player.get(), pixels.data(), &part) != 0);
                             reply.put("part", part); reply.put("pixelWidth", slideWidth); reply.put("pixelHeight", slideHeight); reply.put("pixelFormat", "rgba-straight");
                         } else if (action == "resize") {
                             const int width = bounded(value, "pixelWidth", 1, 4096), height = bounded(value, "pixelHeight", 1, 4096);
                             if (static_cast<size_t>(width) * height * 4 > maxOutputBytes) throw std::runtime_error("Slideshow frame exceeds output limit");
-                            dsh_native_slideshow_resize(player.get(), width, height);
+                            syn_native_slideshow_resize(player.get(), width, height);
                             slideWidth = width; slideHeight = height;
-                        } else if (action == "next") dsh_native_slideshow_control(player.get(), 0, 0);
-                        else if (action == "previous") dsh_native_slideshow_control(player.get(), 1, 0);
-                        else if (action == "pause") dsh_native_slideshow_control(player.get(), 2, value.get<bool>("paused"));
-                        else if (action == "goto") dsh_native_slideshow_control(player.get(), 3, bounded(value, "part", 0, document->pClass->getParts(document) - 1));
+                        } else if (action == "next") syn_native_slideshow_control(player.get(), 0, 0);
+                        else if (action == "previous") syn_native_slideshow_control(player.get(), 1, 0);
+                        else if (action == "pause") syn_native_slideshow_control(player.get(), 2, value.get<bool>("paused"));
+                        else if (action == "goto") syn_native_slideshow_control(player.get(), 3, bounded(value, "part", 0, document->pClass->getParts(document) - 1));
                         else throw std::runtime_error("Unknown slideshow action");
                         if (!streamId.empty()) nextStreamFrame = std::chrono::steady_clock::now();
                     }

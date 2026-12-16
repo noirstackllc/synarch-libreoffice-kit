@@ -24,7 +24,7 @@
 #define NOMINMAX
 #include <windows.h>
 #endif
-using namespace dsh_frame_forwarding;
+using namespace syn_frame_forwarding;
 namespace {
 std::string hex(size_t bytes) {
   std::random_device random; std::string text; const char* digits = "0123456789abcdef";
@@ -131,10 +131,10 @@ int sentinel_receiver() {
 int main(int argc, char** argv) {
   try {
     constexpr uint32_t current = hello_transferable | hello_producer_local_handles;
-    if (argc == 3 && std::strcmp(argv[1], "legacy-producer") == 0) return other_producer(argv[2], DSH_FRAME_FORWARDING_PROTOCOL_VERSION, 0);
+    if (argc == 3 && std::strcmp(argv[1], "legacy-producer") == 0) return other_producer(argv[2], SYN_FRAME_FORWARDING_PROTOCOL_VERSION, 0);
     if (argc == 3 && std::strcmp(argv[1], "transferable-producer") == 0)
-      return other_producer(argv[2], DSH_FRAME_FORWARDING_PROTOCOL_VERSION, hello_transferable);
-    if (argc == 3 && std::strcmp(argv[1], "future-producer") == 0) return other_producer(argv[2], DSH_FRAME_FORWARDING_PROTOCOL_VERSION + 1, current);
+      return other_producer(argv[2], SYN_FRAME_FORWARDING_PROTOCOL_VERSION, hello_transferable);
+    if (argc == 3 && std::strcmp(argv[1], "future-producer") == 0) return other_producer(argv[2], SYN_FRAME_FORWARDING_PROTOCOL_VERSION + 1, current);
     if (argc == 2 && std::strcmp(argv[1], "legacy-receiver") == 0) return legacy_receiver(false);
     if (argc == 2 && std::strcmp(argv[1], "unechoing-receiver") == 0) return legacy_receiver(true);
 #if defined(_WIN32)

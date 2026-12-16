@@ -41,7 +41,7 @@ export function updateSdkMetadata(root = sdkRoot) {
   const sdk = { version: kit.version, protocolVersion: 2, capabilities, header: 'include/syn_frame_forwarding.h',
     sources: ['src/transport.cc', 'src/producer.cc'], cxxStandard: 17, platforms: targets,
     staticLibraries: Object.fromEntries(targets.map(target => [target,
-      `prebuilds/${target}/${target.startsWith('win32-') ? 'dsh_frame_forwarding_sdk.lib' : 'libdsh_frame_forwarding_sdk.a'}`])),
+      `prebuilds/${target}/${target.startsWith('win32-') ? 'syn_frame_forwarding_sdk.lib' : 'libsyn_frame_forwarding_sdk.a'}`])),
     buildSources };
   writeFileSync(join(root, 'sdk.json'), JSON.stringify(sdk, null, 2) + '\n');
   writeFileSync(join(root, 'receipt.json'), JSON.stringify({ package: '@synarch-ai/libreoffice-kit',

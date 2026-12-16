@@ -15,19 +15,19 @@ async function regions(session: WasmSession, request: ImageRenderSpec): Promise<
   const call = (name: string, args: number[]) => numericCall(module, name, args)
   const failure = () => engineError(module, office)
   const text = (name: string, args: number[]) => engineString(module, name, args.map(() => 'number'), args, failure)
-  const values = (command: string) => engineString(module, 'dsh_lok_document_command_values', ['number', 'string'], [document, command], failure)
+  const values = (command: string) => engineString(module, 'syn_lok_document_command_values', ['number', 'string'], [document, command], failure)
   const select = (pages: EnginePage[]) => ({ count: pages.length, regions: selectedPages(request.pages, pages.length, request.maxPages).map(number => {
     const page = pages[number - 1]!
     return { page, number, rectangle: { x: 0, y: 0, width: page.width, height: page.height } }
   }) })
   if (pdf) return select(pdfPages(module, document, failure))
-  if (!call('dsh_lok_document_initialize_rendering', [document]) || !call('dsh_lok_document_listen', [document])) throw failure()
+  if (!call('syn_lok_document_initialize_rendering', [document]) || !call('syn_lok_document_listen', [document])) throw failure()
   await session.idle()
-  const type = call('dsh_lok_document_type', [document])
+  const type = call('syn_lok_document_type', [document])
   const expected = ['xls', 'xlsx', 'ods'].includes(request.extension) ? 1 : ['ppt', 'pptx', 'odp'].includes(request.extension) ? 2 : 0
   if (type !== expected) throw new ConversionError('invalid-document', 'LibreOffice imported the input as an unexpected document type.')
-  if (type === 0) return select(writerPages(text('dsh_lok_document_page_rectangles', [document])))
-  const parts = call('dsh_lok_document_parts', [document])
+  if (type === 0) return select(writerPages(text('syn_lok_document_page_rectangles', [document])))
+  const parts = call('syn_lok_document_parts', [document])
   if (!Number.isSafeInteger(parts) || parts < 1 || parts > 100000) throw new ConversionError('invalid-document', 'Invalid document part count.')
   if (type === 2) {
     const sizes = JSON.parse(values('.uno:AllPageSize')) as { parts?: { width: number; height: number }[] }
@@ -38,7 +38,7 @@ async function regions(session: WasmSession, request: ImageRenderSpec): Promise<
       return { part, x: 0, y: 0, width: width / 15, height: height / 15 }
     }))
   }
-  const sheets = Array.from({ length: parts }, (_, part) => ({ part, info: sheetPartInfo(text('dsh_lok_document_part_info', [document, part])) }))
+  const sheets = Array.from({ length: parts }, (_, part) => ({ part, info: sheetPartInfo(text('syn_lok_document_part_info', [document, part])) }))
   const count = sheets.filter(({ info }) => info.visible).length
   const selected = request.sheet === undefined ? sheets.filter(({ info }) => info.visible) : sheets.filter(({ info }) => info.name === request.sheet)
   if (!selected.length) throw new ConversionError('invalid-document', 'The exact worksheet name does not exist or the workbook has no visible sheets.')
@@ -46,7 +46,7 @@ async function regions(session: WasmSession, request: ImageRenderSpec): Promise<
   const result: ImageRegion[] = []
   const scale = request.dpi / 96
   for (const { part, info } of selected) {
-    if (!call('dsh_lok_document_part', [document, part])) throw failure()
+    if (!call('syn_lok_document_part', [document, part])) throw failure()
     await session.idle()
     const range = request.range === undefined ? dataArea(info) : parseCellRange(request.range)
     const rectangle = sheetRangeRectangle(JSON.parse(values('.uno:SheetGeometryData')) as SheetGeometry, range, scale)
@@ -85,13 +85,13 @@ export async function renderImagesWithWasm(request: Omit<WasmConversionRequest, 
     for (const region of selected) {
       if (region.sheet !== undefined) {
         const call = (name: string, args: number[]) => numericCall(session.module, name, args)
-        if (!call('dsh_lok_document_part', [session.document, region.page.part])) throw engineError(session.module, session.office)
+        if (!call('syn_lok_document_part', [session.document, region.page.part])) throw engineError(session.module, session.office)
         // Header geometry expands Calc's tiled area for explicit ranges beyond its initial viewport.
         const { x, y, width, height } = region.rectangle
         const command = `.uno:ViewRowColumnHeaders?x=${Math.round(x * 15)}&y=${Math.round(y * 15)}&width=${Math.round(width * 15)}&height=${Math.round(height * 15)}`
-        if (!call('dsh_lok_document_viewport', [session.document, Math.round(scale * 1440), 21600,
+        if (!call('syn_lok_document_viewport', [session.document, Math.round(scale * 1440), 21600,
           Math.round(x * 15), Math.round(y * 15), Math.round(width * 15), Math.round(height * 15)])) throw engineError(session.module, session.office)
-        engineString(session.module, 'dsh_lok_document_command_values', ['number', 'string'], [session.document, command], () => engineError(session.module, session.office))
+        engineString(session.module, 'syn_lok_document_command_values', ['number', 'string'], [session.document, command], () => engineError(session.module, session.office))
         await session.idle()
       }
       const tile = renderRegion(session.module, session.document, { pageIndex: 0, ...region.rectangle, scale }, [region.page], () => engineError(session.module, session.office), session.pdf)

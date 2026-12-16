@@ -26,25 +26,25 @@ module.exports = async function factory(options) {
       fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify([name,...args])+'\\n')
       if (name === 'malloc') { const p=next;next += Math.ceil(args[0]/4)*4;return p }
       if (name === 'free') return 0
-      if (name === 'dsh_lok_initialize') return 1
-      if (name === 'dsh_lok_document_load') return 2
-      if (name === 'dsh_pdf_open') return 3
-      if (name === 'dsh_lok_document_type') return type
-      if (name === 'dsh_lok_document_parts' || name === 'dsh_pdf_page_count') return 2
-      if (name === 'dsh_pdf_page_size') { memory[args[2]/4]=300;memory[args[3]/4]=150;return 1 }
-      if (name === 'dsh_lok_document_page_rectangles') return text('0,0,300,150;0,200,300,150')
-      if (name === 'dsh_lok_document_part_info') return text(JSON.stringify({name:['Data','Hidden'][args[1]],visible:${allSheetsVisible ? '1' : 'args[1]===0?1:0'},rtllayout:${rtl ? 1 : 0},lastcolumn:1,lastrow:1}))
-      if (name === 'dsh_lok_document_command_values') {
+      if (name === 'syn_lok_initialize') return 1
+      if (name === 'syn_lok_document_load') return 2
+      if (name === 'syn_pdf_open') return 3
+      if (name === 'syn_lok_document_type') return type
+      if (name === 'syn_lok_document_parts' || name === 'syn_pdf_page_count') return 2
+      if (name === 'syn_pdf_page_size') { memory[args[2]/4]=300;memory[args[3]/4]=150;return 1 }
+      if (name === 'syn_lok_document_page_rectangles') return text('0,0,300,150;0,200,300,150')
+      if (name === 'syn_lok_document_part_info') return text(JSON.stringify({name:['Data','Hidden'][args[1]],visible:${allSheetsVisible ? '1' : 'args[1]===0?1:0'},rtllayout:${rtl ? 1 : 0},lastcolumn:1,lastrow:1}))
+      if (name === 'syn_lok_document_command_values') {
         if(args[1] === '.uno:AllPageSize')return text(JSON.stringify({parts:[{width:300,height:150},{width:450,height:300}]}))
         if(args[1] === '.uno:SheetGeometryData')return text(JSON.stringify({columns:{sizes:'150:16383',hidden:'0:16383',filtered:'0:16383'},rows:{sizes:'150:1048575',hidden:'0:1048575',filtered:'0:1048575'}}))
         return text('{}')
       }
-      if (name === 'dsh_lok_document_command') options.dshOnCallback(16, JSON.stringify({commandName:args[1],idleID:'node-raster'}))
-      if (name === 'dsh_lok_document_paint' || name === 'dsh_pdf_paint') {
+      if (name === 'syn_lok_document_command') options.dshOnCallback(16, JSON.stringify({commandName:args[1],idleID:'node-raster'}))
+      if (name === 'syn_lok_document_paint' || name === 'syn_pdf_paint') {
         const [doc,p,part,w,h]=args;const pixels=new Uint8Array(memory.buffer,p,w*h*4)
         for(let i=0;i<pixels.length;i+=4){pixels[i]=(i/4)%w;pixels[i+1]=10;pixels[i+2]=200;pixels[i+3]=255}
       }
-      if (name === 'dsh_lok_document_tile_mode') return 1
+      if (name === 'syn_lok_document_tile_mode') return 1
       if (name.includes('export') || name.includes('save_pdf')) throw Error('Office raster must never export PDF')
       return 1
     }
@@ -64,7 +64,7 @@ it.each(['docx', 'pptx', 'pdf'])('renders one saved %s model into the explicitly
   expect(result.images.map(image => image.page)).toEqual([2, 1])
   expect(await readdir(outputDir)).toHaveLength(2)
   const calls = (await readFile(log, 'utf8')).trim().split('\n').map(line => JSON.parse(line) as unknown[])
-  const load = extension === 'pdf' ? 'dsh_pdf_open' : 'dsh_lok_document_load'
+  const load = extension === 'pdf' ? 'syn_pdf_open' : 'syn_lok_document_load'
   expect(calls.filter(call => call[0] === load)).toHaveLength(1)
   expect(calls.some(call => String(call[0]).includes('export') || String(call[0]).includes('save_pdf'))).toBe(false)
   expect(calls.at(-1)).toEqual(['terminate'])
@@ -89,8 +89,8 @@ it('rejects an oversized complete batch before painting anything and releases th
   await expect(renderImagesWithWasm({ ...base, operation: resolveImageRender({ inputPath: join(root, 'in.pdf'), outputDir, maxPages: 1 }) })).rejects.toThrow(/maxPages/)
   expect(await readdir(outputDir)).toEqual([])
   const calls = await readFile(log, 'utf8')
-  expect(calls).not.toContain('dsh_pdf_paint')
-  expect(calls).toContain('dsh_pdf_destroy')
+  expect(calls).not.toContain('syn_pdf_paint')
+  expect(calls).toContain('syn_pdf_destroy')
 })
 it('splits a sheet by output pixels while retaining its original A1 range and exact fragment rectangles', async () => {
   const { base, outputDir, root, log } = await fixture('xlsx')
@@ -102,20 +102,20 @@ it('splits a sheet by output pixels while retaining its original A1 range and ex
   expect(result.images.map(image => image.index)).toEqual([1, 2, 3, 4])
   expect(await readdir(outputDir)).toHaveLength(4)
   const calls = (await readFile(log, 'utf8')).trim().split('\n').map(line => JSON.parse(line) as unknown[])
-  expect(calls.filter(call => call[0] === 'dsh_lok_document_load')).toHaveLength(1)
-  expect(calls.filter(call => call[0] === 'dsh_lok_document_paint')).toHaveLength(4)
+  expect(calls.filter(call => call[0] === 'syn_lok_document_load')).toHaveLength(1)
+  expect(calls.filter(call => call[0] === 'syn_lok_document_paint')).toHaveLength(4)
 })
 it('counts fragments across all worksheets against maxPages before painting any image', async () => {
   const { base, outputDir, root, log } = await fixture('xlsx', true)
   await expect(renderImagesWithWasm({ ...base, operation: resolveImageRender({ inputPath: join(root, 'in.xlsx'), outputDir,
     dpi: 96, maxDimension: 10, maxPages: 7 }) })).rejects.toMatchObject({ code: 'output-too-large', message: expect.stringMatching(/maxPages/) })
   expect(await readdir(outputDir)).toEqual([])
-  expect(await readFile(log, 'utf8')).not.toContain('dsh_lok_document_paint')
+  expect(await readFile(log, 'utf8')).not.toContain('syn_lok_document_paint')
 })
 it.each(['docx', 'pptx', 'pdf'])('rejects an oversized %s page instead of splitting it', async extension => {
   const { base, outputDir, root, log } = await fixture(extension)
   await expect(renderImagesWithWasm({ ...base, operation: resolveImageRender({ inputPath: join(root, `in.${extension}`), outputDir,
     dpi: 96, maxDimension: 15 }) })).rejects.toMatchObject({ code: 'output-too-large' })
   expect(await readdir(outputDir)).toEqual([])
-  expect(await readFile(log, 'utf8')).not.toMatch(/dsh_(?:lok_document|pdf)_paint/)
+  expect(await readFile(log, 'utf8')).not.toMatch(/syn_(?:lok_document|pdf)_paint/)
 })

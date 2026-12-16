@@ -57,9 +57,9 @@ module.exports = async function factory(overrides) {
     },
     ENV: {},
     ccall(name, returnType, argTypes, args) {
-      if (name === 'dsh_lok_initialize') return behavior.initialize === undefined ? 1 : behavior.initialize
-      if (name === 'dsh_lok_document_load') return behavior.load === undefined ? 2 : behavior.load
-      if (name === 'dsh_lok_document_export') {
+      if (name === 'syn_lok_initialize') return behavior.initialize === undefined ? 1 : behavior.initialize
+      if (name === 'syn_lok_document_load') return behavior.load === undefined ? 2 : behavior.load
+      if (name === 'syn_lok_document_export') {
         if (behavior.expectedFormat && args[3] !== behavior.expectedFormat) throw new Error('Wrong export format')
         if (behavior.expectedSheet && args[6] !== behavior.expectedSheet) throw new Error('Wrong worksheet')
         if (behavior.expectedFormat === 'txt' && args[4] !== 'UTF8,LF') throw new Error('Wrong text encoding')
@@ -70,12 +70,12 @@ module.exports = async function factory(overrides) {
         }
         return behavior.save === undefined ? 1 : behavior.save
       }
-      if (name === 'dsh_lok_error') return behavior.errorPointer ? 8 : 0
-      if (name === 'dsh_lok_document_destroy') {
+      if (name === 'syn_lok_error') return behavior.errorPointer ? 8 : 0
+      if (name === 'syn_lok_document_destroy') {
         if (behavior.destroyDocumentRuntimeError) throw new WebAssembly.RuntimeError('destroy failed')
         return behavior.destroyDocument === undefined ? 1 : behavior.destroyDocument
       }
-      if (name === 'dsh_lok_destroy') return behavior.destroy === undefined ? 1 : behavior.destroy
+      if (name === 'syn_lok_destroy') return behavior.destroy === undefined ? 1 : behavior.destroy
       return 0
     },
     UTF8ToString() { return behavior.errorMessage === undefined ? 'engine failure' : behavior.errorMessage },

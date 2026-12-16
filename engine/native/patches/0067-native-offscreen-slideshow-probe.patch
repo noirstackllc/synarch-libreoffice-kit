@@ -7,8 +7,8 @@ diff --git a/desktop/Library_sofficeapp.mk b/desktop/Library_sofficeapp.mk
  # LibreOfficeKit bits
 +ifeq ($(DISABLE_DYNLOADING),TRUE)
 +$(eval $(call gb_Library_add_exception_objects,sofficeapp,\
-+    desktop/source/lib/dsh_slideshow_probe \
-+    desktop/source/lib/dsh_editor_session \
++    desktop/source/lib/syn_slideshow_probe \
++    desktop/source/lib/syn_editor_session \
 +))
 +endif
  ifneq ($(filter $(OS),ANDROID iOS MACOSX WNT),)

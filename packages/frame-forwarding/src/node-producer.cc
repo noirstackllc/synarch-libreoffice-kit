@@ -31,7 +31,7 @@ const napi_type_tag surface_tag{0xff1772a406cd44a0ULL, 0x8c25dd9be06f5518ULL};
 enum class SurfaceState { acquired, busy, retired };
 struct Surface {
   std::weak_ptr<Producer> owner;
-  dsh_frame_forwarding_surface* native;
+  syn_frame_forwarding_surface* native;
   uint32_t width, height;
   std::atomic<SurfaceState> state{SurfaceState::acquired};
 };
@@ -46,7 +46,7 @@ struct Job {
   size_t stride = 0;
   uint32_t width = 0, height = 0;
   uint64_t frame_id = 0;
-  // A submission through dsh_frame_forwarding_submit_latest.
+  // A submission through syn_frame_forwarding_submit_latest.
   bool restore_lease = false, latest = false;
   std::string text;
   std::shared_ptr<Surface> surface;
@@ -69,22 +69,22 @@ struct Producer : std::enable_shared_from_this<Producer> {
   std::thread worker, polling;
   std::mutex mutex, client_mutex, dispatch_mutex;
   std::condition_variable wake;
-  dsh_frame_forwarding_event incoming{};
+  syn_frame_forwarding_event incoming{};
   bool incoming_ready = false, acquisition_ready = true;
   std::deque<std::unique_ptr<Job>> jobs;
   std::vector<std::unique_ptr<Job>> acquisitions;
-  std::map<dsh_frame_forwarding_surface*, std::shared_ptr<Surface>> surfaces;
+  std::map<syn_frame_forwarding_surface*, std::shared_ptr<Surface>> surfaces;
   size_t pending = 0;
   uint32_t max_pending, timeout_ms;
   /** TX credential of the channel this producer connects to. */
   std::string tx;
-  dsh_frame_forwarding_client* client = nullptr;
+  syn_frame_forwarding_client* client = nullptr;
 
   void interrupt() {
     { std::lock_guard<std::mutex> lock(mutex); stopped = true; }
     wake.notify_all();
     std::lock_guard<std::mutex> lock(client_mutex);
-    if (client) dsh_frame_forwarding_interrupt(client);
+    if (client) syn_frame_forwarding_interrupt(client);
   }
   bool emit(Delivery* delivery) {
     while (true) {
@@ -126,18 +126,18 @@ struct Producer : std::enable_shared_from_this<Producer> {
         case Kind::acquire:
           acquisitions.push_back(std::move(job)); return;
         case Kind::write:
-          if (!dsh_frame_forwarding_write_bgra_with_timeout(job->surface->native, job->pixels, job->stride, timeout_ms))
+          if (!syn_frame_forwarding_write_bgra_with_timeout(job->surface->native, job->pixels, job->stride, timeout_ms))
             throw std::runtime_error("Native producer CPU upload failed or timed out");
           break;
         case Kind::submit:
-          if (!(job->latest ? dsh_frame_forwarding_submit_latest : dsh_frame_forwarding_submit)(client, job->surface->native, job->frame_id, job->text.c_str()))
+          if (!(job->latest ? syn_frame_forwarding_submit_latest : syn_frame_forwarding_submit)(client, job->surface->native, job->frame_id, job->text.c_str()))
             throw std::runtime_error("Native producer submission failed");
           surfaces.erase(job->surface->native); break;
         case Kind::discard:
-          dsh_frame_forwarding_discard(client, job->surface->native); surfaces.erase(job->surface->native);
+          syn_frame_forwarding_discard(client, job->surface->native); surfaces.erase(job->surface->native);
           acquisition_ready = true; break;
         case Kind::send:
-          if (!dsh_frame_forwarding_send(client, job->text.c_str())) throw std::runtime_error("Native producer control send failed");
+          if (!syn_frame_forwarding_send(client, job->text.c_str())) throw std::runtime_error("Native producer control send failed");
           break;
       }
       complete(std::move(job));
@@ -156,7 +156,7 @@ struct Producer : std::enable_shared_from_this<Producer> {
     // A new size retires idle C SDK allocations, so only one allocation may await a grant.
     while (acquisition_ready && !acquisitions.empty()) {
       auto& job = acquisitions.front();
-      auto native = dsh_frame_forwarding_acquire(client, job->width, job->height);
+      auto native = syn_frame_forwarding_acquire(client, job->width, job->height);
       if (!native) { acquisition_ready = false; break; }
       auto surface = std::make_shared<Surface>();
       surface->owner = shared_from_this(); surface->native = native; surface->width = job->width; surface->height = job->height;
@@ -171,9 +171,9 @@ struct Producer : std::enable_shared_from_this<Producer> {
         wake.wait(lock, [&] { return stopped || !incoming_ready; });
         if (stopped) return;
       }
-      dsh_frame_forwarding_event event{};
+      syn_frame_forwarding_event event{};
       bool received = false;
-      const auto result = dsh_frame_forwarding_poll_activity(client, 100, &event, &received);
+      const auto result = syn_frame_forwarding_poll_activity(client, 100, &event, &received);
       if (!received && result >= 0) continue;
       std::lock_guard<std::mutex> lock(mutex);
       if (stopped) return;
@@ -193,19 +193,19 @@ struct Producer : std::enable_shared_from_this<Producer> {
     std::string failure;
     try {
       char error[512]{};
-      const dsh_frame_forwarding_connect_options options{nullptr, timeout_ms, this, cancelled};
-      auto opened = dsh_frame_forwarding_connect_with_options(tx.c_str(), &options, error, sizeof(error));
+      const syn_frame_forwarding_connect_options options{nullptr, timeout_ms, this, cancelled};
+      auto opened = syn_frame_forwarding_connect_with_options(tx.c_str(), &options, error, sizeof(error));
       if (!opened) throw std::runtime_error(error[0] ? error : "Native producer connection failed");
       {
         std::lock_guard<std::mutex> lock(client_mutex); client = opened;
-        if (stopped) dsh_frame_forwarding_interrupt(client);
+        if (stopped) syn_frame_forwarding_interrupt(client);
       }
       if (stopped) throw std::runtime_error("Native producer closed");
       polling = std::thread([this] { poll(); });
       connected = true; emit(new Delivery{Delivery::ready, nullptr, {}});
       while (!stopped) {
         std::deque<std::unique_ptr<Job>> work;
-        dsh_frame_forwarding_event event{};
+        syn_frame_forwarding_event event{};
         {
           std::lock_guard<std::mutex> lock(mutex); work.swap(jobs);
           if (incoming_ready) {
@@ -244,9 +244,9 @@ struct Producer : std::enable_shared_from_this<Producer> {
     acquisitions.clear();
     for (auto& item : surfaces) item.second->state = SurfaceState::retired;
     surfaces.clear();
-    dsh_frame_forwarding_client* closing_client;
+    syn_frame_forwarding_client* closing_client;
     { std::lock_guard<std::mutex> lock(client_mutex); closing_client = client; client = nullptr; }
-    if (closing_client) dsh_frame_forwarding_close(closing_client);
+    if (closing_client) syn_frame_forwarding_close(closing_client);
     emit(new Delivery{Delivery::closed, nullptr, {}});
     {
       std::lock_guard<std::mutex> lock(dispatch_mutex);
@@ -326,7 +326,7 @@ void dispatch(napi_env env, napi_value callback, void* context, void* data) {
   napi_is_exception_pending(env, &pending_exception);
   if (pending_exception) {
     napi_value exception; napi_get_and_clear_last_exception(env, &exception);
-    const auto diagnostics = std::getenv("DSH_FRAME_FORWARDING_DIAGNOSTICS");
+    const auto diagnostics = std::getenv("SYN_FRAME_FORWARDING_DIAGNOSTICS");
     if (diagnostics && std::strcmp(diagnostics, "1") == 0)
       std::fputs("SYN native producer event callback threw; delivery continues\n", stderr);
   }
@@ -337,7 +337,7 @@ bool integer(napi_env env, napi_value value, uint64_t& result, uint64_t min = 0,
   if (napi_get_value_double(env, value, &number) != napi_ok || !std::isfinite(number) || std::floor(number) != number || number < min || number > max) return false;
   result = static_cast<uint64_t>(number); return true;
 }
-bool string(napi_env env, napi_value value, std::string& result, size_t capacity = DSH_FRAME_FORWARDING_TEXT_CAPACITY) {
+bool string(napi_env env, napi_value value, std::string& result, size_t capacity = SYN_FRAME_FORWARDING_TEXT_CAPACITY) {
   size_t size;
   if (napi_get_value_string_utf8(env, value, nullptr, 0, &size) != napi_ok || size >= capacity) return false;
   std::vector<char> buffer(size + 1);

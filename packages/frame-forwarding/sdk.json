@@ -18,10 +18,10 @@
     "win32-arm64"
   ],
   "staticLibraries": {
-    "darwin-arm64": "prebuilds/darwin-arm64/libdsh_frame_forwarding_sdk.a",
-    "darwin-x64": "prebuilds/darwin-x64/libdsh_frame_forwarding_sdk.a",
-    "win32-x64": "prebuilds/win32-x64/dsh_frame_forwarding_sdk.lib",
-    "win32-arm64": "prebuilds/win32-arm64/dsh_frame_forwarding_sdk.lib"
+    "darwin-arm64": "prebuilds/darwin-arm64/libsyn_frame_forwarding_sdk.a",
+    "darwin-x64": "prebuilds/darwin-x64/libsyn_frame_forwarding_sdk.a",
+    "win32-x64": "prebuilds/win32-x64/syn_frame_forwarding_sdk.lib",
+    "win32-arm64": "prebuilds/win32-arm64/syn_frame_forwarding_sdk.lib"
   },
   "buildSources": [
     "include/syn_frame_forwarding.h",
