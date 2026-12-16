@@ -10,7 +10,7 @@ import { promisify } from 'node:util';
 import { runMeasuredProcess } from '../benchmarks/process.mjs';
 
 test('benchmark children omit ambient credentials and Node overrides while retaining locale settings', { timeout: 15_000 }, async () => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-benchmark-environment-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-benchmark-environment-'));
   try {
     const moduleUrl = new URL('../benchmarks/process.mjs', import.meta.url).href;
     const childScript = `process.stdout.write(JSON.stringify({ secretAbsent:process.env.KIT_TEST_SECRET===undefined,
@@ -30,7 +30,7 @@ test('benchmark children omit ambient credentials and Node overrides while retai
 });
 
 test('benchmark transports results independently of engine stdout', { timeout: 30_000 }, async () => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-benchmark-transport-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-benchmark-transport-'));
   try {
     await mkdir(join(root, 'inputs'));
     const input = Buffer.from('transport-only fixture');
@@ -60,7 +60,7 @@ return {backend:${JSON.stringify(backend)},missingFonts:[]};
 });
 
 test('benchmark deadline kills descendants that retain the exited parent stdout pipe', { skip: process.platform === 'win32', timeout: 15_000 }, async () => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-benchmark-group-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-benchmark-group-'));
   try {
     const marker = join(root, 'descendant.json');
     const script = join(root, 'parent.cjs');

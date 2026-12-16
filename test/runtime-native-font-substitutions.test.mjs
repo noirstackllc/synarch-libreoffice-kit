@@ -26,7 +26,7 @@ test('real native PDF uses configured missing-family substitutions and preserves
   const missing = 'DSH Missing Configured Typeface';
   assert.ok(!faces.some(face => face.aliases.includes(normalize(missing))));
   const { createConverter } = await import(pathToFileURL(entry).href);
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-native-font-substitution-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-native-font-substitution-'));
   let converter;
   t.after(async () => { await converter?.dispose(); await rm(root, { recursive: true, force: true }); });
   converter = await createConverter({ timeoutMs: 90_000, fontFallbacks: [

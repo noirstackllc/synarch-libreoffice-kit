@@ -16,7 +16,7 @@ function git(core, args) {
   return result.stdout;
 }
 function fixture(t, platform) {
-  const directory = mkdtempSync(join(tmpdir(), 'libreoffice-core-reuse-'));
+  const directory = mkdtempSync(join(tmpdir(), 'synarch-core-reuse-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   const files = ['engine/build-identity.mjs', 'engine/core-source.mjs', 'engine/native/configure.mjs', 'scripts/stage-native.mjs', 'scripts/slim-native.mjs', ...corePatchFiles()];
   for (const file of files) {

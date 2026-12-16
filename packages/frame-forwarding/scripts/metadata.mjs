@@ -1,4 +1,4 @@
-/** Shared source inventory and metadata for the frame-forwarding payload in LibreOffice Kit. */
+/** Shared source inventory and metadata for the frame-forwarding payload in Synarch LibreOffice Kit. */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

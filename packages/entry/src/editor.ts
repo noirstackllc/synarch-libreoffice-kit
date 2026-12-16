@@ -182,7 +182,7 @@ export async function openDocument(request: OpenDocumentOptions): Promise<Editor
   if (engine.backend !== 'native') throw new Error('Native editing requires a preview-capable native engine package.')
   // Linux engines are qualified for conversion and rendering only, matching discoverRuntime().nativePreview.
   if (platformTarget()?.startsWith('linux-')) throw new Error('Native editing is unavailable with Linux engines, which support conversion and rendering only.')
-  const scratch = await mkdtemp(join(tmpdir(), 'libreoffice-editor-'))
+  const scratch = await mkdtemp(join(tmpdir(), 'synarch-editor-'))
   let transport: EditorTransport | undefined
   let prepared: Awaited<ReturnType<typeof prepareNativeEngine>> | undefined
   try {

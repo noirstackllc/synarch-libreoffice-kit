@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 test('native tiles match Uint8ClampedArray for every channel and alpha in both channel orders', { skip: process.platform === 'win32' }, t => {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-editor-pixels-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-editor-pixels-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const source = join(directory, 'pixels.cxx'), executable = join(directory, 'pixels');
   writeFileSync(source, `#include "editor-pixels.hxx"

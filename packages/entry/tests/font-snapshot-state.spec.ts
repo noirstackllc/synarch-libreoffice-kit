@@ -100,7 +100,7 @@ it('retains only records within the byte limit and releases them on clear', asyn
 })
 
 it('removes its interrupted temporary file after Worker exit and tolerates an inaccessible optional cache', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'kit-snapshot-state-'))
+  const directory = await mkdtemp(join(tmpdir(), 'syn-snapshot-state-'))
   try {
     const controller = new AbortController()
     const pending = runFontSnapshot({ ...options, fontMetadataCacheDirectory: directory }, [], controller.signal)

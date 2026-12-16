@@ -19,7 +19,7 @@ import { prepareRetainedEngines, retainedArchivePath, retainedInstallTar, verify
 
 // These small archives test the publication boundary, not real engine qualification.
 function fixture(t, changeManifest = manifest => manifest, engineVersions = {}, changeAdapter = manifest => manifest) {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-npm-publisher-test-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-npm-publisher-test-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   const destination = join(directory, 'npm');
   const adapterManifest = changeAdapter({ ...kitManifest(), optionalDependencies: { ...Object.fromEntries(releaseTargets([]).filter(platform => platform !== 'wasm').map(platform => [`${enginePrefix}-${platform}`, engineVersions[platform] ?? engineVersion(platform)])), koffi: '3.1.1' } });
@@ -423,7 +423,7 @@ test('alternate-host and credential-bearing registry URLs cannot start an engine
 });
 
 test('engine downloads bound both declared and streamed bytes, and never follow redirects', async t => {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-npm-download-test-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-npm-download-test-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   for (const [index, response] of [
     new Response(Buffer.alloc(20), { headers: { 'content-length': '20' } }),

@@ -12,7 +12,7 @@ import { createBudget, createReceiver, packageRoot } from './sdk-fixture.mjs';
 import { displayAdapter } from './gpu-fixture.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const temporary = await mkdtemp(join(tmpdir(), 'kit-render-latest-'));
+const temporary = await mkdtemp(join(tmpdir(), 'syn-render-latest-'));
 after(() => rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }));
 const output = join(packageRoot, 'prebuilds', `${process.platform}-${process.arch}`);
 const executable = join(temporary, `latest-producer${process.platform === 'win32' ? '.exe' : ''}`);

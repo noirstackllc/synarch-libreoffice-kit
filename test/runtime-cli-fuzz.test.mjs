@@ -25,7 +25,7 @@ test('sheet pixel checks reject reversed columns and mirrored text independently
   }
 });
 test('installed CLI accepts a seeded Office corpus and contains rejected operations', { skip: !entry, timeout: 900_000 }, async () => {
-  const root = await mkdtemp(join(tmpdir(), 'kit-cli-fuzz-'));
+  const root = await mkdtemp(join(tmpdir(), 'syn-cli-fuzz-'));
   try {
     const result = await runInstalledCliFuzz(join(dirname(entry), 'cli.js'), root,
       process.env.LIBREOFFICE_RUNTIME_EXPECT_BACKEND, Number(process.env.LIBREOFFICE_FUZZ_SEEDS ?? '2'));
@@ -34,7 +34,7 @@ test('installed CLI accepts a seeded Office corpus and contains rejected operati
 });
 
 test('CLI qualification stops before document operations when the host loads another version', async t => {
-  const root = await mkdtemp(join(tmpdir(), 'kit-cli-version-'));
+  const root = await mkdtemp(join(tmpdir(), 'syn-cli-version-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   let calls = 0;
   await assert.rejects(runCliFuzz({ directory: root, seeds: 2, backend: 'native', version: '0.1.5',

@@ -12,7 +12,7 @@ import { verifyMissingWorksheet } from './runtime-worksheet.mjs';
 const enabled = process.env.LIBREOFFICE_RUNTIME_ENTRY;
 test('real engine paints visible DOCX, XLSX, and PPTX content with the expected colors', { skip: !enabled, timeout: 240_000 }, async () => {
   const { createConverter } = await import(pathToFileURL(enabled).href);
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-real-render-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-real-render-'));
   const converter = await createConverter({ timeoutMs: 90_000 });
   try {
     const rendering = await renderOfficeContent(converter, join(root, 'rendering'), process.env.LIBREOFFICE_RUNTIME_EXPECT_BACKEND ?? converter.backend);
@@ -32,7 +32,7 @@ test('real CLI paints visible DOCX, XLSX, and PPTX content with literal argument
 
 test('real engine keeps Office pixels and font reports identical across metadata cache states', { skip: !enabled, timeout: 720_000 }, async () => {
   const { createConverter, discoverRuntime } = await import(pathToFileURL(enabled).href);
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-font-cache-content-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-font-cache-content-'));
   try {
     const backend = process.env.LIBREOFFICE_RUNTIME_EXPECT_BACKEND ?? (await discoverRuntime()).backend;
     const fontCacheContent = await verifyFontCacheContent(createConverter, join(root, 'rendering'), backend);
@@ -42,7 +42,7 @@ test('real engine keeps Office pixels and font reports identical across metadata
 
 test('real engine converts disk DOCX, XLSX, and PPTX, rejects unsafe inputs, and drains cancellation', { skip: !enabled, timeout: 240_000 }, async () => {
   const { createConverter, ConversionError } = await import(pathToFileURL(enabled).href);
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-real-runtime-test-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-real-runtime-test-'));
   const converter = await createConverter({ timeoutMs: 90_000 });
   try {
     if (process.env.LIBREOFFICE_RUNTIME_EXPECT_BACKEND) assert.equal(converter.backend, process.env.LIBREOFFICE_RUNTIME_EXPECT_BACKEND);
@@ -103,7 +103,7 @@ test('real engine converts disk DOCX, XLSX, and PPTX, rejects unsafe inputs, and
 
 test('real engine converts a deterministic generated DOCX, PPTX, and XLSX corpus', { skip: !enabled, timeout: 240_000 }, async () => {
   const { createConverter } = await import(pathToFileURL(enabled).href);
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-generated-corpus-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-generated-corpus-'));
   const converter = await createConverter({ timeoutMs: 90_000 });
   try {
     for (const extension of ['docx', 'pptx', 'xlsx']) {
@@ -126,7 +126,7 @@ test('real engine converts a deterministic generated DOCX, PPTX, and XLSX corpus
 
 test('real engine and CLI reject a missing worksheet and reopen, recalculate, render, and convert afterwards', { skip: !enabled, timeout: 360_000 }, async () => {
   const { createConverter } = await import(pathToFileURL(enabled).href);
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-missing-sheet-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-missing-sheet-'));
   const converter = await createConverter({ timeoutMs: 90_000 });
   try {
     const missingWorksheet = await verifyMissingWorksheet(converter, join(dirname(enabled), 'cli.js'), join(root, 'worksheet'),

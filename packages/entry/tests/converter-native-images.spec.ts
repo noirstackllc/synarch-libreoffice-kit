@@ -36,7 +36,7 @@ afterEach(async () => {
 })
 
 it('passes native font selection and source bytes to direct rendering', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'kit-native-image-route-')); roots.push(root)
+  const root = await mkdtemp(join(tmpdir(), 'syn-native-image-route-')); roots.push(root)
   const inputPath = join(root, 'input.docx'), outputDir = join(root, 'images')
   await writeFile(inputPath, 'document')
   native.render.mockImplementation(async request => ({

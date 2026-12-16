@@ -14,7 +14,7 @@ const sha = value => createHash('sha256').update(value).digest('hex');
 const sampleText = jobs => `${jobs.map(job => JSON.stringify(job)).join('\n')}\n`;
 
 async function fixture(callback) {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-report-test-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-report-test-'));
   try {
     const results = join(root, 'results');
     await mkdir(results);

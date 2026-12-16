@@ -24,7 +24,7 @@ afterEach(() => { vi.resetAllMocks(); vi.unstubAllGlobals() })
 
 /** One private directory removed after `body` settles. */
 async function withTemporaryDirectory<T>(body: (root: string) => Promise<T>): Promise<T> {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-kit-native-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-kit-native-'))
   try { return await body(root) } finally { await rm(root, { recursive: true, force: true, maxRetries: 3 }) }
 }
 

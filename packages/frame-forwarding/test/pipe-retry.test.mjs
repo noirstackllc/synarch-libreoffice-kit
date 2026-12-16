@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 test('Windows producer retries briefly absent and busy pipe instances and verifies the server PID', {
   skip: process.platform !== 'win32',
 }, async t => {
-  const temporary = await mkdtemp(join(tmpdir(), 'kit-pipe-retry-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'syn-pipe-retry-'));
   t.after(() => rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }));
   const executable = join(temporary, 'pipe-retry.exe');
   const root = fileURLToPath(new URL('../', import.meta.url));

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { collectNativeLogs } from '../scripts/collect-native-logs.mjs';
 
 test('native log collection retains compiler logs and skips external-project symlinks', t => {
-  const repo = mkdtempSync(join(tmpdir(), 'libreoffice-native-logs-'));
+  const repo = mkdtempSync(join(tmpdir(), 'synarch-native-logs-'));
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   const build = join(repo, '.build/native-win32-arm64');
   const source = join(build, 'workdir_for_build/UnpackedTarball/icu/source');
@@ -28,7 +28,7 @@ test('native log collection retains compiler logs and skips external-project sym
 test('an inaccessible external project does not discard other native failure logs', {
   skip: process.platform === 'win32' || process.getuid?.() === 0 ? 'requires enforced POSIX directory permissions' : false,
 }, t => {
-  const repo = mkdtempSync(join(tmpdir(), 'libreoffice-native-log-access-'));
+  const repo = mkdtempSync(join(tmpdir(), 'synarch-native-log-access-'));
   const build = join(repo, '.build/native-linux-arm64-glibc');
   const blocked = join(build, 'workdir/UnpackedTarball/blocked');
   mkdirSync(blocked, { recursive: true });

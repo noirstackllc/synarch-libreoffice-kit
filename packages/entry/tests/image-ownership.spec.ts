@@ -42,7 +42,7 @@ afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true })
 })
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'kit-image-ownership-')); roots.push(root)
+  const root = await mkdtemp(join(tmpdir(), 'syn-image-ownership-')); roots.push(root)
   const inputPath = join(root, 'in.docx'); await writeFile(inputPath, 'fixture inspected by worker')
   return { inputPath, outputDir: join(root, 'images') }
 }

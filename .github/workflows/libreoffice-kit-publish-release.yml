@@ -3,7 +3,7 @@
 #
 # This workflow compiles nothing and hosts nothing: it reads the candidate bytes from the
 # GitHub Release, joins the receipts produced on matching target hardware by a
-# LibreOffice Kit checks dispatch (`candidate_tag`), then runs `pnpm release:publish` and
+# Synarch LibreOffice Kit checks dispatch (`candidate_tag`), then runs `pnpm release:publish` and
 # `pnpm release:prepare-npm`. Loaded bytes are never replaced, so collect every host
 # receipt before dispatching: a later receipt changes `verification.json`, which needs a
 # new candidate revision instead of an upload.
@@ -13,7 +13,7 @@
 #
 # npm publication does not depend on this workflow: libreoffice-kit-publish-npm.yml
 # publishes the candidate's packages with the npm candidate SHA-256 the candidate workflow reports.
-name: LibreOffice Kit publish release
+name: Synarch LibreOffice Kit publish release
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ on:
         type: string
         required: true
       qualification_run:
-        description: Run ID of the LibreOffice Kit checks dispatch that qualified this candidate
+        description: Run ID of the Synarch LibreOffice Kit checks dispatch that qualified this candidate
         type: string
         required: true
       require_all_platforms:

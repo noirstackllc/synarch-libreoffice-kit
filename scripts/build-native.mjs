@@ -116,7 +116,7 @@ if (/^(darwin|win32)-(arm64|x64)$/.test(platform)) {
   const sdk = join(root, 'packages/frame-forwarding');
   const { buildWebGPU } = await import(pathToFileURL(join(sdk, 'scripts/build-webgpu.mjs')));
   const prefix = await buildWebGPU({ root: sdk, arch: platform.split('-')[1],
-    output: join(build, 'dsh-webgpu'), cache: join(root, '.build/webgpu-cache'), jobs: Number(parallelism) });
+    output: join(build, 'syn-webgpu'), cache: join(root, '.build/webgpu-cache'), jobs: Number(parallelism) });
   // gbuild passes these paths to native compilers/linkers, which cannot resolve /cygdrive paths.
   const compilerPath = file => process.platform === 'win32' ? file.replaceAll('\\', '/') : file;
   coreEnvironment.DSH_DAWN_PREFIX = compilerPath(prefix);

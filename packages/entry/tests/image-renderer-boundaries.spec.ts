@@ -23,7 +23,7 @@ interface EngineReply {
 }
 
 function fixture(extension: string, reply: EngineReply = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'kit-raster-boundary-'))
+  const root = mkdtempSync(join(tmpdir(), 'syn-raster-boundary-'))
   onTestFinished(() => { rmSync(root, { recursive: true, force: true }) })
   const outputDir = join(root, 'images'); mkdirSync(outputDir)
   const memory = new Uint32Array(100000)

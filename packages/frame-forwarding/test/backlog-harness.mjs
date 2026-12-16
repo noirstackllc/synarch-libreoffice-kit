@@ -23,7 +23,7 @@ export const pendingLimitText = 'Frame-forwarding producer exceeded the pending 
 export const pendingLimit = 256;
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-export const scratch = await mkdtemp(join(tmpdir(), 'kit-frame-forwarding-backlog-'));
+export const scratch = await mkdtemp(join(tmpdir(), 'syn-frame-forwarding-backlog-'));
 after(async () => {
   if (dirname(resolve(scratch)) !== resolve(tmpdir())) throw new Error('Invalid backlog fixture directory');
   await rm(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

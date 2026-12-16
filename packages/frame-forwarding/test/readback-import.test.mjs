@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 test('relay imports reuse only the same NT object and retire without releasing pending copies',
   { skip: process.platform !== 'win32', timeout: 60000 }, async () => {
-    const temporary = await mkdtemp(join(tmpdir(), 'dsh-readback-import-'));
+    const temporary = await mkdtemp(join(tmpdir(), 'syn-readback-import-'));
     try {
       const executable = join(temporary, 'readback-import.exe');
       const build = spawnSync('cl', ['/nologo', '/std:c++17', '/EHsc', '/MD', '/Iinclude', '/Isrc',

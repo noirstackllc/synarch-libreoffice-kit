@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 test('document loading retains error fields and removes its callback on success or failure', { skip: process.platform === 'win32' }, t => {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-load-diagnostics-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-load-diagnostics-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const source = join(directory, 'load.cxx'), executable = join(directory, 'load');
   // The unit mock owns only the office callback; platform builds compile the pinned Core API.

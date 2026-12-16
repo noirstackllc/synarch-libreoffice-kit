@@ -15,7 +15,7 @@ import { run } from '../scripts/pack-utils.mjs';
 const upstreamUrl = 'https://example.invalid/libreoffice/core.git';
 const git = (cwd, args) => run('git', args, { cwd }).trim();
 function scratch(t) {
-  const directory = mkdtempSync(join(tmpdir(), 'libreoffice-submodule-'));
+  const directory = mkdtempSync(join(tmpdir(), 'synarch-submodule-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   return directory;
 }

@@ -19,7 +19,7 @@ test('offline dependency selection honors npm OS and CPU exclusions', () => {
 });
 
 test('one portable closure installs Koffi offline without foreign platform binaries', t => {
-  const work = mkdtempSync(join(tmpdir(), 'kit-offline-dependencies-'));
+  const work = mkdtempSync(join(tmpdir(), 'syn-offline-dependencies-'));
   t.after(() => rmSync(work, { recursive: true, force: true, maxRetries: 3 }));
   const records = packDependencies(kitDirectory(), join(work, 'dependencies'), work);
   for (const platform of ['win32', 'darwin', 'linux']) {

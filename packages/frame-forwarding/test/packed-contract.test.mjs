@@ -10,7 +10,7 @@ import { payloadFiles, sdkRoot } from '../scripts/metadata.mjs';
 import { verifyInstalledFrameForwardingTypes } from '../scripts/verify-installed-types.mjs';
 
 test('a packed SDK exposes its declarations and presentation outside the checkout', t => {
-  const temporary = mkdtempSync(join(tmpdir(), 'kit-render-pack-contract-'));
+  const temporary = mkdtempSync(join(tmpdir(), 'syn-render-pack-contract-'));
   t.after(() => rmSync(temporary, { recursive: true, force: true, maxRetries: 3 }));
   buildFrameForwardingJavaScript();
   const source = join(temporary, 'source'), installed = join(temporary, 'installed');

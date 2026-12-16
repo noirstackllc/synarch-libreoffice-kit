@@ -13,7 +13,7 @@ import { npm } from '../scripts/pack-utils.mjs';
  * @returns the consumer directory and every engine package, declared or not, including WASM.
  */
 function install(t, { os, cpu, libc }, direct = []) {
-  const work = mkdtempSync(join(tmpdir(), 'kit-platform-install-'));
+  const work = mkdtempSync(join(tmpdir(), 'syn-platform-install-'));
   t.after(() => rmSync(work, { recursive: true, force: true }));
   const entry = kitManifest();
   const engines = packageMatrix();

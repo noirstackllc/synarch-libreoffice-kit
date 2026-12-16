@@ -34,7 +34,7 @@ export async function verifyWindowsLongPaths(engine) {
   engine = resolve(engine);
   const manifest = JSON.parse(await readFile(join(engine, 'prebuilds.json'), 'utf8'));
   assert.equal(manifest.engine.kind, 'native');
-  const root = await mkdtemp(join(tmpdir(), 'lo-path-'));
+  const root = await mkdtemp(join(tmpdir(), 'syn-path-'));
   const links = [];
   const cases = [];
   try {

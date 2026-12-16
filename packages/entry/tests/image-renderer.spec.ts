@@ -10,7 +10,7 @@ import type { WasmEngine } from '../src/engine.ts'
 const roots: string[] = []
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }) })
 async function fixture(extension: string, allSheetsVisible = false, rtl = false) {
-  const root = await mkdtemp(join(tmpdir(), 'kit-image-engine-')); roots.push(root)
+  const root = await mkdtemp(join(tmpdir(), 'syn-image-engine-')); roots.push(root)
   const outputDir = join(root, 'images'); await mkdir(outputDir)
   const log = join(root, 'calls.jsonl')
   const loader = join(root, 'loader.cjs')

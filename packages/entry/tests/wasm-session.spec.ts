@@ -12,7 +12,7 @@ const roots: string[] = []
 afterEach(async () => { for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }) })
 interface Behavior { extension?: string; allocationFails?: boolean; pdfOpenFails?: boolean; commandFails?: boolean; pumpFails?: boolean; idleAfter?: number; pauseFirstPump?: boolean; timeoutMs?: number; preloadFonts?: boolean }
 async function fixture(behavior: Behavior = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'kit-wasm-session-')); roots.push(root)
+  const root = await mkdtemp(join(tmpdir(), 'syn-wasm-session-')); roots.push(root)
   const log = join(root, 'calls.jsonl'), loader = join(root, 'loader.cjs'), data = join(root, 'soffice.data')
   await writeFile(data, '')
   await writeFile(loader, `const fs=require('node:fs'), behavior=${JSON.stringify(behavior)};

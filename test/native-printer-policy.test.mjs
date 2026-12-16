@@ -46,7 +46,7 @@ test('native Core avoids system printers without adapter environment flags', t =
   assert.ok(corePatchFiles().includes(patch), 'The native build must apply the printer patch');
   const original = readFileSync(join(root, 'test/fixtures/core-printer-policy.cxx'), 'utf8');
   assert.ok(original.startsWith(`// LibreOffice Core ${readCoreSource().revision}\n`), 'Refresh the excerpts when the Core pin changes');
-  const directory = mkdtempSync(join(tmpdir(), 'libreoffice-printer-policy-'));
+  const directory = mkdtempSync(join(tmpdir(), 'synarch-printer-policy-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   const sourcePath = join(directory, 'vcl/source/gdi/print.cxx');
   mkdirSync(dirname(sourcePath), { recursive: true });

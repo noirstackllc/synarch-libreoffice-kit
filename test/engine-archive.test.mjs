@@ -9,7 +9,7 @@ import { npm, run } from '../scripts/pack-utils.mjs';
 import { sha256 } from '../scripts/verify-artifacts.mjs';
 
 function fixture(t) {
-  const work = mkdtempSync(join(tmpdir(), 'kit-xz-test-'));
+  const work = mkdtempSync(join(tmpdir(), 'syn-xz-test-'));
   t.after(() => rmSync(work, { recursive: true, force: true, maxRetries: 3 }));
   const packageDir = join(work, 'package');
   mkdirSync(packageDir);

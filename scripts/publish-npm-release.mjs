@@ -165,7 +165,7 @@ async function assertMatching(record, state, { run, download }) {
   try { value = JSON.parse(result.stdout); } catch { /* Report malformed JSON without its contents. */ }
   const url = assertRegistryUrl(value);
   const maximumBytes = Math.min(1024 ** 3, record.engineInstall.bytes + 1024 ** 2);
-  const directory = mkdtempSync(join(tmpdir(), 'kit-existing-npm-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-existing-npm-'));
   try {
     const file = join(directory, 'engine.tgz');
     await download(url, file, maximumBytes);

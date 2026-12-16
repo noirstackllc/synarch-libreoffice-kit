@@ -130,5 +130,5 @@ export function memoryFontConfig(families: readonly (readonly string[])[], reque
     const alternatives = fontFamilyPriority([name], families).filter(family => normalize(family) !== normalize(name))
     return `<alias><family>${escape(name)}</family><accept>${alternatives.map(family => `<family>${escape(family)}</family>`).join('')}</accept></alias>`
   })
-  return `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>/dsh-fonts</dir><cachedir>/dsh/font-cache</cachedir>${aliases.join('')}</fontconfig>`
+  return `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>/syn-fonts</dir><cachedir>/syn/font-cache</cachedir>${aliases.join('')}</fontconfig>`
 }

@@ -34,7 +34,7 @@ afterEach(async () => {
 })
 
 async function fontFile(): Promise<FontFace> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-font-io-'))
+  const directory = await mkdtemp(join(tmpdir(), 'syn-font-io-'))
   directories.push(directory)
   const path = join(directory, 'font.ttf')
   await writeFile(path, 'font bytes')

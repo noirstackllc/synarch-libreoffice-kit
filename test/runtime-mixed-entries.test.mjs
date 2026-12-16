@@ -11,7 +11,7 @@ const entry = process.env.LIBREOFFICE_RUNTIME_ENTRY;
 for (const order of ['conversion-first', 'preview-first']) test(`${order}: installed entry points can coexist in one process`, {
   skip: !entry || !['darwin', 'win32'].includes(process.platform), timeout: 120000,
 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'kit-mixed-entries-'));
+  const directory = await mkdtemp(join(tmpdir(), 'syn-mixed-entries-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const input = join(directory, 'input.docx'), output = join(directory, 'output.pdf');
   await writeFile(input, officeFuzzFixture('docx', 0));

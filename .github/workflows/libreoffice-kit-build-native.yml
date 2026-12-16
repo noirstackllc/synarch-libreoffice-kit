@@ -2,7 +2,7 @@
 #
 # Compilation only: this workflow archives payloads and never qualifies or publishes
 # them. Runtime qualification stays on matching target hardware, which later dispatches
-# LibreOffice Kit checks with `candidate_tag`. A cross build establishes artifact
+# Synarch LibreOffice Kit checks with `candidate_tag`. A cross build establishes artifact
 # generation and binary architecture, not runtime behavior on the target.
 #
 # `scripts/import-qualified-native.mjs` accepts native payloads only from a successful
@@ -22,7 +22,7 @@
 # DSH's Linux runtime wheels require. An explicit `platforms` input may name an undeclared
 # development recipe to prove that it compiles; candidate
 # assembly imports declared targets only.
-name: LibreOffice Kit build native
+name: Synarch LibreOffice Kit build native
 
 on:
   workflow_dispatch:

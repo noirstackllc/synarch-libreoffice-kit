@@ -50,7 +50,7 @@ console.log(JSON.stringify({ ...identity, target, sha256 }));
 /** Execute installed exports in a child so the addon has exited before callers remove its directory. */
 export async function verifyInstalledFrameForwarding(kitDirectory, target) {
   const kit = JSON.parse(await readFile(join(kitDirectory, 'package.json'), 'utf8'));
-  if (kit.name !== '@synarch-ai/libreoffice-kit') throw new Error('Expected the installed LibreOffice Kit package');
+  if (kit.name !== '@synarch-ai/libreoffice-kit') throw new Error('Expected the installed Synarch LibreOffice Kit package');
   const env = { ...process.env, PATH: '' };
   delete env.NODE_TEST_CONTEXT;
   delete env.NODE_OPTIONS;

@@ -91,7 +91,7 @@ export function assemblePrebuiltRelease(input, destination, preparedPlatforms = 
     records.push(supplementalEngine(readJson(join(input, file)), platform, engineVersion(platform)));
   }
   mkdirSync(destination);
-  const work = mkdtempSync(join(tmpdir(), 'kit-prebuilt-candidate-'));
+  const work = mkdtempSync(join(tmpdir(), 'syn-prebuilt-candidate-'));
   try {
     const packages = platforms.map(platform => {
       if (preparedPlatforms.includes(platform)) {

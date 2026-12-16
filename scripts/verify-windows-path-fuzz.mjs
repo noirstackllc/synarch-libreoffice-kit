@@ -19,7 +19,7 @@ const uncRoot = process.argv[4];
 if (uncRoot) assert.match(uncRoot, /^\\\\[^\\]+\\[^\\]+$/, 'UNC root must name the temporary drive share, e.g. \\\\host\\C$');
 assert.equal(process.platform, 'win32');
 assert.ok(process.argv[2] && process.argv[3], 'Usage: verify-windows-path-fuzz.mjs <probe.exe> <receipt.json> [UNC-drive-share]');
-const root = await mkdtemp(join(tmpdir(), 'lo-fuzz-'));
+const root = await mkdtemp(join(tmpdir(), 'syn-fuzz-'));
 const corpus = [];
 try {
   for (let index = 0; index < 1000; index++) {

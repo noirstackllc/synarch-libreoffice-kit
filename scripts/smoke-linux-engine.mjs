@@ -16,7 +16,7 @@ export function smokeLinuxEngine(platform, { repo = root, font = '/usr/share/fon
   const helper = regularFile(directory, 'bin/dsoffice');
   const input = readFileSync(join(repo, 'test/fixtures/color-blocks.docx'));
   assert(statSync(font).isFile(), `Missing smoke test font: ${font}`);
-  const work = mkdtempSync(join(tmpdir(), 'kit-linux-smoke-'));
+  const work = mkdtempSync(join(tmpdir(), 'syn-linux-smoke-'));
   try {
     const profile = join(work, 'profile'), output = join(work, 'converted.pdf');
     mkdirSync(profile, { mode: 0o700 });

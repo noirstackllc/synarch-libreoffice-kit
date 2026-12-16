@@ -38,7 +38,7 @@ async function next(): Promise<FakeWorker> {
   return worker ?? new Promise(resolve => control.waiting.push(resolve))
 }
 async function setup() {
-  const root = await mkdtemp(join(tmpdir(), 'kit-generation-')); roots.push(root)
+  const root = await mkdtemp(join(tmpdir(), 'syn-generation-')); roots.push(root)
   const inputPath = join(root, 'input.docx'); await writeFile(inputPath, 'fixture')
   const factory = await createConverterFactory({ fontDirectories: [], fontMetadataCacheDirectory: false, timeoutMs: 1000 }); factories.push(factory)
   return { root, inputPath, factory }

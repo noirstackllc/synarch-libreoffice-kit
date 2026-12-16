@@ -17,7 +17,7 @@ export function corePatchFiles(repo = root) {
  * @returns Whether every patched path has the expected final bytes.
  */
 export function hasNativePatchSet(core, repo = root) {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-patch-index-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-patch-index-'));
   const env = { ...process.env, GIT_INDEX_FILE: join(directory, 'index') };
   const git = args => spawnSync('git', args, { cwd: core, env, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   const requireSuccess = args => {

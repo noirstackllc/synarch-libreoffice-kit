@@ -1,17 +1,17 @@
 # Assemble and upload a qualification candidate from the payloads of one successful
-# LibreOffice Kit build native run.
+# Synarch LibreOffice Kit build native run.
 #
 # This workflow compiles nothing: it imports the staged engines and SDK prebuilds from
 # that run, verifies them against the tagged source, packs the engine family and the Node
 # adapter, and creates the GitHub Release the host qualification expects. Runtime
-# qualification stays on matching target hardware: dispatch LibreOffice Kit checks with
+# qualification stays on matching target hardware: dispatch Synarch LibreOffice Kit checks with
 # `candidate_tag` afterwards, then attach the receipts with `pnpm release:publish`.
 #
 # `release_tag` names an existing tag, or a tag this workflow creates at the engine build
 # commit when it does not exist yet. An existing tag is never moved and an existing
 # release is never replaced, so a rebuilt candidate needs a new version or a new
 # `+candidate.<n>` revision tag.
-name: LibreOffice Kit candidate
+name: Synarch LibreOffice Kit candidate
 
 on:
   workflow_dispatch:
@@ -114,7 +114,7 @@ jobs:
               throw new Error(`Cannot list ${workflow} runs for ${selector}: ${(error.stderr ?? '').toString().trim().split('\n')[0] || error.message}`);
             }
             assert(runs.length === 1,
-              `No successful ${workflow} run records commit ${selector}; dispatch LibreOffice Kit build native for that commit first`);
+              `No successful ${workflow} run records commit ${selector}; dispatch Synarch LibreOffice Kit build native for that commit first`);
             id = String(runs[0].databaseId);
           }
           assert(/^[1-9][0-9]*$/.test(id), 'The engine build run ID must be a positive integer');
@@ -293,7 +293,7 @@ jobs:
           args=()
           case "$CANDIDATE_VERSION" in *-*) args+=(--prerelease) ;; esac
           gh release create "$CANDIDATE_TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "LibreOffice Kit $CANDIDATE_VERSION candidate" \
+            --title "Synarch LibreOffice Kit $CANDIDATE_VERSION candidate" \
             --notes-file .release/candidate-notes.md \
             ${args[@]+"${args[@]}"} \
             "$candidate"/synarch-ai-libreoffice-kit-*.tar.xz \
@@ -313,5 +313,5 @@ jobs:
             echo
             echo "npm candidate SHA-256: \`$NPM_CANDIDATE_SHA256\`"
             echo
-            echo "Next: dispatch **LibreOffice Kit publish npm** from master with \`release_tag=$CANDIDATE_TAG\` and \`npm_candidate_sha256=$NPM_CANDIDATE_SHA256\`, here (no provenance) or in noirstackllc/synarch-libreoffice-kit after mirroring the release.json, engine .tar.xz and Node API .tgz assets (with provenance). Manual qualification (**LibreOffice Kit checks** with \`candidate_tag\`) does not gate it."
+            echo "Next: dispatch **Synarch LibreOffice Kit publish npm** from master with \`release_tag=$CANDIDATE_TAG\` and \`npm_candidate_sha256=$NPM_CANDIDATE_SHA256\`, here (no provenance) or in noirstackllc/synarch-libreoffice-kit after mirroring the release.json, engine .tar.xz and Node API .tgz assets (with provenance). Manual qualification (**Synarch LibreOffice Kit checks** with \`candidate_tag\`) does not gate it."
           } >> "$GITHUB_STEP_SUMMARY"

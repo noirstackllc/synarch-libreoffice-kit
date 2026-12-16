@@ -13,7 +13,7 @@ for (const platform of artifactPlan(selection)) {
   const archive = regularFile(resolve(input), `core-payload-${platform}.tar.gz`);
   if (!reuseVersion) run('tar', ['-xzf', archive, '-C', root], { timeout: 900_000 });
   else {
-    const work = mkdtempSync(join(tmpdir(), 'kit-reversion-'));
+    const work = mkdtempSync(join(tmpdir(), 'syn-reversion-'));
     try {
       run('tar', ['-xzf', archive, '-C', work], { timeout: 900_000 });
       const source = join(work, 'packages', platform);

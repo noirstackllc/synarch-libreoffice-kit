@@ -218,7 +218,7 @@ test('occupied versions, uncertain registry responses and invalid source metadat
 
 test('standalone unpublished preflight reaches all eight registry checks without an import-cycle deadlock', t => {
   const f = fixture();
-  const directory = mkdtempSync(join(tmpdir(), 'kit-preflight-cli-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-preflight-cli-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const requests = [
     `git/ref/tags/${f.source.tag}`, `contents/packages/entry/package.json?ref=${f.source.commit}`,

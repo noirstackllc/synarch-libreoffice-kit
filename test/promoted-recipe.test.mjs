@@ -9,7 +9,7 @@ import { tarFixture } from './archive-fixture.mjs';
 import { supplementalEngine, verifyPromotedRecipe } from '../scripts/assemble-prebuilt-release.mjs';
 
 test('promotion rejects an engine whose build fixes have not been saved in the source checkout', t => {
-  const repo = mkdtempSync(join(tmpdir(), 'kit-promoted-recipe-'));
+  const repo = mkdtempSync(join(tmpdir(), 'syn-promoted-recipe-'));
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   mkdirSync(join(repo, 'engine/native/patches'), { recursive: true });
   const files = ['engine/native/worker.cxx', 'engine/native/build-helper.mjs', 'engine/native/patches/fix.patch'];
@@ -46,7 +46,7 @@ test('supplemental Windows receipts must identify exactly one matching engine', 
 });
 
 test('a previously saved complete recipe remains usable, but mixed historical files do not', t => {
-  const repo = mkdtempSync(join(tmpdir(), 'kit-recipe-history-'));
+  const repo = mkdtempSync(join(tmpdir(), 'syn-recipe-history-'));
   t.after(() => rmSync(repo, { recursive: true, force: true }));
   const git = args => execFileSync('git', ['-c', 'commit.gpgsign=false', ...args], { cwd: repo, stdio: 'pipe' });
   git(['init', '--quiet']);

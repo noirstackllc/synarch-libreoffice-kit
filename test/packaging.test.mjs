@@ -68,7 +68,7 @@ function packedAdapterManifest(source = kitManifest()) {
 }
 
 function scratch(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'libreoffice-kit-packaging-'));
+  const dir = mkdtempSync(join(tmpdir(), 'synarch-kit-packaging-'));
   t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 3 }));
   return dir;
 }

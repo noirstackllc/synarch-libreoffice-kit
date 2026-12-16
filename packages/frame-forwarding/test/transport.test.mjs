@@ -13,7 +13,7 @@ import { createBudget, createReceiver, getAdapter } from './sdk-fixture.mjs';
 import { displayAdapter, hardwareAdapters, otherAdapter, readSharedFrame } from './gpu-fixture.mjs';
 const allocationBytes = 16384;
 const root = fileURLToPath(new URL('../', import.meta.url));
-const temporary = await mkdtemp(join(tmpdir(), 'kit-render-transport-'));
+const temporary = await mkdtemp(join(tmpdir(), 'syn-render-transport-'));
 after(() => rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }));
 const output = join(packageRoot, 'prebuilds', `${process.platform}-${process.arch}`);
 const suffix = process.platform === 'win32' ? '.exe' : '';

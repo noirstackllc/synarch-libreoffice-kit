@@ -24,7 +24,7 @@ const font = (family = 'Fixture', style = 'Regular') => ({ familyName: family, s
   postscriptName: `${family}-${style}`, italicAngle: 0, 'OS/2': undefined, post: undefined,
   characterSet: [65], hasGlyphForCodePoint: (point: number) => point === 65 })
 async function fixture() {
-  const root = realpathSync(await mkdtemp(join(tmpdir(), 'kit-snapshot-'))); roots.push(root)
+  const root = realpathSync(await mkdtemp(join(tmpdir(), 'syn-snapshot-'))); roots.push(root)
   const directory = join(root, 'fonts'); await mkdir(directory)
   const path = join(directory, 'fixture.ttf'); await writeFile(path, 'original')
   vi.mocked(create).mockImplementation(() => font())

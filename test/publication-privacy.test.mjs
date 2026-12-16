@@ -10,7 +10,7 @@ import { npmFixture, tarFixture } from './archive-fixture.mjs';
 
 const options = { secrets: [], identifiers: [] };
 function scratch(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'kit-privacy-'));
+  const dir = mkdtempSync(join(tmpdir(), 'syn-privacy-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }

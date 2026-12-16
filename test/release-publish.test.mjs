@@ -32,7 +32,7 @@ test('release host verification selects adapter-declared engines, not every unfi
 
 // These bytes exercise publication metadata checks; they are not engine qualification receipts.
 function fixture(t, platforms = releaseTargets([]), version = readJson(join(root, 'package.json')).version) {
-  const directory = mkdtempSync(join(tmpdir(), 'libreoffice-kit-publication-'));
+  const directory = mkdtempSync(join(tmpdir(), 'synarch-kit-publication-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   const env = { GITHUB_REF: `refs/tags/${releaseTag(version)}`, GITHUB_SHA: '1'.repeat(40) };
   const packages = platforms.map(platform => {
@@ -329,7 +329,7 @@ test('publication creates the tagged release with every verified asset', t => {
   assert.equal(published.tag, env.GITHUB_REF.slice('refs/tags/'.length));
   const create = calls.find(call => call.args[1] === 'create');
   assert.ok(create);
-  assert.deepEqual(create.args.slice(0, 8), ['release', 'create', published.tag, '--repo', releaseRepository, '--verify-tag', '--title', `LibreOffice Kit ${readJson(join(root, 'package.json')).version}`]);
+  assert.deepEqual(create.args.slice(0, 8), ['release', 'create', published.tag, '--repo', releaseRepository, '--verify-tag', '--title', `Synarch LibreOffice Kit ${readJson(join(root, 'package.json')).version}`]);
   assert.deepEqual(create.args.slice(8, 10), ['--notes-file', notesFile]);
   assert.equal(create.args[10], '--draft');
   const paths = published.assets.map(file => join(directory, file));

@@ -120,7 +120,7 @@ async function wasmFixture(root: string, behavior: LoaderBehavior) {
 /** Convert one request through the fake engine inside a private directory. */
 async function convert(behavior: LoaderBehavior, limits: { maxOutputBytes?: number } = {}, operation?: WasmConversionRequest['operation']):
 Promise<Awaited<ReturnType<typeof convertWithWasm>>> {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-kit-wasm-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-kit-wasm-'))
   try {
     const { engine, face } = await wasmFixture(root, behavior)
     const request: WasmConversionRequest = { engine, bytes: new Uint8Array([1, 2, 3]), extension: 'docx',

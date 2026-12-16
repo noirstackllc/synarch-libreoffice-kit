@@ -5,7 +5,7 @@
 # carries the candidate assets (copies in the mirror), bound to the internal candidate by
 # the npm candidate SHA-256 the candidate workflow reports. Host qualification is a
 # separate manual process and never selects or blocks a package here.
-name: LibreOffice Kit stage npm
+name: Synarch LibreOffice Kit stage npm
 on:
   workflow_dispatch:
     inputs:

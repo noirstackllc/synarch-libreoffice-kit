@@ -179,7 +179,7 @@ async function runWorker(data: WorkerRequest, signal: AbortSignal,
 Promise<WasmWorkerResult | NativeWorkerResult | ImagesWorkerResult> {
   signal.throwIfAborted()
   const worker = new Worker(new URL('./worker.js', import.meta.url), {
-    workerData: data, name: 'libreoffice-conversion', execArgv: [], stdout: true, stderr: true,
+    workerData: data, name: 'synarch-conversion', execArgv: [], stdout: true, stderr: true,
   })
   // Emscripten pthread diagnostics must not enter the embedding application's stdout protocol.
   worker.stdout.resume()
@@ -312,7 +312,7 @@ function createConverterWith(resolvedOptions: ReturnType<typeof resolveOptions>,
       stopped.throwIfAborted()
       output = await open(request.outputPath, 'wx', 0o600)
       const sourceBytes = await readBounded(request.inputPath, resolvedOptions.maxInputBytes, stopped, 'input')
-      scratch = await mkdtemp(join(tmpdir(), 'libreoffice-kit-'))
+      scratch = await mkdtemp(join(tmpdir(), 'synarch-kit-'))
       const fonts = await snapshot(stopped)
       const result = await runWorker({ bytes: sourceBytes, extension, operation: request, options: resolvedOptions, engine, scratch,
         fontFaces: fonts.faces, fontCache: [...shared.fontCache.values()] }, stopped,
@@ -372,7 +372,7 @@ function createConverterWith(resolvedOptions: ReturnType<typeof resolveOptions>,
       await mkdir(request.outputDir, { mode: 0o700 })
       owned = true
       const source = await readBounded(request.inputPath, resolvedOptions.maxInputBytes, stopped, 'input')
-      scratch = await mkdtemp(join(tmpdir(), 'libreoffice-kit-images-'))
+      scratch = await mkdtemp(join(tmpdir(), 'synarch-kit-images-'))
       const fonts = await snapshot(stopped)
       const result = await runWorker({ bytes: source, extension: request.extension, operation: request, options: resolvedOptions,
         engine, scratch, fontFaces: fonts.faces, fontCache: [...shared.fontCache.values()] }, stopped,

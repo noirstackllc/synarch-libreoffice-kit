@@ -38,7 +38,7 @@ interface EngineFixture {
 }
 
 async function engineFixture(): Promise<EngineFixture> {
-  const directory = await mkdtemp(join(tmpdir(), 'libreoffice-kit-engine-'))
+  const directory = await mkdtemp(join(tmpdir(), 'synarch-kit-engine-'))
   const native = join(directory, 'native')
   const wasm = join(directory, 'wasm')
   await mkdir(join(native, 'program'), { recursive: true })

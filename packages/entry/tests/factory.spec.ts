@@ -53,7 +53,7 @@ afterEach(async () => {
 })
 
 it('shares font faces and match entries across converters and rejects creation after disposal', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-kit-factory-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-kit-factory-'))
   roots.push(root)
   const inputPath = join(root, 'input.docx')
   await writeFile(inputPath, 'fixture')
@@ -87,7 +87,7 @@ it('joins every converter and aggregates factory disposal failures', async () =>
 })
 
 it('shares bounded font state across compatibility converters without a caller-owned factory', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-kit-compatible-factory-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-kit-compatible-factory-'))
   roots.push(root)
   const inputPath = join(root, 'input.docx')
   await writeFile(inputPath, 'fixture')
@@ -117,7 +117,7 @@ it('bounds the number of compatibility configurations retained by the process', 
 })
 
 it('keeps the engine package resolver out of conversion worker data', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-kit-factory-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-kit-factory-'))
   roots.push(root)
   const inputPath = join(root, 'input.docx')
   await writeFile(inputPath, 'fixture')

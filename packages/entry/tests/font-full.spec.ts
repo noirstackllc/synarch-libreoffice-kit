@@ -11,7 +11,7 @@ const roots: string[] = []
 afterEach(() => { vi.restoreAllMocks(); for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }) })
 
 function face(bytes: Buffer): FontFace {
-  const root = mkdtempSync(join(tmpdir(), 'kit-full-font-')); roots.push(root)
+  const root = mkdtempSync(join(tmpdir(), 'syn-full-font-')); roots.push(root)
   const path = join(root, 'Face.otf'); writeFileSync(path, bytes)
   const status = statSync(path, { bigint: true })
   return { path, ...fontFileIdentity(status),

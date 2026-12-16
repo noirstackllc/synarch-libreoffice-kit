@@ -60,7 +60,7 @@ export function verifyPackedInstall(directory, options = {}) {
   for (const record of [...release.packages.filter(record => !record.registry), ...release.dependencies]) {
     assert(sha256(join(directory, record.file)) === record.sha256, `Tarball checksum mismatch: ${record.file}`);
   }
-  const work = mkdtempSync(join(tmpdir(), 'libreoffice-kit-install-'));
+  const work = mkdtempSync(join(tmpdir(), 'synarch-kit-install-'));
   try {
     const installs = release.packages.map(record => ({ ...record, file: materializeEngineArchive(directory, record, join(work, 'engines')) }));
     const adapter = packAdapter(directory, work);

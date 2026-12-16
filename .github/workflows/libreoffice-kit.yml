@@ -1,4 +1,4 @@
-name: LibreOffice Kit checks
+name: Synarch LibreOffice Kit checks
 on:
   pull_request:
   push:
@@ -20,11 +20,11 @@ on:
       candidate_macos_x64_runner:
         description: JSON runner labels for macOS x64 qualification with a hardware GPU and Rosetta
         type: string
-        default: '["self-hosted", "macOS", "libreoffice-kit-native-macos"]'
+        default: '["self-hosted", "macOS", "synarch-kit-native-macos"]'
       candidate_windows_x64_runner:
         description: JSON runner labels for Windows x64 qualification on an interactive hardware-GPU desktop
         type: string
-        default: '["self-hosted", "Windows", "X64", "libreoffice-kit-native-windows"]'
+        default: '["self-hosted", "Windows", "X64", "synarch-kit-native-windows"]'
 permissions:
   contents: read
 jobs:
@@ -119,7 +119,7 @@ jobs:
         shell: pwsh
         run: |
           if ($env:KIT_RENDER_VERSION -notmatch '^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$') { throw 'An exact Kit version is required' }
-          $consumer = Join-Path $env:RUNNER_TEMP ("kit-render-" + [guid]::NewGuid().ToString())
+          $consumer = Join-Path $env:RUNNER_TEMP ("syn-render-" + [guid]::NewGuid().ToString())
           New-Item -ItemType Directory $consumer | Out-Null
           npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "@synarch-ai/libreoffice-kit@$env:KIT_RENDER_VERSION"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -21,7 +21,7 @@ const roots: string[] = []
 afterEach(async () => { vi.clearAllMocks(); await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true }))) })
 
 it.each(['text', 'pdf', 'spreadsheet'] as const)('renders a native %s tile after the binary stdin prefix', async documentType => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-native-images-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-native-images-'))
   roots.push(root)
   const inputPath = join(root, documentType === 'pdf' ? 'input.pdf' : documentType === 'spreadsheet' ? 'input.xlsx' : 'input.docx')
   const outputDir = join(root, 'images')
@@ -81,7 +81,7 @@ readline.createInterface({ input: stream }).on('line', line => {
 
 
 it.each(['before-ready', 'before-paint', 'spawn-error'] as const)('rejects %s failures after the helper closes', async stage => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-native-exit-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-native-exit-'))
   roots.push(root)
   const inputPath = join(root, 'input.docx')
   const outputDir = join(root, 'images')
@@ -118,7 +118,7 @@ require('node:readline').createInterface({ input: process.stdin }).once('line', 
 
 it.each([['only the error', undefined], ['trailing output', 'trailing diagnostics']] as const)(
   'rejects an error response that arrives after the helper exit with %s', async (_case, trailing) => {
-    const root = await mkdtemp(join(tmpdir(), 'libreoffice-native-late-error-'))
+    const root = await mkdtemp(join(tmpdir(), 'synarch-native-late-error-'))
     roots.push(root)
     const outputDir = join(root, 'images')
     const scratch = join(root, 'scratch')

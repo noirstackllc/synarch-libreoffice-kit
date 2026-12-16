@@ -11,7 +11,7 @@ import { build } from 'tsdown';
 
 async function verifyPresentationResult(result, temporary, {
   prefix, diagnostic, validateReport = () => {},
-  diagnosticsRoot = resolve(process.env.DSH_FRAME_FORWARDING_DIAGNOSTICS ?? join(tmpdir(), 'kit-frame-forwarding-diagnostics')),
+  diagnosticsRoot = resolve(process.env.DSH_FRAME_FORWARDING_DIAGNOSTICS ?? join(tmpdir(), 'syn-frame-forwarding-diagnostics')),
 }) {
   const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
   await writeFile(join(temporary, 'process.log'), `${JSON.stringify({
@@ -45,7 +45,7 @@ test('installed presentation transfers, paints, captures and releases real Elect
   const sdk = process.env.DSH_FRAME_FORWARDING_PACKAGE_ROOT;
   assert(sdk, 'Set DSH_FRAME_FORWARDING_PACKAGE_ROOT to an installed Kit frame-forwarding directory');
   const installed = resolve(sdk, '..');
-  const temporary = await mkdtemp(join(tmpdir(), 'kit-installed-presentation-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'syn-installed-presentation-'));
   t.after(() => rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }));
   // Resolve all tested implementations through the installed package's public export map.
   const require = createRequire(join(installed, 'package.json'));

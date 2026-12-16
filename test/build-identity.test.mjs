@@ -22,7 +22,7 @@ test('build mappings cover external directories and receipts retain no private p
 });
 
 test('the host compiler maps __FILE__ using the most specific source prefix', { skip: process.platform === 'win32' }, t => {
-  const root = mkdtempSync(join(tmpdir(), 'kit-prefix-map-'));
+  const root = mkdtempSync(join(tmpdir(), 'syn-prefix-map-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const file = join(root, 'probe.c');
   const executable = join(root, 'probe');
@@ -33,7 +33,7 @@ test('the host compiler maps __FILE__ using the most specific source prefix', { 
 });
 
 test('macOS Objective-C++ receives public path mappings', { skip: process.platform !== 'darwin' }, t => {
-  const root = mkdtempSync(join(tmpdir(), 'kit-objc-prefix-map-'));
+  const root = mkdtempSync(join(tmpdir(), 'syn-objc-prefix-map-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const file = join(root, 'probe.mm');
   const executable = join(root, 'probe');

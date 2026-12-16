@@ -43,7 +43,7 @@ function fontMatchRequest(overrides: Partial<FontMatchRequest> = {}): FontMatchR
 
 /** Run `body` against a private directory removed afterwards. */
 function withTemporaryDirectory(body: (root: string) => void): void {
-  const root = mkdtempSync(join(tmpdir(), 'libreoffice-kit-fonts-'))
+  const root = mkdtempSync(join(tmpdir(), 'synarch-kit-fonts-'))
   try { body(root) } finally { rmSync(root, { recursive: true, force: true }) }
 }
 

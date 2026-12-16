@@ -37,11 +37,11 @@ for (const extension of ['docx', 'xlsx', 'pptx']) {
       assert.equal(call('dsh_lok_document_paste', ['number', 'string', 'string', 'number'], [document, 'text/plain;charset=utf-8', marker, marker.length]), 1);
       await session.idle();
       const format = extension === 'docx' ? 'txt' : 'csv';
-      assert.equal(call('dsh_lok_document_save', ['number', 'string', 'string'], [document, `file:///dsh/check.${format}`, format]), 1);
-      assert.ok(Buffer.from(module.FS.readFile(`/dsh/check.${format}`)).toString().includes(marker), `${extension} saved text lost the edit`);
+      assert.equal(call('dsh_lok_document_save', ['number', 'string', 'string'], [document, `file:///syn/check.${format}`, format]), 1);
+      assert.ok(Buffer.from(module.FS.readFile(`/syn/check.${format}`)).toString().includes(marker), `${extension} saved text lost the edit`);
     }
-    assert.equal(call('dsh_lok_document_save_pdf', ['number', 'string', 'string'], [document, 'file:///dsh/edited.pdf', '']), 1);
-    const pdf = Buffer.from(module.FS.readFile('/dsh/edited.pdf'));
+    assert.equal(call('dsh_lok_document_save_pdf', ['number', 'string', 'string'], [document, 'file:///syn/edited.pdf', '']), 1);
+    const pdf = Buffer.from(module.FS.readFile('/syn/edited.pdf'));
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
     assert.match(pdf.subarray(-2048).toString('latin1'), /%%EOF/);
     console.log(JSON.stringify({ extension, editing: true, idle: true, pdfBytes: pdf.length }));

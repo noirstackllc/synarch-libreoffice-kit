@@ -20,7 +20,7 @@ const { scanFontSnapshot } = await import('../packages/entry/lib/types/font-snap
 const { writeFontMetadataCache } = await import('../packages/entry/lib/types/font-metadata-cache.js');
 const { resolveOptions } = await import('../packages/entry/lib/types/options.js');
 const { SystemFontCatalog } = await import('../packages/entry/lib/types/fonts.js');
-const cache = await mkdtemp(join(tmpdir(), 'kit-format-cache-'));
+const cache = await mkdtemp(join(tmpdir(), 'syn-format-cache-'));
 try {
   const options = resolveOptions({ fontDirectories: [directory], fontMetadataCacheDirectory: cache });
   const cold = scanFontSnapshot(options), coldBytes = bytes;

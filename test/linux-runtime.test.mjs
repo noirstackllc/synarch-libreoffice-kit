@@ -17,7 +17,7 @@ function elf(machine = 183) {
 function fixture(t, platform = 'linux-arm64-glibc') {
   const machine = platform.includes('-arm64-') ? 183 : 62;
   const architecture = machine === 183 ? 'arm64' : 'amd64';
-  const directory = mkdtempSync(join(tmpdir(), 'libreoffice-linux-libraries-'));
+  const directory = mkdtempSync(join(tmpdir(), 'synarch-linux-libraries-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   const program = join(directory, 'program/program');
   mkdirSync(program, { recursive: true });

@@ -10,8 +10,8 @@ import { sdkRoot } from './metadata.mjs';
 /** Compile public subpath declarations using this test package's TypeScript and Node types. */
 export function verifyInstalledFrameForwardingTypes(kitDirectory) {
   const kit = JSON.parse(readFileSync(join(kitDirectory, 'package.json'), 'utf8'));
-  if (kit.name !== '@synarch-ai/libreoffice-kit') throw new Error('Expected the installed LibreOffice Kit package');
-  const temporary = mkdtempSync(join(tmpdir(), 'kit-render-type-consumer-'));
+  if (kit.name !== '@synarch-ai/libreoffice-kit') throw new Error('Expected the installed Synarch LibreOffice Kit package');
+  const temporary = mkdtempSync(join(tmpdir(), 'syn-render-type-consumer-'));
   let link;
   try {
     const scope = join(temporary, 'node_modules/@synarch-ai'); mkdirSync(scope, { recursive: true });

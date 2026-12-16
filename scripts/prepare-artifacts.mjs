@@ -80,7 +80,7 @@ export async function fetchPrebuilt(platform, { repo = root, fetchImpl = fetchRe
   verifyEngineArchiveRecord(record);
   assert(typeof record.sha256 === 'string' && /^[a-f0-9]{64}$/.test(record.sha256), 'Engine tarball requires SHA-256 integrity');
   assert(Number.isSafeInteger(record.bytes) && record.bytes > 0, 'Engine tarball requires its byte count');
-  const work = mkdtempSync(join(tmpdir(), 'libreoffice-prebuilt-'));
+  const work = mkdtempSync(join(tmpdir(), 'synarch-prebuilt-'));
   try {
     const download = await fetchImpl(releaseAssetUrl(manifest.version, record.file), { signal: AbortSignal.timeout(900_000) });
     assert(download.ok && download.body, `GitHub Release tarball request failed: HTTP ${download.status}`);

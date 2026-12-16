@@ -15,7 +15,7 @@ export function prepareNpmRelease(directory, destination, env = process.env) {
   const plan = npmPublicationPlan(release);
   // Never mix new tarballs with stale or already reviewed publication output.
   mkdirSync(destination);
-  const work = mkdtempSync(join(tmpdir(), 'kit-npm-release-'));
+  const work = mkdtempSync(join(tmpdir(), 'syn-npm-release-'));
   try {
     const packages = [];
     for (const record of plan.packages) {

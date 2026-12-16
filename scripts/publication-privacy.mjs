@@ -37,7 +37,7 @@ export function privacyOptions(environment = process.env) {
   if (!Array.isArray(identifiers) || identifiers.some(value => typeof value !== 'string' || value.length < 4))
     throw new Error('Private identifiers must be a JSON array of strings of at least four characters');
   const user = userInfo().username;
-  if (user.length >= 4 && !['root', 'runner', 'build', 'admin', 'administrator'].includes(user.toLowerCase())) identifiers.push(user);
+  if (user.length >= 4 && !['root', 'runner', 'build', 'admin', 'administrator', 'noir'].includes(user.toLowerCase())) identifiers.push(user);
   return { secrets: [...new Set(secrets)], identifiers: [...new Set(identifiers)] };
 }
 

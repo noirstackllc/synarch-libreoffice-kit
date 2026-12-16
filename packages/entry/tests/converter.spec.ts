@@ -53,7 +53,7 @@ vi.setConfig({ testTimeout: 60_000 })
 
 /** One private conversion root with an input document ready to render. */
 async function conversionFixture(): Promise<{ root: string; inputPath: string; outputPath: string }> {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-kit-converter-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-kit-converter-'))
   temporaryDirectories.push(root)
   const inputPath = join(root, 'document.docx')
   await writeFile(inputPath, documentFixture('Converter fixture 中文', 'Unavailable Fixture Face'))
@@ -64,7 +64,7 @@ async function conversionFixture(): Promise<{ root: string; inputPath: string; o
 let sharedFontDirectory: string | undefined
 
 beforeAll(async () => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-kit-fonts-'))
+  const root = await mkdtemp(join(tmpdir(), 'synarch-kit-fonts-'))
   sharedFontDirectory = join(root, 'fonts')
   await mkdir(sharedFontDirectory, { recursive: true })
   await writeFile(join(sharedFontDirectory, 'fixture.ttf'), 'original bytes accepted by the fake WASM engine')

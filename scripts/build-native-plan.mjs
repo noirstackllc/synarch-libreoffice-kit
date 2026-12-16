@@ -1,4 +1,4 @@
-/** Select the engine targets one LibreOffice Kit build native dispatch compiles. */
+/** Select the engine targets one Synarch LibreOffice Kit build native dispatch compiles. */
 import { githubMatrix } from './github-matrix.mjs';
 import { targets as sdkTargets } from '../packages/frame-forwarding/scripts/metadata.mjs';
 

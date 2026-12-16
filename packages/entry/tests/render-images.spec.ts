@@ -37,7 +37,7 @@ vi.mock('node:worker_threads', () => ({ Worker: class extends EventEmitter {
 const roots: string[] = []
 afterEach(async () => { vi.useRealTimers(); state.behavior = 'ok'; state.terminated = false; state.started = undefined; for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true }) })
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'kit-render-owned-')); roots.push(root)
+  const root = await mkdtemp(join(tmpdir(), 'syn-render-owned-')); roots.push(root)
   const inputPath = join(root, 'in.pdf'); await writeFile(inputPath, '%PDF-1.7 fixture')
   return { inputPath, outputDir: join(root, 'images') }
 }

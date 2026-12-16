@@ -16,7 +16,7 @@ export async function runFontSnapshot(options: ResolvedOptions, previous: readon
     : join(options.fontMetadataCacheDirectory, `.font-metadata-${randomUUID()}.tmp`)
   const data: FontSnapshotRequest = { options, previous, ...(temporaryPath === undefined ? {} : { temporaryPath }) }
   const worker = new Worker(new URL('./font-snapshot-worker.js', import.meta.url), {
-    workerData: data, execArgv: [], name: 'libreoffice-font-metadata', stdout: true, stderr: true,
+    workerData: data, execArgv: [], name: 'synarch-font-metadata', stdout: true, stderr: true,
   })
   worker.stdout.resume()
   worker.stderr.resume()

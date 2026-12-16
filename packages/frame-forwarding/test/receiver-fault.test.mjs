@@ -11,7 +11,7 @@ test('failed handle delivery returns budget while displayed frames survive recei
   timeout: 90000, skip: process.platform !== 'win32',
 }, async t => {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const temporary = await mkdtemp(join(tmpdir(), 'dsh-render-receiver-fault-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'syn-render-receiver-fault-'));
   t.after(async () => {
     if (dirname(resolve(temporary)) !== resolve(tmpdir())) throw new Error('Invalid receiver fixture directory');
     await rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
@@ -64,7 +64,7 @@ for (const mode of cleanupModes) {
 
 test('submitted GPU work retains resources and budget until completion or device removal', { timeout: 60000 }, async t => {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const temporary = await mkdtemp(join(tmpdir(), 'dsh-render-retirement-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'syn-render-retirement-'));
   t.after(async () => {
     if (dirname(resolve(temporary)) !== resolve(tmpdir())) throw new Error('Invalid retirement fixture directory');
     await rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });

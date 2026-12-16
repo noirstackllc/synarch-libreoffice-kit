@@ -33,7 +33,7 @@ afterEach(async () => {
 })
 
 async function root(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'dsh-font-cache-'))
+  const directory = await mkdtemp(join(tmpdir(), 'syn-font-cache-'))
   roots.push(directory)
   return directory
 }

@@ -229,7 +229,7 @@ export function publishRelease(directory, { repository = releaseRepository, note
   if (missing.length !== 0) {
     const paths = missing.map((file) => join(directory, file));
     const result = published === undefined
-      ? run(['release', 'create', tag, '--repo', repository, '--verify-tag', '--title', `LibreOffice Kit ${release.version}`, '--notes-file', notesFile, '--draft', ...(release.version.includes('-') ? ['--prerelease'] : []), ...paths])
+      ? run(['release', 'create', tag, '--repo', repository, '--verify-tag', '--title', `Synarch LibreOffice Kit ${release.version}`, '--notes-file', notesFile, '--draft', ...(release.version.includes('-') ? ['--prerelease'] : []), ...paths])
       : run(['release', 'upload', tag, '--repo', repository, ...paths]);
     assert(result.status === 0, `Publication failed for ${tag}; the remaining assets were not uploaded`);
   }
@@ -244,7 +244,7 @@ if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const directory = resolve(args[0] && !args[0].startsWith('--') ? args.shift() : join(root, '.release/npm'));
   assert(args.length === 1 && ['--publish', '--validate-only'].includes(args[0]), 'Pass --publish or --validate-only for the verified release');
-  const work = mkdtempSync(join(tmpdir(), 'libreoffice-kit-release-'));
+  const work = mkdtempSync(join(tmpdir(), 'synarch-kit-release-'));
   try {
     const repository = releaseRepository;
     const manifest = writePublicationIndex(directory, validatePublication(directory), repository);

@@ -10,7 +10,7 @@
     "LICENSE": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be",
     "CMakeLists.txt": "503074d78c5f6b389d845e82b395e0c2d5bed1e262b1146718e6e60c27f751ad",
     "sdk.json": "7ca39db4b1c1e1cbf4d0b59e761d191e509b4dae90abde88a764e451d5641d91",
-    "scripts/metadata.mjs": "a26a2dcaac0d7e67a724483f0f96045ec4f5efff5a2c4e294e40ac1565269262",
+    "scripts/metadata.mjs": "704e47bbbd0dcaa98395433f8845769474c4030d97ee5aedea19d80dabe0839a",
     "webgpu-dependencies.json": "99fd5b4763f3621ffe72290ca5ddaa9c26f8d2404b54c9158f20f6fd29a403c2",
     "scripts/build-webgpu.mjs": "919d40e78b7f5d3e2a7de6d5d2e46ca4a26bcce18f98abc1220c59f8cb79ebdd",
     "include/syn_frame_forwarding.h": "b6e9496d7bdf7061eef3ba1a5b88d98425e560d8c2766d34a868789b59cdad80",

@@ -18,7 +18,7 @@ test('the executable WebGPU recipe hashes the complete native SDK source set', a
 });
 
 test('SDK source receipts survive a checkout with Windows newline conversion enabled', t => {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-sdk-checkout-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-sdk-checkout-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   const git = args => execFileSync('git', args, { cwd: directory, stdio: 'pipe' });
   git(['init', '-q']);
@@ -35,7 +35,7 @@ test('SDK source receipts survive a checkout with Windows newline conversion ena
 });
 
 test('an engine build rejects SDK sources that predate transferable frame-forwarding channels', t => {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-sdk-capability-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-sdk-capability-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   for (const file of frameForwardingSdkFiles(root)) {
     mkdirSync(dirname(join(directory, file)), { recursive: true });
@@ -74,7 +74,7 @@ test('staging requires every compiled input declared by the current SDK source r
 });
 
 test('a source receipt containing a relay include requires its matching compiled hash', t => {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-sdk-relay-receipt-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-sdk-relay-receipt-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   for (const file of frameForwardingSdkFiles(root)) {
     mkdirSync(dirname(join(directory, file)), { recursive: true });
@@ -105,7 +105,7 @@ test('packaged SDK recipes omit external cache and Python home paths without cha
     const path = value => home + slash + value.replaceAll('/', slash);
     const receipt = { sources: { 'src/graphite-interop.cc': 'a'.repeat(64) }, artifacts: { 'lib/dawn.lib': 'b'.repeat(64) },
       configure: ['-S', path('sdk'), '-B', path('external-cache/win32-x64-clang'),
-        `-DDSH_DAWN_SOURCE_DIR=${path('custom-dawn')}`, `-DCMAKE_INSTALL_PREFIX=${path('engine/dsh-webgpu')}`,
+        `-DDSH_DAWN_SOURCE_DIR=${path('custom-dawn')}`, `-DCMAKE_INSTALL_PREFIX=${path('engine/syn-webgpu')}`,
         `-DPython3_EXECUTABLE=${path('Python Tools/python.exe')}`, `-DDAWN_ABSEIL_DIR=${path('external-cache/dependencies/abseil')}`,
         `-DCMAKE_CXX_FLAGS=-ffile-prefix-map="${path('external-cache').replaceAll('\\', '/')}=/dsh-build"`,
         '-DCMAKE_CXX_COMPILER_TARGET=aarch64-pc-windows-msvc'] };

@@ -11,7 +11,7 @@ import { scanFontSnapshot } from '../src/font-snapshot.ts'
 import { resolveOptions } from '../src/options.ts'
 
 it('publishes complete snapshots from four synchronized processes and removes owned temporary files', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'kit-cache-process-'))
+  const root = await mkdtemp(join(tmpdir(), 'syn-cache-process-'))
   const children: ReturnType<typeof fork>[] = []
   const exits: Promise<unknown>[] = []
   try {

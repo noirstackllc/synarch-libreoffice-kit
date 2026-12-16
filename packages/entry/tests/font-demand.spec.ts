@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 it('a collection is read and decoded once while fallback checks its different faces', () => {
-  const root = mkdtempSync(join(tmpdir(), 'kit-font-collection-'))
+  const root = mkdtempSync(join(tmpdir(), 'syn-font-collection-'))
   roots.push(root)
   const path = join(root, 'font.ttc')
   writeFileSync(path, 'fixture')
@@ -37,7 +37,7 @@ it('a collection is read and decoded once while fallback checks its different fa
 })
 
 it('font matching queries document scalars without enumerating an entire font', () => {
-  const root = mkdtempSync(join(tmpdir(), 'kit-font-demand-'))
+  const root = mkdtempSync(join(tmpdir(), 'syn-font-demand-'))
   roots.push(root)
   const path = join(root, 'font.ttf')
   writeFileSync(path, 'fixture')

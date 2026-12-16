@@ -85,7 +85,7 @@ export function stageNative({ platform, core, build, repo = root }) {
   const packagedSource = [];
   const webgpuLicenses = [];
   if (/^(darwin|win32)-(arm64|x64)$/.test(platform)) {
-    const prefix = join(build, 'dsh-webgpu');
+    const prefix = join(build, 'syn-webgpu');
     const receipt = readJson(join(prefix, 'receipt.json'));
     verifyFrameForwardingSdkBuildSources(repo, receipt);
     const dependencies = readJson(join(repo, 'packages/frame-forwarding/webgpu-dependencies.json'));

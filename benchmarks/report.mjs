@@ -153,7 +153,7 @@ const peak = value => value.processTreeWholeJobPeakMiB
 /** Format validated aggregates and all raw clocks as an English repository report. */
 export function markdown(summary) {
   const env = summary.environment;
-  const lines = ['# LibreOffice Kit conversion benchmark', '',
+  const lines = ['# Synarch LibreOffice Kit conversion benchmark', '',
     ...Object.values(summary.methodology).flatMap(text => [text, '']),
     `Environment: ${cell(env.platform)} ${cell(env.arch)}, ${cell(env.cpu)}, ${cell(env.node)}; recorded ${cell(env.timestamp)}.`, '',
     ...(env.childEnvironment ? [`Child environment sanitized: ${cell(env.childEnvironment.sanitized)}. ${cell(env.childEnvironment.policy)}`, ''] : []),

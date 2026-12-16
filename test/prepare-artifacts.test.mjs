@@ -236,7 +236,7 @@ test('native engines reject a different shared-image implementation even with ma
 });
 
 test('engine recipe sources keep their hashed bytes in a checkout with Windows newline conversion', t => {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-recipe-checkout-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-recipe-checkout-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   const git = args => spawnSync('git', args, { cwd: directory, encoding: 'utf8' });
   assert.equal(git(['init', '-q']).status, 0);

@@ -7,7 +7,7 @@ import test from 'node:test';
 import { root } from '../scripts/platform-matrix.mjs';
 
 test('Graphite rejects failed recordings and device errors before reporting submission success', t => {
-  const directory = mkdtempSync(join(tmpdir(), 'kit-graphite-flush-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-graphite-flush-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   const source = readFileSync(join(root, 'engine/native/graphite.cxx'), 'utf8').replaceAll('\r\n', '\n');
   const start = source.indexOf('bool flush(bool wait) {');

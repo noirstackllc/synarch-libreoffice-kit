@@ -25,7 +25,7 @@ function archive(target) {
   return Buffer.concat([Buffer.from('!<arch>\n'), header, bytes]);
 }
 async function fixture(t) {
-  const directory = await mkdtemp(join(tmpdir(), 'kit-render-verify-'));
+  const directory = await mkdtemp(join(tmpdir(), 'syn-render-verify-'));
   t.after(() => rm(directory, { recursive: true, force: true, maxRetries: 3 }));
   for (const file of buildSources) {
     const path = join(directory, file); await mkdir(join(path, '..'), { recursive: true }); await cp(join(sdkRoot, file), path);

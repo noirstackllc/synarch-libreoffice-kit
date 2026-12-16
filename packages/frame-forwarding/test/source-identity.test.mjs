@@ -8,7 +8,7 @@ import test from 'node:test';
 import { frameForwardingSourceIdentity } from '../scripts/source-identity.mjs';
 
 test('release source identity rejects different HEADs and SDK edits while allowing generated engine receipts', t => {
-  const root = mkdtempSync(join(tmpdir(), 'kit-render-source-identity-'));
+  const root = mkdtempSync(join(tmpdir(), 'syn-render-source-identity-'));
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
   const sdk = join(root, 'packages/frame-forwarding'), entry = join(root, 'packages/entry'), engine = join(root, 'packages/win32-x64');
   for (const directory of [sdk, entry, engine]) mkdirSync(directory, { recursive: true });

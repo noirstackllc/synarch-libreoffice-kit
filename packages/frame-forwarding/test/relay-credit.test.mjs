@@ -11,7 +11,7 @@ test('relay returns source credits independently of held presentation textures',
   timeout: 120000, skip: process.platform !== 'win32',
 }, async t => {
   const root = fileURLToPath(new URL('../', import.meta.url));
-  const temporary = await mkdtemp(join(tmpdir(), 'dsh-render-relay-credit-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'syn-render-relay-credit-'));
   t.after(async () => {
     if (dirname(resolve(temporary)) !== resolve(tmpdir())) throw new Error('Invalid relay fixture directory');
     await rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });

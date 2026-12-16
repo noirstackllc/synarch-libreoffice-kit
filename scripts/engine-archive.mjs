@@ -34,7 +34,7 @@ export function verifyEngineArchiveRecord(record) {
  */
 export function packEngineArchive(gzip, destination, manifest) {
   auditNpmArchive(gzip);
-  const work = mkdtempSync(join(tmpdir(), 'kit-xz-pack-'));
+  const work = mkdtempSync(join(tmpdir(), 'syn-xz-pack-'));
   try {
     const tar = join(work, 'package.tar');
     writeFileSync(tar, gunzipSync(readFileSync(gzip)), { flag: 'wx' });

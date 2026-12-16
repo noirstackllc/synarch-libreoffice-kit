@@ -52,10 +52,10 @@ test('native UnpackedTarball patch orders version writers after directory creati
   assert.ok(corePatchFiles().includes(patch), 'The native build must apply the directory dependency patch');
   const original = readFileSync(join(root, 'test/fixtures/core-unpacked-tarball.mk'), 'utf8').replaceAll('\r\n', '\n');
   assert.ok(original.startsWith(`# LibreOffice Core ${readCoreSource().revision}\n`), 'Refresh the excerpt when the Core pin changes');
-  const directory = mkdtempSync(join(tmpdir(), 'kit-unpacked-tarball-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-unpacked-tarball-'));
   t.after(() => {
     assert.equal(dirname(resolve(directory)), resolve(tmpdir()));
-    assert.ok(basename(directory).startsWith('kit-unpacked-tarball-'));
+    assert.ok(basename(directory).startsWith('syn-unpacked-tarball-'));
     rmSync(directory, { recursive: true, force: true, maxRetries: 3 });
   });
 

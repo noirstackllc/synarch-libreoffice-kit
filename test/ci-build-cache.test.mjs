@@ -8,7 +8,7 @@ import { buildCacheKeys } from '../scripts/ci-build-cache.mjs';
 import { root } from '../scripts/platform-matrix.mjs';
 
 function fixture(t) {
-  const repo = mkdtempSync(join(tmpdir(), 'kit-cache-'));
+  const repo = mkdtempSync(join(tmpdir(), 'syn-cache-'));
   t.after(() => rmSync(repo, { recursive: true, force: true, maxRetries: 3 }));
   for (const directory of ['scripts', 'engine/native', 'engine/wasm-source'])
     cpSync(join(root, directory), join(repo, directory), { recursive: true });

@@ -35,7 +35,7 @@ function callbackDefinitions(header, source) {
 
 test('MFPlay callbacks retain their own identity after the UNO owner detaches', t => {
   assert.ok(corePatchFiles().includes(patch));
-  const directory = mkdtempSync(join(tmpdir(), 'kit-media-callback-'));
+  const directory = mkdtempSync(join(tmpdir(), 'syn-media-callback-'));
   t.after(() => rmSync(directory, { recursive: true, force: true, maxRetries: 3 }));
   for (const name of ['player.hxx', 'player.cxx']) {
     const excerpt = readFileSync(join(root, 'test/fixtures', `core-media-${name}`), 'utf8');

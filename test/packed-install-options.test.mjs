@@ -11,7 +11,7 @@ import { targets as sdkTargets } from '../packages/frame-forwarding/scripts/meta
 const platform = hostTarget();
 const wasmQualifiable = !['darwin', 'win32'].includes(process.platform);
 function fixture(t, platforms, packages) {
-  const directory = mkdtempSync(join(tmpdir(), 'libreoffice-install-options-'));
+  const directory = mkdtempSync(join(tmpdir(), 'synarch-install-options-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const records = packages.map(value => {
     const file = `${value}.tgz`;

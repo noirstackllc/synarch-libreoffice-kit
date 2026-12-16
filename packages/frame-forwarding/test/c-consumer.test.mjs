@@ -9,7 +9,7 @@ import test from 'node:test';
 import { createBudget, createReceiver, packageRoot } from './sdk-fixture.mjs';
 
 test('a C consumer links the static SDK and closes after a bidirectional exchange', { timeout: 30000 }, async t => {
-  const temporary = await mkdtemp(join(tmpdir(), 'kit-render-c-consumer-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'syn-render-c-consumer-'));
   let receiver, child, done;
   t.after(async () => {
     try {

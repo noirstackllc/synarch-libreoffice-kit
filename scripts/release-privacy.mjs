@@ -7,7 +7,7 @@ import { materializeEngineArchive } from './engine-archive.mjs';
 import { isMain, kitPackageName, readJson, tarballName } from './platform-matrix.mjs';
 
 export function auditReleaseCandidate(directory, release, options = privacyOptions(), { target = 'github' } = {}) {
-  const work = mkdtempSync(join(tmpdir(), 'kit-publication-audit-'));
+  const work = mkdtempSync(join(tmpdir(), 'syn-publication-audit-'));
   try {
     const failures = [];
     const inspect = (label, callback) => {

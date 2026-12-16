@@ -174,7 +174,7 @@ export function stageLinuxRuntime(directory, prebuild, { acquire = acquireDebian
     verifyLinuxClosure(directory, prebuild, inspect);
     return;
   }
-  const work = mkdtempSync(join(tmpdir(), 'libreoffice-linux-runtime-'));
+  const work = mkdtempSync(join(tmpdir(), 'synarch-linux-runtime-'));
   try {
     const acquired = acquire(prebuild.platform, work);
     assert(acquired.length === packages.length, 'Linux runtime acquisition did not return the required packages');

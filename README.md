@@ -6,6 +6,8 @@ kind: "package-library"
 ---
 # @synarch-ai/libreoffice-kit
 
+**Synarch Office engine layer by Noir Stack LLC.**
+
 ## Current goal
 
 **Font-friendly Office conversion, rendering, and native editing in Node.js.** `0.2.5` provides persistent DOCX, XLSX, and PPTX editing with optional native Skia Graphite rendering alongside format conversion, spreadsheet recalculation, the CLI, direct PNG rendering, and shared converter-factory font caches.
@@ -32,12 +34,12 @@ This installs at most one engine: the native engine for macOS or Windows on ARM6
 npm install @synarch-ai/libreoffice-kit-wasm@0.2.4
 ```
 
-The package installs the `dsoffice` command. From a local installation:
+The package installs the `synoffice` command (`dsoffice` remains a compatibility alias). From a local installation:
 
 ```sh
-npm exec -- dsoffice render --input report.docx --output-dir report-pages --pages 1
-npm exec -- dsoffice convert --input report.docx --output report.pdf
-npm exec -- dsoffice recalculate --input budget.xlsx --output recalculated.xlsx
+npm exec -- synoffice render --input report.docx --output-dir report-pages --pages 1
+npm exec -- synoffice convert --input report.docx --output report.pdf
+npm exec -- synoffice recalculate --input budget.xlsx --output recalculated.xlsx
 ```
 
 ```js

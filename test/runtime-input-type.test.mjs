@@ -10,7 +10,7 @@ import { documentFixture } from './runtime-fixture.mjs';
 
 const entry = process.env.LIBREOFFICE_RUNTIME_ENTRY;
 test('real converter supports Node ESM eval and stdin callers', { skip: !entry, timeout: 240_000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'libreoffice-input-type-test-'));
+  const root = await mkdtemp(join(tmpdir(), 'synarch-input-type-test-'));
   try {
     const inputPath = join(root, 'document.docx');
     await writeFile(inputPath, documentFixture('Node ESM input modes 中文'));

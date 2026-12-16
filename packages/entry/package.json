@@ -1,6 +1,6 @@
 {
   "name": "@synarch-ai/libreoffice-kit",
-  "description": "Convert, recalculate, and render Office documents with prebuilt LibreOffice",
+  "description": "Synarch Office engine layer by Noir Stack LLC: convert, recalculate, and render Office documents with prebuilt LibreOffice",
   "version": "0.2.5",
   "publishConfig": {
     "access": "public"
@@ -130,7 +130,8 @@
     "koffi": "3.1.1"
   },
   "bin": {
-    "dsoffice": "./lib/cli.js"
+    "dsoffice": "./lib/cli.js",
+    "synoffice": "./lib/cli.js"
   },
   "scripts": {
     "prepack": "node ../frame-forwarding/scripts/stage.mjs"

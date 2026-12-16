@@ -12,7 +12,7 @@ import { displayAdapter, readSharedFrame } from './gpu-fixture.mjs';
 
 let executable;
 if (process.platform === 'win32') {
-  const temporary = await mkdtemp(join(tmpdir(), 'dsh-keyed-writer-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'syn-keyed-writer-'));
   after(async () => {
     if (dirname(resolve(temporary)) !== resolve(tmpdir())) throw new Error('Invalid writer fixture directory');
     await rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });

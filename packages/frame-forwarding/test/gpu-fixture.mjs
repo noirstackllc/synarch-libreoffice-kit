@@ -14,7 +14,7 @@ export let hardwareAdapters = [];
 /** A hardware adapter other than displayAdapter, or null on a single-adapter host. */
 export let otherAdapter = null;
 if (process.platform === 'win32') {
-  const temporary = await mkdtemp(join(tmpdir(), 'dsh-texture-inspector-'));
+  const temporary = await mkdtemp(join(tmpdir(), 'syn-texture-inspector-'));
   after(async () => {
     if (dirname(resolve(temporary)) !== resolve(tmpdir())) throw new Error('Invalid texture fixture directory');
     await rm(temporary, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });

@@ -46,7 +46,7 @@ afterEach(async () => {
 })
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), 'dsh-converter-io-'))
+  const root = await mkdtemp(join(tmpdir(), 'syn-converter-io-'))
   roots.push(root)
   const inputPath = join(root, 'input.docx')
   const outputPath = join(root, 'output.pdf')

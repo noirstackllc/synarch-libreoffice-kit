@@ -191,12 +191,12 @@ export async function withWasmSession<T>(request: Omit<WasmConversionRequest, 'o
         return fontLoader.resolve(request)
       },
       preRun: [(loadedModule) => {
-        for (const path of ['/dsh/profile/user', '/dsh/font-cache', '/dsh-fonts']) loadedModule.FS.mkdirTree(path)
-        loadedModule.FS.writeFile('/dsh/profile/user/registrymodifications.xcu', new TextEncoder().encode(profileXml()))
-        loadedModule.FS.writeFile('/dsh/fonts.conf', new TextEncoder().encode(memoryFontConfig(options.fontFallbacks, metadata.families.values())))
-        Object.assign(loadedModule.ENV, { HOME: '/dsh/profile', TMPDIR: '/tmp', FONTCONFIG_FILE: '/dsh/fonts.conf', LOK_HOST_ALLOWLIST: '^$' })
+        for (const path of ['/syn/profile/user', '/syn/font-cache', '/syn-fonts']) loadedModule.FS.mkdirTree(path)
+        loadedModule.FS.writeFile('/syn/profile/user/registrymodifications.xcu', new TextEncoder().encode(profileXml()))
+        loadedModule.FS.writeFile('/syn/fonts.conf', new TextEncoder().encode(memoryFontConfig(options.fontFallbacks, metadata.families.values())))
+        Object.assign(loadedModule.ENV, { HOME: '/syn/profile', TMPDIR: '/tmp', FONTCONFIG_FILE: '/syn/fonts.conf', LOK_HOST_ALLOWLIST: '^$' })
         fontLoader = createFontLoader(options, metadata, (name, bytes) => {
-          const path = `/dsh-fonts/${name}`
+          const path = `/syn-fonts/${name}`
           loadedModule.FS.writeFile(path, bytes)
           return path
         }, faces, request.fontCache)
@@ -209,7 +209,7 @@ export async function withWasmSession<T>(request: Omit<WasmConversionRequest, 'o
       print() {}, printErr() {},
     })
     const instance = module
-    const input = `/dsh/document.${extension}`
+    const input = `/syn/document.${extension}`
     if (!pdf) instance.FS.writeFile(input, bytes)
     if (pdf) {
       const pointer = instance.ccall('malloc', 'number', ['number'], [bytes.length])
@@ -220,7 +220,7 @@ export async function withWasmSession<T>(request: Omit<WasmConversionRequest, 'o
       } finally { instance.ccall('free', null, ['number'], [pointer]) }
       if (!document) throw engineError(instance, 0)
     } else {
-      office = instance.ccall('dsh_lok_initialize', 'number', ['string', 'string'], [engine.programDirectory, 'file:///dsh/profile'])
+      office = instance.ccall('dsh_lok_initialize', 'number', ['string', 'string'], [engine.programDirectory, 'file:///syn/profile'])
       if (!office) throw engineError(instance, 0)
       document = instance.ccall('dsh_lok_document_load', 'number', ['number', 'string', 'string'], [office, `file://${input}`, 'Batch=true,EnableMacrosExecution=false'])
       if (!document) throw engineError(instance, office)
@@ -267,7 +267,7 @@ export async function convertWithWasm(request: WasmConversionRequest): Promise<W
     const { module, office, document } = session
     const { options } = request
     const operation = request.operation ?? { format: 'pdf', recalculate: false }
-    const output = `/dsh/output.${operation.format}`
+    const output = `/syn/output.${operation.format}`
     const filterOptions = operation.format === 'pdf' ? JSON.stringify({
       ExportBookmarks: { type: 'boolean', value: 'true' }, ReduceImageResolution: { type: 'boolean', value: 'true' },
       MaxImageResolution: { type: 'long', value: String(options.maxImageResolution) },

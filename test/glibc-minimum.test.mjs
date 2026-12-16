@@ -29,7 +29,7 @@ test('DT_RELR requires glibc 2.36 and unknown glibc capability requirements reje
 });
 
 test('a payload without ELF glibc requirements cannot invent a minimum', t => {
-  const directory = mkdtempSync(join(tmpdir(), 'libreoffice-glibc-scan-'));
+  const directory = mkdtempSync(join(tmpdir(), 'synarch-glibc-scan-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   mkdirSync(join(directory, 'program'));
   writeFileSync(join(directory, 'program/resource'), 'resource');
@@ -38,7 +38,7 @@ test('a payload without ELF glibc requirements cannot invent a minimum', t => {
 });
 
 test('the scanner includes bundled ELF requirements, compares numerically, and refuses tool failures', { skip: process.platform === 'win32' }, t => {
-  const directory = mkdtempSync(join(tmpdir(), 'libreoffice-glibc-tool-'));
+  const directory = mkdtempSync(join(tmpdir(), 'synarch-glibc-tool-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   mkdirSync(join(directory, 'bin'));
   mkdirSync(join(directory, 'program'));
