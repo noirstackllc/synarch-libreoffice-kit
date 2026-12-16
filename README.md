@@ -1,177 +1,562 @@
----
-
-[Upgrade to alpha6](docs/upgrading-alpha6.md).
-description: "Font-friendly Office-to-PDF conversion in Node.js, with prebuilt LibreOffice engines."
-kind: "package-library"
----
 # @synarch-ai/libreoffice-kit
 
-**Synarch Office engine layer by Noir Stack LLC.**
+**A font-aware Office document engine for Node.js.**
 
-## Project links
+`@synarch-ai/libreoffice-kit` is the Synarch Office engine layer developed by **Noir Stack LLC**. It packages a reduced, application-oriented LibreOffice runtime with Node.js APIs for document conversion, rendering, spreadsheet recalculation, and native Office document editing.
 
-- **Website:** [noirstack.com](https://noirstack.com)
-- **GitHub:** [noirstackllc/synarch-libreoffice-kit](https://github.com/noirstackllc/synarch-libreoffice-kit)
-- **GitLab:** [noirstackllc/synarch-libreoffice-kit](https://git.noirstack.com/noirstackllc/synarch-libreoffice-kit)
-- **npm:** [@synarch-ai/libreoffice-kit](https://www.npmjs.com/package/@synarch-ai/libreoffice-kit)
-- **Releases:** [GitHub Releases](https://github.com/noirstackllc/synarch-libreoffice-kit/releases) · [Noir Stack releases index](https://noirstack.com/releases)
-- **Issues:** [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues) · [GitLab Issues](https://git.noirstack.com/noirstackllc/synarch-libreoffice-kit/-/issues)
+The package is designed for applications that need reliable document processing without distributing or managing a full desktop LibreOffice installation.
 
-## Current goal
+It supports native platform engines and an optional portable WebAssembly engine, with configurable font discovery, font substitution, resource limits, and runtime selection.
 
-**Font-friendly Office conversion, rendering, and native editing in Node.js.** `0.2.5` provides persistent DOCX, XLSX, and PPTX editing with optional native Skia Graphite rendering alongside format conversion, spreadsheet recalculation, the CLI, direct PNG rendering, and shared converter-factory font caches.
+## Project Links
 
-Windows Ganesh shared output requires Vulkan external-memory and Win32 keyed-mutex support. On the tested Adreno X2-45 driver 32.0.163.2, these capabilities are unavailable: explicit `"ganesh"` fails with an availability error, while `"auto"` resolves to `"raster"`. Graphite uses Dawn/WebGPU and was qualified separately on that device.
+| Resource | Link |
+|---|---|
+| Website | [Noir Stack](https://noirstack.com/) |
+| GitHub | [synarch-libreoffice-kit](https://github.com/noirstackllc/synarch-libreoffice-kit) |
+| GitLab | [synarch-libreoffice-kit](https://git.noirstack.com/noirstackllc/synarch-libreoffice-kit) |
+| npm | [@synarch-ai/libreoffice-kit](https://www.npmjs.com/package/@synarch-ai/libreoffice-kit) |
+| Releases | [GitHub Releases](https://github.com/noirstackllc/synarch-libreoffice-kit/releases) |
+| Issues | [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues) |
+| Upgrade Guide | [Upgrading to alpha6](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/docs/upgrading-alpha6.md) |
 
-The priorities are document layout and readable text, explicit control over available fonts and substitutions, and an engine that applications can bundle and run offline. Size reduction serves that goal: retain the import, layout, drawing, and PDF-export machinery these documents need while removing unrelated desktop features and resources.
+---
 
-The API supports Office export and recalculation plus direct PNG rendering of Office and PDF inputs. Use it in a Node.js service, a desktop application, or a document-processing job. Applications manage their own authorization, storage, and preview interfaces.
+## Overview
 
-Binary `.doc`, `.xls`, and `.ppt` support covers OLE compound documents such as Office 97–2003. RTF/HTML files renamed to these suffixes and `.wps` are not accepted. `missingFonts` reports declarations found in OOXML; binary formats return an empty list while LibreOffice performs font matching.
+Version `0.2.5` provides a Node.js integration layer for Office document processing, combining:
 
-## Quick start
+- DOCX, XLSX, and PPTX conversion to PDF.
+- Direct PNG rendering of Office documents and PDFs.
+- Persistent native editing of Word, Excel, and PowerPoint documents.
+- Spreadsheet recalculation.
+- Configurable font discovery and substitution.
+- Native LibreOffice engines for supported operating systems.
+- An optional portable WebAssembly engine.
+- CLI-based conversion, rendering, and recalculation.
+- Shared font metadata caches across converter instances.
 
-Requires Node.js **22.19.0 or newer**. Install `0.2.5` with its optional engines once it is published. Before publication, prepare and qualify local packages using the [build guide](docs/building.md):
+The API can be integrated into Node.js services, desktop applications, document-processing pipelines, and offline application environments.
 
-```sh
+Applications remain responsible for authorization, document storage, user interfaces, and preview presentation.
+
+### Design Priorities
+
+The project prioritizes three areas:
+
+1. **Document fidelity:** Preserve readable text, document layout, drawing, and pagination as consistently as the available fonts and rendering engines permit.
+2. **Font control:** Make font discovery, font availability, and substitution explicit and configurable.
+3. **Application-oriented distribution:** Retain the document-processing capabilities applications need while removing unrelated desktop functionality and resources.
+
+Reducing engine size is part of the distribution strategy, not the primary objective. The goal is to retain the document import, layout, drawing, and export machinery required for application-level document processing.
+
+## Quick Start
+
+**Requirements**
+
+- Node.js `22.19.0` or newer.
+- A supported native platform, or a manually installed WASM engine.
+- Linux native engines require glibc `2.28` or newer.
+
+Install the Node.js package:
+
+```bash
 npm install @synarch-ai/libreoffice-kit@0.2.5
 ```
 
-This installs at most one engine: the native engine for macOS or Windows on ARM64/x64, or glibc Linux on ARM64/x64. Linux engines require glibc 2.28 or newer at runtime. Hosts without a matching target, such as musl Linux, Linux ARM32, or FreeBSD, get no engine by default and need the portable WASM engine, which is never installed automatically and must match the adapter exactly:
+The installation selects at most one matching native engine for the host platform. The portable WASM engine is not installed automatically.
 
-```sh
+For unsupported native targets, install the matching WASM engine explicitly:
+
+```bash
 npm install @synarch-ai/libreoffice-kit-wasm@0.2.4
 ```
 
-The package installs the `synoffice` command (`dsoffice` remains a compatibility alias). From a local installation:
+Use the WASM version specified by the adapter's `ENGINE_VERSIONS.wasm` compatibility constant.
 
-```sh
-npm exec -- synoffice render --input report.docx --output-dir report-pages --pages 1
-npm exec -- synoffice convert --input report.docx --output report.pdf
-npm exec -- synoffice recalculate --input budget.xlsx --output recalculated.xlsx
+### Command-Line Interface
+
+The package provides the `synoffice` command. `dsoffice` remains available as a compatibility alias.
+
+Render an Office document:
+
+```bash
+npm exec -- synoffice render \
+  --input report.docx \
+  --output-dir report-pages \
+  --pages 1
 ```
 
-```js
+Convert a document to PDF:
+
+```bash
+npm exec -- synoffice convert \
+  --input report.docx \
+  --output report.pdf
+```
+
+Recalculate a spreadsheet:
+
+```bash
+npm exec -- synoffice recalculate \
+  --input budget.xlsx \
+  --output recalculated.xlsx
+```
+
+### Node.js API
+
+```javascript
 import { createConverter } from '@synarch-ai/libreoffice-kit';
 
 const converter = await createConverter({
   timeoutMs: 120_000,
-  // Omit to discover fonts in conventional system/user directories.
+
+  // Omit to discover fonts in conventional
+  // system and user directories.
   // fontDirectories: ['/absolute/path/to/fonts'],
 });
+
 try {
   const result = await converter.render({
     inputPath: '/private/work/document.docx',
     outputPath: '/private/work/document.pdf',
   });
-  console.log(result.backend, result.missingFonts, result.pageCount);
+
+  console.log({
+    backend: result.backend,
+    missingFonts: result.missingFonts,
+    pageCount: result.pageCount,
+  });
 } finally {
   await converter.dispose();
 }
 ```
 
-Supply absolute paths in caller-owned private directories; the output must not already exist. The PDF is written to `outputPath`, and `render` returns the selected backend, missing-font names, and the PDF's page count. Each render owns a fresh native process or Node worker and private profile. Renders on one converter are serialized; cancellation and disposal wait for engine exit and cleanup. See the [Node API](packages/entry/README.md) for cancellation, errors, and resource limits.
+Supply absolute paths in caller-owned private directories. The output file must not already exist.
 
-## Native editing
+The PDF is written to `outputPath`. The result reports the selected backend, missing font declarations, and page count.
 
-The `@synarch-ai/libreoffice-kit/editor` entry opens one native process per DOCX, XLSX, or PPTX document. Applications supply document bytes and their own interface, explicitly enable edits, render document tiles or Impress playback, and save original-format snapshots. Closing a document waits for its process and private files to be cleaned up. See the [editor API](packages/entry/README.md#native-editor) for ownership, pixel formats, and optional shared-surface transport.
+Each render uses a fresh native process or Node.js worker with a private profile. Operations on a single converter are serialized. Cancellation and disposal wait for engine termination and cleanup.
 
-Native Word, Excel and PowerPoint views hide comment bodies, anchors, tags, cell indicators and hover popups in both read-only and editing modes. Original-format snapshots retain comment text, authors and reply links; the editor provides no comment viewer.
+For cancellation, error handling, and resource limits, see the [Node API documentation](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/entry/README.md).
 
-On macOS and Windows, `renderBackend` selects how the native editor draws. The default `"auto"` uses LibreOffice's existing Skia Ganesh GPU backend (Vulkan on Windows, Metal on macOS) and keeps CPU drawing when the driver is denylisted or the GPU context cannot start; the resolved backend is reported so callers can surface that fallback. `"ganesh"` requires the GPU backend and rejects the open when it is unavailable, `"graphite"` opts into the experimental Dawn/WebGPU recorder, and `"raster"` forces CPU drawing for diagnostics. Failures never select another backend silently. Graphite recording failures and WebGPU device errors stop GPU output and report the first failure. The 0.2.5 Node API keeps the published 0.2.4 engines: native preview engines for macOS and Windows on ARM64 and x64, Linux glibc engines that draw with raster only, and the portable WASM engine. Shared-image receivers still release frames after display completion, and switching backends requires explicitly opening a new document process.
+---
 
-## Font control
+## Native Document Editing
 
-- **Use available fonts.** The API discovers conventional system/user font directories, or indexes the roots supplied through `fontDirectories`. Custom roots replace the default list. `fontkit` reads font metadata and glyph coverage; selected files are passed to the engine as original font bytes.
-- **Preserve requested families when available.** Exact installed families take priority, including handwriting and decorative fonts. WASM font requests also carry weight and italic information so matching installed faces can be selected; the catalog can supply additional fonts for missing glyphs.
-- **Make substitutions configurable.** Default `fontFallbacks` cover common Latin and Simplified Chinese families, including Carlito for missing Calibri and Caladea for missing Cambria. Caller-supplied groups replace the defaults. Mixed text and symbols keep a text family as the primary substitute; symbol-only requests can prefer symbol fonts. These preferences only select available fonts; they do not install them. See the [default groups](packages/entry/src/options.ts).
-- **Expose missing families and font budgets.** `missingFonts` reports unavailable families declared in readable document XML. `maxFontFiles`, `maxFontFileBytes`, and `maxLoadedFontBytes` bound indexing and explicit imports. Each operation rediscovers and revalidates fonts. Unchanged file metadata is shared in memory and in a bounded user-local disk cache; see [cache options and invalidation](packages/entry/README.md#font-metadata-cache).
+The `@synarch-ai/libreoffice-kit/editor` entry point provides persistent native editing for DOCX, XLSX, and PPTX documents.
 
-No font collection is bundled or downloaded. Deployments supply fonts appropriate to their documents and redistribution rights; minimal containers need fonts installed or a configured font directory. WASM uses only imported fonts and rejects conversion with `unavailable` if none are usable. Native macOS and Windows can also use OS-managed fonts.
+Applications can:
 
-This improves control over font choice, but does not guarantee identical output to Microsoft Office or between engines. Native LibreOffice resolves installed originals and metric-compatible families before configured substitutions, and handles face selection itself. Font metrics can change line breaks and pagination; `missingFonts` is not a complete missing-glyph report. Comparing engines requires identical document bytes, fonts, and export options.
+- Open documents from application-supplied bytes.
+- Explicitly enable editing.
+- Render document tiles.
+- Support Impress presentation playback.
+- Save snapshots in the original document format.
+- Close document processes and clean up associated private files.
 
-## Engines and distribution
+The application supplies its own interface and controls document ownership and editing permissions.
 
-The [Node package manifest](packages/entry/package.json) declares the native engines as optional dependencies; the WASM engine is released alongside them but installed only on request:
+See the [Native Editor API](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/entry/README.md#native-editor) for lifecycle management, pixel formats, and optional shared-surface transport.
 
-| Engine | Role |
-| --- | --- |
-| `@synarch-ai/libreoffice-kit-darwin-arm64` | Native helper for macOS on Apple Silicon. |
-| `@synarch-ai/libreoffice-kit-darwin-x64` | Native helper for Intel macOS. |
-| `@synarch-ai/libreoffice-kit-linux-arm64-glibc` | Preliminary native helper for Linux ARM64; same glibc 2.28 and zlib requirements and conversion/rendering-only capabilities as x64. |
-| `@synarch-ai/libreoffice-kit-linux-x64-glibc` | Native helper for Linux x64; requires glibc 2.28 or newer and zlib. Built in manylinux_2_28 with a statically linked C++ runtime. Conversion and rendering only: no native preview (`openDocument()` rejects). |
-| `@synarch-ai/libreoffice-kit-win32-arm64` | Native helper for Windows ARM64; requires ARM64 Node.js and the Microsoft Visual C++ v14 ARM64 Redistributable. |
-| `@synarch-ai/libreoffice-kit-win32-x64` | Native helper for Windows x64; requires the Microsoft Visual C++ v14 x64 Redistributable. |
-| `@synarch-ai/libreoffice-kit-wasm` | Portable Node WASM engine, installed manually with the exact `ENGINE_VERSIONS.wasm` version, for hosts without a usable native engine. |
+### Comment Handling
 
-Linux ARM64 support is preliminary. Earlier builds compiled successfully but crashed on ordinary documents. The engine must be rebuilt with the UNO instruction-cache fix and qualified for conversion and rendering on ARM64 before release.
+Native Word, Excel, and PowerPoint views hide comment bodies, anchors, tags, cell indicators, and hover popups in both read-only and editing modes.
 
-The WASM package has no npm `os`, CPU, or libc restriction, so a direct dependency installs it on any host without `--force`; installation eligibility alone does not certify every host. Document layout and PDF serialization remain on the CPU; macOS and Windows native editors can select Graphite for GPU drawing.
+Original-format snapshots retain comment text, authors, and reply links. The editor does not provide a comment-viewing interface.
 
-A normal installation downloads at most one engine: the matching native package, or none. The adapter prefers a compatible installed native engine. When none is usable — the host has no native target (for example musl Linux, Linux ARM32, FreeBSD, Windows ia32), the native package is not installed, or the host glibc is below the native minimum — it uses a manually installed WASM engine; without one, conversion rejects with `unavailable` and an error naming `npm install @synarch-ai/libreoffice-kit-wasm@0.2.4`. A corrupt installed native engine still rejects with `unavailable`; conversion failures do not switch engines. Native preview is available only when `discoverRuntime().nativePreview` is true: with preview-capable macOS and Windows engines. Linux engines convert and render only; `openDocument()` rejects them.
+### Rendering Backends
 
-The adapter locates engine packages with Node module resolution from its own installation. Applications that store engine files elsewhere, such as Electron applications that unpack them from an ASAR archive, pass the same `resolveEnginePackage(name)` option to `createConverter`, `createConverterFactory`, `openDocument`, and `discoverRuntime`. It returns the absolute path of the named engine package's `package.json`, or throws an error with code `MODULE_NOT_FOUND` when the native package is absent. The adapter itself contains no Electron or ASAR handling; see the [package README](packages/entry/README.md#engine-package-resolver) and the [Electron example](docs/packaging.md#engine-package-resolver-for-electron-applications).
+On macOS and Windows, the native editor supports configurable rendering backends through `renderBackend`.
 
-The Node API and platform engines have independently pinned compatible versions. Installation uses prepared packages; no install hook or conversion compiles LibreOffice, downloads extra engines, or discovers the user's LibreOffice installation. npm distributes standard `.tgz` packages. GitHub Release engine downloads use verified XZ transfer archives for application builders to prepare and bundle. See [packaging](docs/packaging.md) and [release procedures](docs/building.md) for these distribution paths and installed-conversion checks.
+| Backend | Behavior |
+|---|---|
+| `auto` | Selects the default native GPU backend when available and falls back to CPU rendering when the GPU context cannot start or the driver is denylisted. |
+| `ganesh` | Requires LibreOffice's Skia Ganesh GPU backend. Fails explicitly when unavailable. |
+| `graphite` | Enables the experimental Dawn/WebGPU recording path. |
+| `raster` | Forces CPU rendering for diagnostics and compatibility. |
 
-## What was reduced, and why
+The selected backend is reported to the application. Backend failures do not silently select another backend.
 
-The recipes reduce build components, linked code, installed resources, and transfer size separately:
+Graphite recording failures and WebGPU device errors stop GPU output and report the first failure.
 
-| Layer | Changes in the code | Reason |
-| --- | --- | --- |
-| Native build | Disable Java/Python, scripting and extensions, Base database connectivity, PDF import, help/dictionaries, galleries/templates/icon themes, remote control, updates, and unused curl/WebDAV/CMIS/LDAP integrations. | Local OOXML → PDF needs document import and PDF export; desktop automation, database access, PDF input, and online services add dependencies outside that path. |
-| Native linkage | Statically link Core on every native target, restrict exports, and discard unreachable code. System libraries and the Windows CRT remain dynamic. | Reduce code retained by shared-library export boundaries. |
-| Native payload | Remove the verified duplicate macOS `urelibs` alias, SDK tools, launchers, Quick Look/Spotlight resources, disabled libraries, Basic/Python scripts, notebookbars, menus, and toolbars. Strip nonessential symbols while preserving dynamic exports; restore and verify macOS signatures. | Avoid shipping duplicate libraries and desktop/development resources in an application conversion engine. |
-| WASM build and payload | Build Writer, Calc, and Impress for headless Node workers, with Java/Python, bundled fonts, OpenCL/OpenGL, and Skia disabled. Prune icon archives, notebookbars, menus/toolbars, Android sample documents, splash images, and shell resources from `dsoffice.data`. | Keep the document engines and CPU rendering path while reducing resources loaded into the WASM filesystem. The resource-pruning pass preserves retained bytes and metadata, regenerates offsets, and leaves the compiled module unchanged. The packaged loader references the `dsoffice` asset names. |
-| Font payload | Omit bundled font collections; load original font files supplied by the deployment at runtime. | Avoid a fixed font payload and let applications choose the fonts needed for their documents, including CJK coverage and Office-compatible alternatives. |
-| Release transfer | Use XZ for GitHub Release engine downloads, with separate size/hash checks for the compressed envelope and exact installation tar. | Reduce transfer bytes without changing installed engine contents. This is separate from payload pruning and from npm's `.tgz` format. |
+Windows Ganesh shared output requires Vulkan external-memory and Win32 keyed-mutex support. On the tested Adreno X2-45 driver `32.0.163.2`, these capabilities are unavailable. Explicit `ganesh` selection therefore fails with an availability error, while `auto` resolves to `raster`.
 
-The authoritative recipes are [native configuration](engine/native/configure.mjs), [native payload pruning](scripts/slim-native.mjs), [WASM configuration](engine/wasm-source/autogen.input), and [WASM resource pruning](engine/wasm-source/slim.mjs).
+Graphite uses Dawn/WebGPU and was qualified separately on that device.
 
-Native payload pruning removes XSLT resources and their filter registry, plus `CREDITS.fodt`. Installation `LICENSE.html` copies are removed only when byte-identical third-party notices remain under `licenses/`. The removed XSLT formats include Word 2003 XML, SpreadsheetML, UOF, DocBook, and XHTML; binary Office and OOXML conversion filters remain.
+The `0.2.5` Node API retains the published `0.2.4` engine packages:
 
-Windows statically links OpenSSL and disables NSS/GPGME. Payload pruning removes linked archives, scanner/GPG helpers, MSI installers, Shell extensions, ActiveX/SharePoint integrations, .NET CLI bindings, desktop launchers, Python wizards, and branding images. Static service registration omits desktop accessibility and OLE server registration. The conversion helper, selected UNO components, and runtime `.ini` files remain; see [packaging](docs/packaging.md).
+- macOS and Windows ARM64/x64: native preview engines.
+- Linux glibc: conversion and rendering with raster output only.
+- WASM: portable document-processing engine.
 
-Writer, Calc, Impress, binary Office and OOXML filters, PDF export, PDFium for embedded PDF/EMF graphics, shared layout/drawing libraries, charts, ICU and language resources remain. The native `en-US` build language selects UI resources; it does not restrict document text to English. Required runtime configuration and some UI resources remain because document services still use them. Matching source recipes, patches, hashes, and license notices travel with every engine package. These retained dependencies explain why the result is still a substantial document engine.
+Linux native engines do not provide native preview. Calling `openDocument()` on those engines rejects.
 
-### Recorded size and fidelity checks
+Switching rendering backends requires opening a new document process. Shared-image receivers remain responsible for releasing frames after display completion.
 
-The existing local candidate measurements compare the preceding `0.1.2` gzip packages with the independently versioned `0.0.1` XZ packages. They combine payload changes and compression changes; the download reduction is not solely code removal. These are historical candidate measurements, not current npm download sizes. MB means 1,000,000 bytes; unpacked size sums regular files and excludes filesystem allocation and dependency packages.
+---
 
-| Engine | Previous download | 0.0.1 download | Reduction | Previous unpacked | 0.0.1 unpacked |
-| --- | ---: | ---: | ---: | ---: | ---: |
+## Font Management
+
+Font handling is a central part of the package's document-processing architecture.
+
+The API provides explicit control over font discovery, font selection, substitutions, and resource limits.
+
+### Font Discovery
+
+The engine can discover fonts in conventional system and user directories or use explicitly configured directories:
+
+```javascript
+const converter = await createConverter({
+  fontDirectories: [
+    '/absolute/path/to/fonts',
+  ],
+});
+```
+
+When `fontDirectories` is supplied, the specified roots replace the default discovery list.
+
+`fontkit` reads font metadata and glyph coverage. Selected font files are passed to the engine as original font bytes.
+
+### Font Selection and Substitution
+
+The package prioritizes exact installed font families when available, including handwriting and decorative fonts.
+
+Default `fontFallbacks` include common Latin and Simplified Chinese families, including:
+
+- Carlito as a metric-compatible alternative for missing Calibri.
+- Caladea as a metric-compatible alternative for missing Cambria.
+
+Applications can supply their own fallback groups, replacing the defaults.
+
+Mixed text and symbol content retains a text family as the primary substitute. Symbol-only requests can prefer symbol fonts.
+
+WASM font requests also preserve weight and italic information to improve matching against installed font faces. A font catalog can provide additional fonts for missing glyphs.
+
+These settings select available fonts; they do not install fonts on the host.
+
+See the [default fallback groups](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/entry/src/options.ts).
+
+### Font Availability and Resource Limits
+
+The API exposes:
+
+- `missingFonts`
+- `maxFontFiles`
+- `maxFontFileBytes`
+- `maxLoadedFontBytes`
+
+`missingFonts` reports unavailable font families declared in readable OOXML document XML.
+
+Binary Office formats return an empty list because LibreOffice performs font matching internally.
+
+Font discovery and validation occur for each operation. Unchanged font-file metadata can be reused through an in-memory cache and a bounded user-local disk cache.
+
+See [Font Metadata Cache](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/entry/README.md#font-metadata-cache).
+
+### Font Deployment Considerations
+
+No font collection is bundled or downloaded by the package.
+
+Deployments must supply fonts appropriate to their documents and redistribution rights. Minimal containers may require additional font installation or explicitly configured font directories.
+
+The WASM engine uses imported fonts only and rejects conversion with `unavailable` when no usable fonts are available.
+
+Native macOS and Windows engines can also use operating-system-managed fonts.
+
+Font configuration improves control over family selection, but does not guarantee identical rendering to Microsoft Office or identical output across engines.
+
+Font metrics can change line breaks and pagination. Additionally, `missingFonts` is not a complete missing-glyph report.
+
+Meaningful engine comparisons require identical document bytes, font files, and export options.
+
+---
+
+## Engine Architecture and Distribution
+
+The package separates the Node.js adapter from its platform-specific execution engines.
+
+Native engines are declared as optional dependencies. The portable WASM engine is distributed separately and installed only when explicitly requested.
+
+### Available Engines
+
+| Package | Platform | Capabilities |
+|---|---|---|
+| `@synarch-ai/libreoffice-kit-darwin-arm64` | macOS ARM64 | Native conversion, rendering, and preview. |
+| `@synarch-ai/libreoffice-kit-darwin-x64` | macOS x64 | Native conversion, rendering, and preview. |
+| `@synarch-ai/libreoffice-kit-linux-arm64-glibc` | Linux ARM64 | Preliminary native conversion and rendering. |
+| `@synarch-ai/libreoffice-kit-linux-x64-glibc` | Linux x64 | Native conversion and rendering. |
+| `@synarch-ai/libreoffice-kit-win32-arm64` | Windows ARM64 | Native conversion, rendering, and preview. |
+| `@synarch-ai/libreoffice-kit-win32-x64` | Windows x64 | Native conversion, rendering, and preview. |
+| `@synarch-ai/libreoffice-kit-wasm` | Portable Node.js WASM | Portable conversion and rendering. |
+
+Linux native engines require glibc `2.28` or newer and zlib. The Linux x64 build uses manylinux_2_28 and a statically linked C++ runtime.
+
+Windows engines require the corresponding Microsoft Visual C++ v14 Redistributable.
+
+Linux ARM64 support remains preliminary. Earlier builds compiled successfully but crashed on ordinary documents. The engine must be rebuilt with the UNO instruction-cache fix and qualified for conversion and rendering on ARM64 before release.
+
+### Runtime Engine Selection
+
+A normal installation downloads at most one native engine: the package matching the host platform.
+
+When no compatible native engine is available, the adapter can use the manually installed WASM engine.
+
+Examples include:
+
+- musl-based Linux.
+- Linux ARM32.
+- FreeBSD.
+- Windows ia32.
+- Hosts without a matching native package.
+- Linux systems with glibc below the native minimum.
+
+Without a compatible native engine or manually installed WASM engine, conversion rejects with `unavailable`.
+
+A corrupt installed native engine also rejects with `unavailable`. Conversion failures do not trigger an automatic switch to another engine.
+
+Native preview availability is exposed through:
+
+```javascript
+discoverRuntime().nativePreview
+```
+
+Preview-capable native engines are available on supported macOS and Windows platforms. Linux native engines provide conversion and rendering only.
+
+The WASM package does not declare npm operating-system, CPU, or libc restrictions. This allows installation on a wider range of hosts, but installation eligibility does not certify every runtime environment.
+
+### Engine Package Resolution
+
+The adapter locates engine packages through Node.js module resolution from its own installation.
+
+Applications that store engine files elsewhere, including Electron applications that unpack dependencies from ASAR archives, can provide `resolveEnginePackage(name)`.
+
+The resolver is supported by:
+
+- `createConverter`
+- `createConverterFactory`
+- `openDocument`
+- `discoverRuntime`
+
+It must return the absolute path to the requested engine package's `package.json`.
+
+If the native package is absent, the resolver throws an error with code `MODULE_NOT_FOUND`.
+
+The adapter does not implement Electron or ASAR-specific behavior.
+
+See the [Engine Package Resolver](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/packages/entry/README.md#engine-package-resolver) and [Electron Packaging Example](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/docs/packaging.md#engine-package-resolver-for-electron-applications).
+
+### Packaging and Installation
+
+The Node.js API and platform engines maintain independently pinned compatible versions.
+
+Installation uses prepared engine packages. Neither installation hooks nor document conversion compile LibreOffice, download additional engines, or discover an existing system LibreOffice installation.
+
+Distribution uses two package formats:
+
+- **npm:** Standard `.tgz` packages for Node.js installation.
+- **GitHub Releases:** Verified XZ transfer archives intended for application builders preparing and bundling engine packages.
+
+Release packaging performs separate size and hash verification for the compressed archive and the exact installation tar.
+
+See [Packaging](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/docs/packaging.md) and [Release Procedures](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/docs/building.md).
+
+---
+
+## Reduced Runtime and Build Design
+
+The engine builds retain the document-processing components required for application-level conversion and editing while excluding unrelated desktop functionality.
+
+Size optimization occurs across several independent layers.
+
+| Layer | Optimization | Purpose |
+|---|---|---|
+| Native build | Disable Java/Python, scripting, extensions, Base database connectivity, PDF import, help, dictionaries, galleries, templates, icon themes, remote control, updates, and unused network integrations. | Remove desktop and service functionality outside the intended document-processing path. |
+| Native linkage | Statically link Core, restrict exports, and discard unreachable code while retaining required system libraries and Windows CRT dependencies. | Reduce code retained through shared-library export boundaries. |
+| Native payload | Remove verified duplicate libraries, SDK tools, launchers, desktop integrations, disabled libraries, scripts, and nonessential resources. | Reduce installed resources and application distribution size. |
+| WASM build | Build Writer, Calc, and Impress for headless Node.js workers, with Java/Python, bundled fonts, OpenCL/OpenGL, and Skia disabled. | Retain document-processing capabilities without desktop rendering dependencies. |
+| WASM payload | Prune unused icon archives, notebookbars, menus, toolbars, sample documents, splash images, and shell resources. | Reduce resources loaded into the WASM filesystem. |
+| Font payload | Exclude bundled font collections and load deployment-supplied font files at runtime. | Allow applications to manage font requirements and redistribution rights. |
+| Release transfer | Distribute verified XZ archives for engine downloads. | Reduce transfer size independently of installed payload size. |
+
+The WASM resource-pruning process preserves retained bytes and metadata, regenerates offsets, and leaves the compiled module unchanged.
+
+The Windows build statically links OpenSSL and disables NSS/GPGME. Additional pruning removes unused installers, shell extensions, ActiveX/SharePoint integrations, .NET CLI bindings, desktop launchers, and other unrelated resources.
+
+### Retained Document Capabilities
+
+The following components remain because they support document processing:
+
+- Writer, Calc, and Impress.
+- Binary Office and OOXML import filters.
+- PDF export.
+- PDFium for embedded PDF/EMF graphics.
+- Shared document layout and drawing libraries.
+- Charts.
+- ICU and language resources.
+- Required runtime configuration and UI resources.
+
+Binary Office support includes OLE compound documents from Office 97–2003:
+
+- `.doc`
+- `.xls`
+- `.ppt`
+
+RTF and HTML files renamed with these extensions are not accepted. `.wps` is also unsupported.
+
+The native `en-US` build language selects UI resources; it does not restrict document content to English.
+
+The removed XSLT filters include Word 2003 XML, SpreadsheetML, UOF, DocBook, and XHTML. Binary Office and OOXML conversion filters remain.
+
+The result is a reduced application-oriented document engine, not a minimal PDF library. Its retained document-processing dependencies remain substantial by design.
+
+### Build Recipes and Provenance
+
+The authoritative implementation resides in the repository:
+
+- [Native configuration](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/engine/native/configure.mjs)
+- [Native payload pruning](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/scripts/slim-native.mjs)
+- [WASM configuration](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/engine/wasm-source/autogen.input)
+- [WASM resource pruning](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/engine/wasm-source/slim.mjs)
+
+Matching source recipes, patches, hashes, and license notices accompany each engine package.
+
+---
+
+## Recorded Size and Fidelity Measurements
+
+The following measurements are historical local candidate comparisons between the preceding `0.1.2` gzip packages and independently versioned `0.0.1` XZ packages.
+
+They combine payload reductions and compression changes. Download-size reductions should not be interpreted as code-removal percentages or as current npm download sizes.
+
+MB represents 1,000,000 bytes. Unpacked size sums regular files and excludes filesystem allocation and dependency packages.
+
+| Engine | Previous Download | Candidate Download | Download Reduction | Previous Unpacked | Candidate Unpacked |
+|---|---:|---:|---:|---:|---:|
 | macOS ARM64 | 98.85 MB | 60.49 MB | 38.81% | 301.04 MB | 269.43 MB |
 | Node WASM | 56.47 MB | 35.85 MB | 36.51% | 210.24 MB | 190.64 MB |
 
-The recorded local macOS ARM64 check installed the same candidate offline with native and WASM selection. Six synthetic DOCX/XLSX/PPTX documents per engine, covering Chinese/English text, tables, formulas, and images, retained identical extracted text, page counts, and 96-DPI rendered pixels against the preceding packages. This covers those fixtures and that host; it does not establish universal document fidelity or other-platform qualification. Runtime suites also cover external-link suppression, font substitutions, limits, and cancellation; [release qualification](docs/building.md) requires installed-engine evidence.
+### Document Fidelity Qualification
 
-## Build guide
+The recorded local macOS ARM64 qualification installed the same candidate offline with both native and WASM engine selection.
 
-See [Building and qualifying engines](docs/building.md) for platform prerequisites,
-caller-selected paths, explicit parallelism, and package qualification. Use the
-source and toolchain versions pinned in the checkout being built.
-`.github/workflows/libreoffice-kit-build-native.yml` compiles every declared engine on
-hosted runners, and `.github/workflows/libreoffice-kit-candidate.yml` assembles and
-uploads the qualification candidate from those artifacts.
+Six synthetic DOCX/XLSX/PPTX documents per engine covered:
+
+- Chinese and English text.
+- Tables.
+- Spreadsheet formulas.
+- Images.
+
+The fixtures retained identical extracted text, page counts, and 96-DPI rendered pixels compared with the preceding packages.
+
+These results apply to the tested fixtures and host. They do not establish universal document fidelity or qualification across every supported platform.
+
+Additional runtime suites cover:
+
+- External-link suppression.
+- Font substitutions.
+- Resource limits.
+- Cancellation.
+
+Release qualification requires installed-engine evidence.
+
+See the [Build and Qualification Guide](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/docs/building.md).
+
+---
+
+## Build and Qualification
+
+See [Building and Qualifying Engines](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/docs/building.md) for:
+
+- Platform prerequisites.
+- Toolchain requirements.
+- Caller-selected paths.
+- Explicit build parallelism.
+- Engine preparation.
+- Installed-package qualification.
+
+Builds must use the source and toolchain versions pinned in the checkout being built.
+
+The repository provides GitHub Actions workflows for native engine builds and release-candidate assembly:
+
+- `.github/workflows/libreoffice-kit-build-native.yml`
+- `.github/workflows/libreoffice-kit-candidate.yml`
+
+The native build workflow compiles the declared engines on hosted runners. The candidate workflow assembles the qualification candidate from those artifacts.
 
 ## Development
 
-[Native sources](engine/native/) and the [Node WASM recipe](engine/wasm-source/README.md) use the same LibreOffice revision pinned by the `engine/core` submodule. [.gitmodules](.gitmodules) owns its upstream URL and the gitlink owns its commit. Checkout scripts keep that submodule pristine and create disposable, patchable trees under ignored `.build/` directories. This repository owns component selection and the complete packaging recipe; each engine ships the matching source and license materials.
+The repository maintains separate native and WASM build recipes against the LibreOffice revision pinned by the `engine/core` submodule.
 
-Run the repository checks without building LibreOffice:
+The submodule relationship is managed through:
 
-```sh
+- `.gitmodules`, which owns the upstream URL.
+- The Git submodule gitlink, which owns the pinned commit.
+
+Checkout scripts preserve the original submodule state and create disposable, patchable source trees under ignored `.build/` directories.
+
+The repository owns component selection, build configuration, resource pruning, and packaging.
+
+### Repository Checks
+
+Run the standard repository checks without building LibreOffice:
+
+```bash
 pnpm verify:metadata
 pnpm test
 pnpm test:packaging
 ```
 
-Real engine tests additionally require `pnpm run build:adapter`, prepared engine payloads, and `LIBREOFFICE_RUNTIME_ENTRY` pointing to the absolute path of `packages/entry/lib/index.js`. Build platforms sequentially with explicit parallelism suited to CPU and memory; `pnpm gha:matrix` lists the platform matrix. Build output remains ignored.
+Real engine tests additionally require:
 
-[Benchmarks](benchmarks/README.md) measure the public disk API in separate native and WASM installations and distinguish first font indexing from converter reuse. Use the same source revision, documents, font roots, and PDF options for comparisons; frontend transport and painting are separate measurements.
+```bash
+pnpm run build:adapter
+```
+
+They also require prepared engine payloads and `LIBREOFFICE_RUNTIME_ENTRY` pointing to the absolute path of:
+
+```text
+packages/entry/lib/index.js
+```
+
+Build platforms sequentially with explicit parallelism appropriate to the available CPU and memory resources.
+
+Use:
+
+```bash
+pnpm gha:matrix
+```
+
+to inspect the platform build matrix.
+
+Build output remains in ignored directories.
+
+### Benchmarks
+
+The [Benchmark Documentation](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/benchmarks/README.md) describes performance measurements using the public disk API in separate native and WASM installations.
+
+Measurements distinguish initial font indexing from subsequent converter reuse.
+
+For meaningful comparisons, use identical:
+
+- Source revisions.
+- Document fixtures.
+- Font directories.
+- PDF export options.
+
+Frontend transport and painting are measured separately from engine processing.
 
 ---
 
-© 2026 Hira Barton. Synarch fork modifications are licensed to Noir Stack LLC under [MPL-2.0](LICENSE). Third-party attribution and notices are preserved in [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+## Licensing and Attribution
+
+Copyright © 2026 Hira Barton.
+
+Synarch fork modifications are licensed to **Noir Stack LLC** under the [Mozilla Public License 2.0 (MPL-2.0)](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/LICENSE).
+
+Third-party attributions and license notices are preserved in:
+
+- [NOTICE](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/NOTICE)
+- [THIRD-PARTY-NOTICES.md](https://github.com/noirstackllc/synarch-libreoffice-kit/blob/master/THIRD-PARTY-NOTICES.md)
+
+The upstream LibreOffice components and other third-party dependencies remain subject to their respective licenses.
