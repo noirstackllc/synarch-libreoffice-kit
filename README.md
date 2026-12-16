@@ -12,9 +12,10 @@ kind: "package-library"
 
 - **Website:** [noirstack.com](https://noirstack.com)
 - **GitHub:** [noirstackllc/synarch-libreoffice-kit](https://github.com/noirstackllc/synarch-libreoffice-kit)
+- **GitLab:** [noirstackllc/synarch-libreoffice-kit](https://git.noirstack.com/noirstackllc/synarch-libreoffice-kit)
 - **npm:** [@synarch-ai/libreoffice-kit](https://www.npmjs.com/package/@synarch-ai/libreoffice-kit)
 - **Releases:** [GitHub Releases](https://github.com/noirstackllc/synarch-libreoffice-kit/releases) · [Noir Stack releases index](https://noirstack.com/releases)
-- **Issues:** [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues)
+- **Issues:** [GitHub Issues](https://github.com/noirstackllc/synarch-libreoffice-kit/issues) · [GitLab Issues](https://git.noirstack.com/noirstackllc/synarch-libreoffice-kit/-/issues)
 
 ## Current goal
 
