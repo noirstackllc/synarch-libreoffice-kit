@@ -19,7 +19,7 @@ for (const variant of ['baseline', 'candidate']) {
   // Each adapter gets its own version identity; installed engine packages stay untouched.
   const manifest = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
   const dependencies = join(directory, 'node_modules');
-  await mkdir(join(dependencies, '@deepseek-ai'), { recursive: true });
+  await mkdir(join(dependencies, '@synarch-ai'), { recursive: true });
   for (const name of Object.keys(manifest.dependencies)) {
     await symlink(await realpath(join(resolve(values.dependencies), name)), join(dependencies, name), process.platform === 'win32' ? 'junction' : 'dir');
   }

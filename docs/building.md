@@ -61,7 +61,7 @@ so both architectures on those systems are cross-built, which
 `engine/native/build-platform.mjs` already permits. The Windows jobs install Cygwin, and
 the ARM64 job installs the MSVC ARM64 build tools when the image does not provide them.
 Linux targets build on a host of their own architecture inside a pinned manylinux_2_28 image
-(AlmaLinux 8), which fixes the glibc floor at 2.28, the floor of DSH's Linux runtime wheels;
+(AlmaLinux 8), which fixes the glibc floor at 2.28, the floor of Synarch's Linux runtime wheels;
 Blacksmith's own Ubuntu 22.04 images are deprecated. The image's gcc-toolset supplies the
 GCC 13+ that Core requires. The job adds the Core generators, `fontconfig-devel` for the
 BUILD-side tools, the Perl modules configure checks, and meson/ninja in the image's CPython
@@ -178,7 +178,7 @@ no other asset:
 
 ```sh
 gh release download libreoffice-kit-v0.2.2 --repo noirstackllc/synarch-libreoffice-kit --dir mirror \
-  --pattern 'deepseek-ai-libreoffice-kit*.tar.xz' --pattern 'deepseek-ai-libreoffice-kit*.tgz' --pattern release.json
+  --pattern 'synarch-ai-libreoffice-kit*.tar.xz' --pattern 'synarch-ai-libreoffice-kit*.tgz' --pattern release.json
 gh release create libreoffice-kit-v0.2.2 --repo noirstackllc/synarch-libreoffice-kit --verify-tag \
   --title 'LibreOffice Kit 0.2.2' --notes 'LibreOffice Kit 0.2.2 engines and Node API.' mirror/*
 ```

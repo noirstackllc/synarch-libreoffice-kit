@@ -93,7 +93,7 @@ test('OIDC failures fail closed and suppress transport, response and token conte
       };
       await assert.rejects(verifyNpmOidc(f), error => {
         assert.doesNotMatch(error.message, /secret/);
-        assert.match(error.message, /OIDC for @deepseek-ai\/libreoffice-kit/);
+        assert.match(error.message, /OIDC for @synarch-ai\/libreoffice-kit/);
         return true;
       });
       assert.equal(calls, stage === 'exchange' ? 2 : 1);

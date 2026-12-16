@@ -43,7 +43,7 @@ it('openDocument resolves its engine with the converter option resolver and reje
 it('an invalid resolver result rejects as unavailable instead of selecting another engine', async () => {
   const resolve = vi.fn((_name: string) => 'relative/package.json')
   await expect(createConverter({ resolveEnginePackage: resolve }))
-    .rejects.toMatchObject({ code: 'unavailable', message: expect.stringMatching(/non-absolute path for @deepseek-ai\/libreoffice-kit-.*: relative\/package\.json/) })
+    .rejects.toMatchObject({ code: 'unavailable', message: expect.stringMatching(/non-absolute path for @synarch-ai\/libreoffice-kit-.*: relative\/package\.json/) })
   expect(resolve).toHaveBeenCalledExactlyOnceWith(fallbackNames[0])
 })
 

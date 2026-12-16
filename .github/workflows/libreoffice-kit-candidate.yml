@@ -296,8 +296,8 @@ jobs:
             --title "LibreOffice Kit $CANDIDATE_VERSION candidate" \
             --notes-file .release/candidate-notes.md \
             ${args[@]+"${args[@]}"} \
-            "$candidate"/deepseek-ai-libreoffice-kit-*.tar.xz \
-            "$candidate"/deepseek-ai-libreoffice-kit-*.tgz \
+            "$candidate"/synarch-ai-libreoffice-kit-*.tar.xz \
+            "$candidate"/synarch-ai-libreoffice-kit-*.tgz \
             "$candidate"/release.json \
             "$candidate"/dependencies.tar.gz
       - name: Report the uploaded assets

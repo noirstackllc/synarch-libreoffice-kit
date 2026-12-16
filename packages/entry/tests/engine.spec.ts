@@ -356,12 +356,12 @@ describe('engine package resolver results', () => {
     const fixture = await engineFixture()
     try {
       const cases: [unknown, RegExp][] = [
-        ['native/package.json', /non-absolute path for @deepseek-ai\/libreoffice-kit-darwin-arm64: native\/package\.json/],
-        [undefined, /must synchronously return a string path for @deepseek-ai\/libreoffice-kit-darwin-arm64; it returned undefined/],
+        ['native/package.json', /non-absolute path for @synarch-ai\/libreoffice-kit-darwin-arm64: native\/package\.json/],
+        [undefined, /must synchronously return a string path for @synarch-ai\/libreoffice-kit-darwin-arm64; it returned undefined/],
         [null, /it returned null/],
         [Promise.resolve('/engine/package.json'), /must synchronously return a string path .*; it returned object/],
-        [join(fixture.directory, 'absent', 'package.json'), /missing path for @deepseek-ai\/libreoffice-kit-darwin-arm64/],
-        [fixture.native, /not a file for @deepseek-ai\/libreoffice-kit-darwin-arm64/],
+        [join(fixture.directory, 'absent', 'package.json'), /missing path for @synarch-ai\/libreoffice-kit-darwin-arm64/],
+        [fixture.native, /not a file for @synarch-ai\/libreoffice-kit-darwin-arm64/],
       ]
       for (const [result, message] of cases) {
         const resolve = vi.fn((name: string) => name.endsWith('-wasm') ? join(fixture.wasm, 'package.json') : result as string)
@@ -379,9 +379,9 @@ describe('engine package resolver results', () => {
       const resolve = vi.fn((name: string) => name.endsWith('-wasm') ? join(fixture.wasm, 'package.json') : missing(name))
       await expect(resolveEngine(resolve, () => false, darwin)).resolves.toMatchObject({ backend: 'wasm', root: fixture.wasm })
       expect(resolve.mock.calls.map(([name]) => name)).toEqual(['@synarch-ai/libreoffice-kit-darwin-arm64', '@synarch-ai/libreoffice-kit-wasm'])
-      for (const [result, message] of [['wasm/package.json', /non-absolute path for @deepseek-ai\/libreoffice-kit-wasm/],
-        [join(fixture.directory, 'absent.json'), /missing path for @deepseek-ai\/libreoffice-kit-wasm/],
-        [fixture.wasm, /not a file for @deepseek-ai\/libreoffice-kit-wasm/]] as const) {
+      for (const [result, message] of [['wasm/package.json', /non-absolute path for @synarch-ai\/libreoffice-kit-wasm/],
+        [join(fixture.directory, 'absent.json'), /missing path for @synarch-ai\/libreoffice-kit-wasm/],
+        [fixture.wasm, /not a file for @synarch-ai\/libreoffice-kit-wasm/]] as const) {
         await expect(resolveEngine(name => name.endsWith('-wasm') ? result : missing(name), () => false, darwin)).rejects.toThrow(message)
       }
     } finally { await rm(fixture.directory, { recursive: true, force: true }) }

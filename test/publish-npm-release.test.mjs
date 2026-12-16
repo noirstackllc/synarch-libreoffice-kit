@@ -158,7 +158,7 @@ test('the npm candidate digest binds the manifest, every attached engine and the
 
 const integrity = `sha512-${Buffer.alloc(64, 1).toString('base64')}`;
 const otherIntegrity = `sha512-${Buffer.alloc(64, 2).toString('base64')}`;
-const family = () => ({ version: '1.0.0', packages: ['engine-a', 'engine-b', 'entry'].map(name => ({ name: `@deepseek-ai/${name}`,
+const family = () => ({ version: '1.0.0', packages: ['engine-a', 'engine-b', 'entry'].map(name => ({ name: `@synarch-ai/${name}`,
   version: '1.0.0', path: `/temporary/${name}.tgz`, integrity })) });
 const absent = () => ({ status: 1, stdout: JSON.stringify({ error: { code: 'E404' } }), stderr: '' });
 const present = (value = integrity) => ({ status: 0, stdout: JSON.stringify(value), stderr: '' });
@@ -202,7 +202,7 @@ test('a conflict on the last version rejects before writing any package', async 
   let writes = 0;
   await assert.rejects(publishNpmPackages(family(), { ...quiet, tag: 'latest', run(args) {
     if (args[0] === 'publish') writes++;
-    return args[1].startsWith('@deepseek-ai/entry@') ? present(otherIntegrity) : absent();
+    return args[1].startsWith('@synarch-ai/entry@') ? present(otherIntegrity) : absent();
   } }), /already exists with different bytes/);
   assert.equal(writes, 0);
 });

@@ -44,6 +44,6 @@ test('packing rejects stale engine versions, an altered native target set, and a
 test('the workspace enables the narrow pack hook and unrelated packages retain their dependencies', () => {
   assert.equal(hooks.beforePacking, packKitManifest);
   assert.match(readFileSync(resolve(root, 'pnpm-workspace.yaml'), 'utf8'), /^pnpmfile: \.pnpmfile\.mjs$/m);
-  const other = { name: '@deepseek-ai/dsh-unrelated', dependencies: { [wasmName]: '0.1.1' } };
+  const other = { name: '@synarch-ai/dsh-unrelated', dependencies: { [wasmName]: '0.1.1' } };
   assert.equal(packKitManifest(other), other);
 });

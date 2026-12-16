@@ -76,7 +76,7 @@ function scratch(t) {
 test('the workspace adapter passes the manifest check the engine lane runs', () => {
   assert.equal(verifyKitPackage(kitDirectory()).name, kitManifest().name);
   assert.throws(() => verifyKitMetadata({ ...kitManifest(), version: '0.0.0' }), /Node API version/);
-  assert.throws(() => verifyKitMetadata({ ...kitManifest(), name: '@deepseek-ai/obsolete-kit' }), /identity/);
+  assert.throws(() => verifyKitMetadata({ ...kitManifest(), name: '@synarch-ai/obsolete-kit' }), /identity/);
 });
 
 test('adapter packages retain the license and notices', (t) => {

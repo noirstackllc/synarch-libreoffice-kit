@@ -67,7 +67,7 @@ jobs:
           mkdir -p .release/candidate
           gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" > .release/github-release.json
           gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir .release/candidate \
-            --pattern 'deepseek-ai-libreoffice-kit*.tar.xz' --pattern 'deepseek-ai-libreoffice-kit*.tgz' \
+            --pattern 'synarch-ai-libreoffice-kit*.tar.xz' --pattern 'synarch-ai-libreoffice-kit*.tgz' \
             --pattern release.json
       - name: Bind the downloaded assets to the internal candidate and prepare the npm archives
         env:

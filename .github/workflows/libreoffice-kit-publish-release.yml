@@ -103,8 +103,8 @@ jobs:
           set -euo pipefail
           mkdir -p .release/candidate
           gh release download "$CANDIDATE_TAG" --repo "$GITHUB_REPOSITORY" --dir .release/candidate \
-            --pattern 'deepseek-ai-libreoffice-kit*.tar.xz' \
-            --pattern 'deepseek-ai-libreoffice-kit*.tgz' \
+            --pattern 'synarch-ai-libreoffice-kit*.tar.xz' \
+            --pattern 'synarch-ai-libreoffice-kit*.tgz' \
             --pattern release.json \
             --pattern dependencies.tar.gz
       - name: Collect the host qualification receipts

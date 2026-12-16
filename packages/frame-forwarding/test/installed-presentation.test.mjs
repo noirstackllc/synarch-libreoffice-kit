@@ -56,7 +56,7 @@ test('installed presentation transfers, paints, captures and releases real Elect
     await build({ config: false, entry: { [name]: source }, outDir: temporary, platform, format,
       alias: { '@synarch-ai/libreoffice-kit/frame-forwarding/browser': entries.browser,
         '@synarch-ai/libreoffice-kit/frame-forwarding/electron/preload': entries['electron/preload'] },
-      deps: { neverBundle: ['electron'], alwaysBundle: [/^@deepseek-ai\/libreoffice-kit\//], onlyBundle: false },
+      deps: { neverBundle: ['electron'], alwaysBundle: [/^@synarch-ai\/libreoffice-kit\//], onlyBundle: false },
       dts: false, clean: false, sourcemap: false });
   }
   await copyFile(new URL('./presentation-runner.cjs', import.meta.url), join(temporary, 'main.cjs'));

@@ -121,9 +121,9 @@ jobs:
           if ($env:KIT_RENDER_VERSION -notmatch '^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$') { throw 'An exact Kit version is required' }
           $consumer = Join-Path $env:RUNNER_TEMP ("kit-render-" + [guid]::NewGuid().ToString())
           New-Item -ItemType Directory $consumer | Out-Null
-          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "@deepseek-ai/libreoffice-kit@$env:KIT_RENDER_VERSION"
+          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "@synarch-ai/libreoffice-kit@$env:KIT_RENDER_VERSION"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $entry = Join-Path $consumer 'node_modules/@deepseek-ai/libreoffice-kit/lib/index.js'
+          $entry = Join-Path $consumer 'node_modules/@synarch-ai/libreoffice-kit/lib/index.js'
           "LIBREOFFICE_RUNTIME_ENTRY=$entry" >> $env:GITHUB_ENV
       - name: Check actual Office page content
         env:
@@ -237,7 +237,7 @@ jobs:
           if (process.platform === 'win32') dependencies.push(['koffi', adapter.optionalDependencies.koffi]);
           run(process.execPath, [npmCli(), 'install', '--prefix', consumer, '--ignore-scripts', '--no-audit', '--no-fund',
             `${engine.name}@${engine.version}`, ...dependencies.map(([name, version]) => `${name}@${version}`)], { timeout: 300_000 });
-          const directory = join(consumer, 'node_modules/@deepseek-ai/libreoffice-kit');
+          const directory = join(consumer, 'node_modules/@synarch-ai/libreoffice-kit');
           mkdirSync(directory, { recursive: true });
           cpSync('.release/built-exports/lib', join(directory, 'lib'), { recursive: true });
           cpSync('.release/built-exports/package.json', join(directory, 'package.json'));
@@ -319,7 +319,7 @@ jobs:
           mkdir -p .release/candidate
           gh api "repos/$GITHUB_REPOSITORY/releases/$CANDIDATE_RELEASE_ID" > .release/github-candidate.json
           gh release download "$CANDIDATE_TAG" --repo "$GITHUB_REPOSITORY" --dir .release/candidate \
-            --pattern 'deepseek-ai-libreoffice-kit*.tar.xz' --pattern 'deepseek-ai-libreoffice-kit*.tgz' \
+            --pattern 'synarch-ai-libreoffice-kit*.tar.xz' --pattern 'synarch-ai-libreoffice-kit*.tgz' \
             --pattern release.json --pattern dependencies.tar.gz
       - name: Verify uploaded bytes and extract the offline dependency closure
         shell: bash

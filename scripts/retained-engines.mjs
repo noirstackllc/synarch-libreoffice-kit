@@ -19,7 +19,7 @@ export function retainedEngines(repo = root) {
 
 /** Validate the exact public npm URL and both compressed and installation identities. */
 export function verifyRegistryEngine(record) {
-  assert(/^@deepseek-ai\/libreoffice-kit-[a-z0-9-]+$/.test(record.name)
+  assert(/^@synarch-ai\/libreoffice-kit-[a-z0-9-]+$/.test(record.name)
     && /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(record.version), 'Invalid retained engine name or version');
   const registry = record.registry;
   const expected = `https://registry.npmjs.org/${record.name}/-/${record.name.split('/')[1]}-${record.version}.tgz`;

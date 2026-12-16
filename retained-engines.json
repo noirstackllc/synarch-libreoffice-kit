@@ -5,14 +5,14 @@
     "platform": "darwin-arm64",
     "registry": {
       "url": "https://registry.npmjs.org/@synarch-ai/libreoffice-kit-darwin-arm64/-/libreoffice-kit-darwin-arm64-0.2.4.tgz",
-      "integrity": "sha512-j7ubpGbUrLvQailTkV4c4mwuMweStBsqW//BkIfD65ytW2rLrfRGhzHIO2wcg9Vq4kB+xv2VgQATc+mOVO0DjQ==",
-      "bytes": 69762616,
-      "sha256": "6a56ca010fd72ad84cfbb2c34da7d47d82bf504b5272d9a4424738126d653918"
+      "integrity": "sha512-pBFCZ6un0MHINglkJpqTs3ea0wXy1DG7D2wwLr7rpjYPvnk4CxWZyFeJ4ByvnmPP2Wer7/QSJJ9m637mkPWJMQ==",
+      "bytes": 69762633,
+      "sha256": "7a96e09b4f6dab0a50de82ae37d1d1e3534dc2d7cb399db51f9b9a461aa8b219"
     },
     "install": {
-      "file": "deepseek-ai-libreoffice-kit-darwin-arm64-0.2.4.tar",
+      "file": "libreoffice-kit-darwin-arm64-0.2.4.tar",
       "bytes": 162037248,
-      "sha256": "1dce8e6a15b7de9266687675a65dce2415282b09c9506b8f961f289b50b4b9f1"
+      "sha256": "93456f3fde91e91539ff93e7e9a5f40097b46cc075ae77609e1d71be116d5d8c"
     }
   },
   {
@@ -21,14 +21,14 @@
     "platform": "darwin-x64",
     "registry": {
       "url": "https://registry.npmjs.org/@synarch-ai/libreoffice-kit-darwin-x64/-/libreoffice-kit-darwin-x64-0.2.4.tgz",
-      "integrity": "sha512-MR82Kj/1Pb8C98kDRM8CX+5aHvdo07ocupQV1rWlNA/b7UdO97nEy03wc267dCnLoH2G4lNmw5O6hRzphQ7kzw==",
-      "bytes": 71308604,
-      "sha256": "c80cc80fb193a1ab3863d9323cffc139dce519c1b16753e4044b1c57b18beab9"
+      "integrity": "sha512-JdlGdcUUlJaamP5glsSdBK1mrQV3oiC13QEjBbyaO8MDV2iotoQM3n2qeE/2wrb4F1zD5x0lEqD8HAt21E5aNQ==",
+      "bytes": 71308647,
+      "sha256": "82fe345cdd5f5b1fac364996e70eb9cc70957735800d326ebaf93d0e450f9f7f"
     },
     "install": {
-      "file": "deepseek-ai-libreoffice-kit-darwin-x64-0.2.4.tar",
+      "file": "libreoffice-kit-darwin-x64-0.2.4.tar",
       "bytes": 169851904,
-      "sha256": "94fa6cbe5ea6c88c6ecb2e9390f629fdfb539ba53e4569a611b3bae502002c4f"
+      "sha256": "f9ff3f6f31251393d2b34947297af173d90979841d18f98b7aac4f416a2a74d1"
     }
   },
   {
@@ -37,14 +37,14 @@
     "platform": "linux-arm64-glibc",
     "registry": {
       "url": "https://registry.npmjs.org/@synarch-ai/libreoffice-kit-linux-arm64-glibc/-/libreoffice-kit-linux-arm64-glibc-0.2.4.tgz",
-      "integrity": "sha512-EWZOhsJxuM9HP25VGQrdeXBhJqL0o9Bxgimc0dtMxtiE2FeZZmNB0hsN8KYj7XFb2lt37GZpRlxtHCkfnoLmuQ==",
-      "bytes": 100546339,
-      "sha256": "0e7bd66516287d2566f585669af10c46ab5d837ff7b1711eddb492002b362210"
+      "integrity": "sha512-wfSg9KtWTK+raiKRq9a+EwUPGh/TlCawS7rl42jVrwNOJBy4NMorWUqBwHh1gDGgW/ZgTUuoBcA7Cubs8zjvgg==",
+      "bytes": 100546388,
+      "sha256": "84755864f69bd25aa34ca38cc9d716b434809399fab535f2aa82c90a9d1f17f4"
     },
     "install": {
-      "file": "deepseek-ai-libreoffice-kit-linux-arm64-glibc-0.2.4.tar",
+      "file": "libreoffice-kit-linux-arm64-glibc-0.2.4.tar",
       "bytes": 240067584,
-      "sha256": "9d0cd01fbe55c0398f8ab33e4dbf291f4721127bac22c9fafba705c6bbc8af72"
+      "sha256": "6773e642ad49cd4484abd00672051e20739988cd10565c2176d274f4ede0178f"
     }
   },
   {
@@ -53,14 +53,14 @@
     "platform": "linux-x64-glibc",
     "registry": {
       "url": "https://registry.npmjs.org/@synarch-ai/libreoffice-kit-linux-x64-glibc/-/libreoffice-kit-linux-x64-glibc-0.2.4.tgz",
-      "integrity": "sha512-2OYMgjmWevHh1YcMVAVRkJ2wYfhI0w3raBuUUTWZvNzFcdfTOTVUwzhsaGeUfKh+VRKzvTrsDeBm1yuL0vQGBA==",
-      "bytes": 104489825,
-      "sha256": "c0c0b6e0f574a2f5378d07827aee7cfe085608f6acf144e1e34f95639836531b"
+      "integrity": "sha512-8JSngHfRbpHdjRto23Szjcar9i2uSU7rivt2zYQ2NWLZ1eiv6fwH/J8cYuVcIW2OZfpmKAr3Zt/WTOk85BNM4Q==",
+      "bytes": 104489867,
+      "sha256": "957c424040b91735f7e51208da16e1c62336397c4f39fb662512d64dba94251f"
     },
     "install": {
-      "file": "deepseek-ai-libreoffice-kit-linux-x64-glibc-0.2.4.tar",
+      "file": "libreoffice-kit-linux-x64-glibc-0.2.4.tar",
       "bytes": 253943808,
-      "sha256": "8067d9f29e2639f4eb628ede88c2c9ce43a91622b3ac0fbbd3de4eaf995e249c"
+      "sha256": "aa7f4add3f828a393bcd3c39a45db978066ac1678a0cec3c7edf7ca0c590b5ef"
     }
   },
   {
@@ -69,14 +69,14 @@
     "platform": "win32-arm64",
     "registry": {
       "url": "https://registry.npmjs.org/@synarch-ai/libreoffice-kit-win32-arm64/-/libreoffice-kit-win32-arm64-0.2.4.tgz",
-      "integrity": "sha512-VfUkoflQSSHfEXPOYy1+6rYBITBoOXkR7E9wFvT7K1a0TknJhAaJfCmqRD+AeTN6Lz+AhzVZP2hfq7QCF9ZeCA==",
-      "bytes": 70725324,
-      "sha256": "a8966e4d6d685061aabadddd36f5541d62cc9dcdc81a8956c02436f43d2d862e"
+      "integrity": "sha512-sYjUzUY7SIDtFF0kRpi8J7wuRFzWdrdJyhLUDWegB7Ag/yBgpuGbNv8Hc6Lnap5TV17JQWc7IyBdWaJsZTnAmQ==",
+      "bytes": 70725315,
+      "sha256": "f2de2ef0c89f2a266da09495d1b9caa1ae3ceeeb65d1389a1ec04e21ef217c85"
     },
     "install": {
-      "file": "deepseek-ai-libreoffice-kit-win32-arm64-0.2.4.tar",
+      "file": "libreoffice-kit-win32-arm64-0.2.4.tar",
       "bytes": 187761664,
-      "sha256": "9ba4cc18eede6d4957b7f06f154cfa80a2c641952f75ad4072aacaae07984e0f"
+      "sha256": "75ae8311793883b5ada7d22c649f6997aa609238c7e49d24959e7aedd2bd9fe3"
     }
   },
   {
@@ -85,14 +85,14 @@
     "platform": "win32-x64",
     "registry": {
       "url": "https://registry.npmjs.org/@synarch-ai/libreoffice-kit-win32-x64/-/libreoffice-kit-win32-x64-0.2.4.tgz",
-      "integrity": "sha512-EbiIjU6pJGO+q2AlVved985IenoPCkIzcM8850nmxarq3BuY8TBAIVUaHlP1cypaQd+mJ3H8gTvANF6Wdptwpg==",
-      "bytes": 74335961,
-      "sha256": "c22b27fa1da58ae3b7027e6cb527a48b5c194fd665640bc89b37188753351801"
+      "integrity": "sha512-OF3VrkWA91EM1qcFZRMQPHk93i/duWKWqu8miv51ASFqU79PDh0Y4mtKDMG8iwPwFsZxc/HQksDOA8SEmjOvGQ==",
+      "bytes": 74335979,
+      "sha256": "46f91c65784e876a164d267c5a80e65f17dbf582f28e989d21c75d5296e8599a"
     },
     "install": {
-      "file": "deepseek-ai-libreoffice-kit-win32-x64-0.2.4.tar",
+      "file": "libreoffice-kit-win32-x64-0.2.4.tar",
       "bytes": 199645696,
-      "sha256": "b9b0cd72b18b083748ec0a661c72bb2258f4ecd566140720f7b98f7011fe38ff"
+      "sha256": "8da83ee2351821a1e311e3883ceeaaa29ec1774686e283920d788e5258956f9b"
     }
   },
   {
@@ -101,14 +101,14 @@
     "platform": "wasm",
     "registry": {
       "url": "https://registry.npmjs.org/@synarch-ai/libreoffice-kit-wasm/-/libreoffice-kit-wasm-0.2.4.tgz",
-      "integrity": "sha512-h/HvGe7e4J1aKo8pi1gI7tcaRt4kQoVTdNsutpFwC0PNDBWBLet/FKYLiuIG+gmpWXbixTT5HKesKE01xs/F7g==",
-      "bytes": 48081898,
-      "sha256": "ca6f0dc6189c2f8a9bf6cc489a04a4ee547b7b747fa0739d2d651e843137301a"
+      "integrity": "sha512-Mt0bQQhbOVjA1H97nVSvf7GomsguEz/z9oYhBgiTFJdCtyeLfLtnHAxYVAdYPDyrCD7MXxkV3SSC3ENBMbYxUQ==",
+      "bytes": 48081852,
+      "sha256": "c1e07f7f2e0afd3904f9b7c5012508bad29ca9d51d44031e96fc9009748e0769"
     },
     "install": {
-      "file": "deepseek-ai-libreoffice-kit-wasm-0.2.4.tar",
+      "file": "libreoffice-kit-wasm-0.2.4.tar",
       "bytes": 152408576,
-      "sha256": "52f25af695699a1c328e18dacb3985bdd25f01a4e5fa9c6523b413c4265d2857"
+      "sha256": "da2dd4733d3fa676ea7edefb14d12272a5669e525efd8aba1c4f4dde50dc3bf0"
     }
   }
 ]

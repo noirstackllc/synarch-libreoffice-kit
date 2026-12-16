@@ -74,10 +74,10 @@ export function verifyPackedInstall(directory, options = {}) {
     if (nativeOnly) assert(!existsSync(installedWasm), 'Default installation must not install the WASM engine');
     else assert(readJson(join(installedWasm, 'package.json')).version === wasm.version, 'Installed WASM engine differs from the release version');
     if (wasmOnly && platform) {
-      const installedNative = join(consumer, 'node_modules', '@deepseek-ai', `libreoffice-kit-${platform}`);
+      const installedNative = join(consumer, 'node_modules', '@synarch-ai', `libreoffice-kit-${platform}`);
       if (existsSync(installedNative)) renameSync(installedNative, join(work, 'omitted-native'));
     }
-    const macOS = !wasmOnly && process.platform === 'darwin' ? auditMacOS(join(consumer, 'node_modules', '@deepseek-ai', `libreoffice-kit-${platform}`)) : undefined;
+    const macOS = !wasmOnly && process.platform === 'darwin' ? auditMacOS(join(consumer, 'node_modules', '@synarch-ai', `libreoffice-kit-${platform}`)) : undefined;
     verifyKitPackage(join(consumer, 'node_modules', ...adapter.manifest.name.split('/')), true);
     let frameForwarding;
     if (frameForwardingHost) {
@@ -143,7 +143,7 @@ export function verifyPackedInstall(directory, options = {}) {
     }
     // Hosts qualifying both engines, which installed WASM explicitly beside the native default, rehearse the fallback.
     if (!wasmOnly && !nativeOnly) {
-      const installedNative = join(consumer, 'node_modules', '@deepseek-ai', `libreoffice-kit-${platform}`);
+      const installedNative = join(consumer, 'node_modules', '@synarch-ai', `libreoffice-kit-${platform}`);
       const omittedNative = join(work, 'omitted-native');
       renameSync(installedNative, omittedNative);
       try {
@@ -167,7 +167,7 @@ export function verifyPackedInstall(directory, options = {}) {
       assertRenderingEvidence(windowsLongCli, 'native');
     }
     const windowsLongPaths = process.platform === 'win32' ? JSON.parse(run(process.execPath,
-      [join(root, 'scripts/verify-windows-long-paths.mjs'), join(consumer, 'node_modules', '@deepseek-ai', `libreoffice-kit-${platform}`)],
+      [join(root, 'scripts/verify-windows-long-paths.mjs'), join(consumer, 'node_modules', '@synarch-ai', `libreoffice-kit-${platform}`)],
       { timeout: 240_000, env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '' } })) : undefined;
     assert(result.backend === expectedBackend && result.pdfBytes > 100, 'Installed conversion did not return the expected PDF/backend');
     assert(['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'].every(format => result.formats?.[format]?.backend === result.backend && result.formats[format].pdfBytes > 100),

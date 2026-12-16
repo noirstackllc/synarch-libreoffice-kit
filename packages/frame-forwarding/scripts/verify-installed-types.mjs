@@ -14,7 +14,7 @@ export function verifyInstalledFrameForwardingTypes(kitDirectory) {
   const temporary = mkdtempSync(join(tmpdir(), 'kit-render-type-consumer-'));
   let link;
   try {
-    const scope = join(temporary, 'node_modules/@deepseek-ai'); mkdirSync(scope, { recursive: true });
+    const scope = join(temporary, 'node_modules/@synarch-ai'); mkdirSync(scope, { recursive: true });
     const destination = join(scope, 'libreoffice-kit'); symlinkSync(resolve(kitDirectory), destination, 'junction'); link = destination;
     const consumer = join(temporary, 'consumer.mts');
     writeFileSync(consumer, `import type { FrameForwardingProducerOptions, FrameForwardingProducer } from '@synarch-ai/libreoffice-kit/frame-forwarding';

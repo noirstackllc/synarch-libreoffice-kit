@@ -14,9 +14,9 @@
 
 `one-sheet.xlsx` and `one-slide.pptx` contain the text `Office preview 中文文档` in one worksheet and one slide, without images or external resources. They exercise Calc and Impress loading and PDF export in native and WASM installation checks. They do not establish complex-document fidelity.
 
-The XML parts come unchanged from DeepSeek Harness's `apps/web/tests/office-fixture.ts`, function `realOfficeBytes`, using its default font. That source file's SHA-256 is `f606419564c82b4e4d9905dc570086aeaa121e9b49a6859148adeef37392045f`; its MIT notice is retained in the repository [NOTICE](../../NOTICE). The function was already exercised through the real Web preview and installed converter.
+The XML parts come unchanged from the upstream incorporated fixture source identified in [NOTICE](../../NOTICE). Its MIT notice is retained in the repository. The source function was already exercised through the real Web preview and installed converter.
 
-The stored outputs were normalized with the source Web workspace's `fflate@0.8.3`: `zipSync(unzipSync(realOfficeBytes(extension)), { mtime: new Date(2000, 0, 1), level: 9 })`. This fixes ZIP timestamps without changing any XML content. Tests read the committed files; they require neither the DeepSeek Harness checkout nor a generator dependency.
+The stored outputs were normalized with `fflate@0.8.3`: `zipSync(unzipSync(realOfficeBytes(extension)), { mtime: new Date(2000, 0, 1), level: 9 })`. This fixes ZIP timestamps without changing any XML content. Tests read the committed files; they require neither an upstream checkout nor a generator dependency.
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
