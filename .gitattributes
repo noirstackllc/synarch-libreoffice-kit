@@ -1,0 +1,11 @@
+# Engine payloads record recipe sources by hash; Windows hosts must check out the same bytes.
+engine/** -text
+scripts/** -text
+# Unified patches retain upstream whitespace in context and nested patch data.
+engine/**/*.patch -whitespace -text
+# Core excerpts are exact upstream patch targets on every host.
+test/fixtures/core-printer-policy.cxx -text
+test/fixtures/core-media-player.cxx -text
+test/fixtures/core-media-player.hxx -text
+# Source receipts hash the exact vendored SDK bytes on every build host.
+packages/frame-forwarding/** -text

@@ -1,0 +1,42 @@
+{
+  "name": "@synarch-ai/libreoffice-kit-linux-x64-glibc",
+  "version": "0.2.4",
+  "type": "module",
+  "license": "MPL-2.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noirstackllc/synarch-libreoffice-kit",
+    "directory": "packages/linux-x64-glibc"
+  },
+  "homepage": "https://github.com/noirstackllc/synarch-libreoffice-kit",
+  "publishConfig": {
+    "access": "public"
+  },
+  "description": "Prebuilt LibreOfficeKit engine for linux-x64-glibc",
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "glibc"
+  ],
+  "exports": {
+    "./prebuilds.json": "./prebuilds.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "prebuilds.json",
+    "bin/",
+    "program/",
+    "sources/",
+    "licenses/"
+  ],
+  "scripts": {
+    "prepack": "node ../../scripts/verify-artifacts.mjs ."
+  }
+}

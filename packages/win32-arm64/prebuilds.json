@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "version": "0.2.4",
+  "platform": "win32-arm64",
+  "status": "unbuilt",
+  "engine": {
+    "kind": "native",
+    "executable": "bin/dsoffice.exe",
+    "programDirectory": "program"
+  },
+  "files": {},
+  "source": null,
+  "licenses": []
+}

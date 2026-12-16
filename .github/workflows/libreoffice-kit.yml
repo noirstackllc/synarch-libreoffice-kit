@@ -1,0 +1,602 @@
+name: LibreOffice Kit checks
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      sdk_prebuilds:
+        description: Build all four native FrameForwarding SDK prebuilds at this source commit
+        type: boolean
+        default: false
+      render_version:
+        description: Optional exact published Kit version for Windows native rendering diagnosis
+        type: string
+        default: ''
+      candidate_tag:
+        description: Optional uploaded release candidate for exact-byte offline qualification
+        type: string
+        default: ''
+      candidate_macos_x64_runner:
+        description: JSON runner labels for macOS x64 qualification with a hardware GPU and Rosetta
+        type: string
+        default: '["self-hosted", "macOS", "libreoffice-kit-native-macos"]'
+      candidate_windows_x64_runner:
+        description: JSON runner labels for Windows x64 qualification on an interactive hardware-GPU desktop
+        type: string
+        default: '["self-hosted", "Windows", "X64", "libreoffice-kit-native-windows"]'
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Record built-in Windows archive capabilities
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archiveTool = Join-Path $env:WINDIR 'System32/tar.exe'
+          & $archiveTool --version
+          $samples = @{ xz = '/Td6WFoAAATm1rRGAgAhARYAAAB0L+Wj4Cf/AF5dADgciiGV2Ij2KkkAWHdEOQFk1NAYxd9HodJcYMe9/rakkh16+Ux3x0VknHTvCaRYVQRiIPbyr56yZ4faYwxZc2lOacE/SgAotYe/sgpnjxtqvj7YWNFIdQkCmg26GAAAAABO3fkg8oJvkgABeoBQAAAASkUHE7HEZ/sCAAAAAARZWg=='; zstd = 'KLUv/QRYTQIA5AJwcm9iZS50eHQAMDAwMDY0NDAwMDAwMDIAADAwNzYwNQAgMAB1c3RhcgAwb2sACQD6BfADAQqIN6QGgORABDBogGPlMjcBJOoMHLM=' }
+          foreach ($codec in $samples.Keys) {
+            $sample = Join-Path $env:RUNNER_TEMP "probe.tar.$codec"
+            [IO.File]::WriteAllBytes($sample, [Convert]::FromBase64String($samples[$codec]))
+            & $archiveTool -tf $sample
+            Write-Host "$codec read exit: $LASTEXITCODE"
+            & $archiveTool -c "--$codec" -f "$sample-created" -C $env:GITHUB_WORKSPACE README.md
+            Write-Host "$codec create exit: $LASTEXITCODE"
+          }
+          exit 0
+      - uses: msys2/setup-msys2@v2
+        if: runner.os == 'Windows'
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-libarchive
+      - name: Use XZ-capable tar on Windows
+        if: runner.os == 'Windows'
+        shell: msys2 {0}
+        run: |
+          cp /mingw64/bin/bsdtar.exe /mingw64/bin/tar.exe
+          cygpath -w /mingw64/bin >> "$GITHUB_PATH"
+      - name: Install GNU make for prefix-map tests
+        if: runner.os == 'macOS'
+        run: brew install make
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - run: pnpm verify:metadata
+      - name: Verify SDK package rejection and consumer contracts
+        run: pnpm --dir packages/frame-forwarding run test:verify
+      - name: Test source packages
+        run: pnpm test
+      - run: pnpm test:coverage
+      - run: pnpm test:presentation:coverage
+      - run: pnpm build:adapter
+
+  published-render:
+    if: github.event_name == 'workflow_dispatch' && inputs.render_version != ''
+    name: Published native rendering / ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            arch: x64
+          - runner: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      KIT_RENDER_VERSION: ${{ inputs.render_version }}
+      LIBREOFFICE_RUNTIME_EXPECT_BACKEND: native
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          architecture: ${{ matrix.arch }}
+      - name: Install pixel verification dependencies
+        shell: pwsh
+        run: pnpm install --ignore-scripts --frozen-lockfile
+      - name: Install Windows ARM64 C++ runtime
+        if: matrix.arch == 'arm64'
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'vc_redist.arm64.exe'
+          Invoke-WebRequest 'https://aka.ms/vs/17/release/vc_redist.arm64.exe' -OutFile $installer
+          $process = Start-Process $installer -ArgumentList '/install', '/quiet', '/norestart' -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -notin @(0, 1638, 3010)) { throw "ARM64 VC runtime install failed: $($process.ExitCode)" }
+      - name: Install the requested published engine
+        shell: pwsh
+        run: |
+          if ($env:KIT_RENDER_VERSION -notmatch '^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$') { throw 'An exact Kit version is required' }
+          $consumer = Join-Path $env:RUNNER_TEMP ("kit-render-" + [guid]::NewGuid().ToString())
+          New-Item -ItemType Directory $consumer | Out-Null
+          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "@deepseek-ai/libreoffice-kit@$env:KIT_RENDER_VERSION"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $entry = Join-Path $consumer 'node_modules/@deepseek-ai/libreoffice-kit/lib/index.js'
+          "LIBREOFFICE_RUNTIME_ENTRY=$entry" >> $env:GITHUB_ENV
+      - name: Check actual Office page content
+        env:
+          LIBREOFFICE_RENDER_ARTIFACTS: ${{ runner.temp }}/render-artifacts
+        shell: pwsh
+        run: node --test --test-name-pattern="real (engine|CLI) paints visible" test/runtime-engine.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-render-${{ matrix.arch }}
+          path: ${{ runner.temp }}/render-artifacts
+          if-no-files-found: ignore
+
+  candidate:
+    name: Build the public adapter exports
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - run: pnpm run build:adapter
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libreoffice-kit-built-exports
+          path: |
+            packages/entry/lib
+            packages/entry/package.json
+          if-no-files-found: error
+
+  worksheet-runtime:
+    name: Built exports with published engines / ${{ matrix.label }}
+    needs: candidate
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux hosts check the native engine once the adapter declares it, and keep a
+        # separate WASM row because a Linux native host never selects the portable engine.
+        include:
+          - runner: macos-15
+            label: macos-15
+            backend: native
+          - runner: windows-2022
+            label: windows-2022
+            backend: native
+          - runner: blacksmith-32vcpu-ubuntu-2404-arm
+            label: linux-arm64-glibc-native
+            backend: native
+          - runner: ubuntu-24.04
+            label: ubuntu-24.04-native
+            backend: native
+          - runner: ubuntu-24.04
+            label: ubuntu-24.04
+            backend: wasm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: libreoffice-kit-built-exports
+          path: .release/built-exports
+      - name: Check whether the matching engine is published
+        id: engine
+        shell: bash
+        env:
+          ENGINE_BACKEND: ${{ matrix.backend }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { hostTarget, kitManifest, kitNativeTargets } from './scripts/platform-matrix.mjs';
+          const host = hostTarget();
+          const target = process.env.ENGINE_BACKEND === 'wasm' ? 'wasm' : host;
+          if (target !== 'wasm' && (!target || !kitNativeTargets(kitManifest()).includes(target))) {
+            appendFileSync(process.env.GITHUB_OUTPUT, 'published=false\n');
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `The adapter declares no native engine for this host (${host ?? 'unknown target'}).\n`);
+            process.exit(0);
+          }
+          const manifest = JSON.parse(readFileSync(`packages/${target}/package.json`, 'utf8'));
+          const response = await fetch(`https://registry.npmjs.org/${encodeURIComponent(manifest.name)}/${manifest.version}`, { signal: AbortSignal.timeout(60_000) });
+          assert(response.ok || response.status === 404, `npm registry returned HTTP ${response.status}`);
+          appendFileSync(process.env.GITHUB_OUTPUT, `published=${response.ok}\ntarget=${target}\n`);
+          if (!response.ok) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `Engine ${manifest.name}@${manifest.version} is unpublished. Installed runtime checks require the manually built candidate qualification before publication.\n`);
+          NODE
+      - name: Install the published engine and this build's exports
+        if: steps.engine.outputs.published == 'true'
+        shell: bash
+        env:
+          ENGINE_TARGET: ${{ steps.engine.outputs.target }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import { npmCli, run } from './scripts/pack-utils.mjs';
+          const target = process.env.ENGINE_TARGET;
+          const engine = JSON.parse(readFileSync(`packages/${target}/package.json`, 'utf8'));
+          const adapter = JSON.parse(readFileSync('.release/built-exports/package.json', 'utf8'));
+          const consumer = mkdtempSync(join(process.env.RUNNER_TEMP, 'worksheet-exports-'));
+          const dependencies = Object.entries(adapter.dependencies);
+          if (process.platform === 'win32') dependencies.push(['koffi', adapter.optionalDependencies.koffi]);
+          run(process.execPath, [npmCli(), 'install', '--prefix', consumer, '--ignore-scripts', '--no-audit', '--no-fund',
+            `${engine.name}@${engine.version}`, ...dependencies.map(([name, version]) => `${name}@${version}`)], { timeout: 300_000 });
+          const directory = join(consumer, 'node_modules/@deepseek-ai/libreoffice-kit');
+          mkdirSync(directory, { recursive: true });
+          cpSync('.release/built-exports/lib', join(directory, 'lib'), { recursive: true });
+          cpSync('.release/built-exports/package.json', join(directory, 'package.json'));
+          appendFileSync(process.env.GITHUB_ENV, `LIBREOFFICE_RUNTIME_ENTRY=${join(directory, 'lib/index.js')}\n`);
+          NODE
+      - name: Reject missing sheets and verify workbook recovery
+        if: steps.engine.outputs.published == 'true'
+        env:
+          LIBREOFFICE_RUNTIME_EXPECT_BACKEND: ${{ matrix.backend }}
+        run: node --test --test-name-pattern="missing worksheet" test/runtime-engine.test.mjs
+      - name: Check installed Office page content through the Node API and CLI
+        if: steps.engine.outputs.published == 'true'
+        env:
+          LIBREOFFICE_RUNTIME_EXPECT_BACKEND: ${{ matrix.backend }}
+          LIBREOFFICE_RENDER_ARTIFACTS: ${{ runner.temp }}/installed-render-${{ github.run_id }}-${{ github.run_attempt }}
+        run: node --test --test-name-pattern="real (engine|CLI) paints visible" test/runtime-engine.test.mjs
+      - name: Fuzz conversion, recalculation, rendering, and rejected CLI inputs
+        if: steps.engine.outputs.published == 'true'
+        env:
+          LIBREOFFICE_RUNTIME_EXPECT_BACKEND: ${{ matrix.backend }}
+        run: node --test test/runtime-cli-fuzz.test.mjs
+      - name: Upload installed Office content evidence
+        if: always() && steps.engine.outputs.published == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: installed-render-${{ matrix.label }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/installed-render-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
+
+  candidate-runtime:
+    if: github.event_name == 'workflow_dispatch' && inputs.candidate_tag != ''
+    name: Uploaded candidate / ${{ matrix.runner }}
+    permissions:
+      contents: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, arch: x64 }
+          - { runner: blacksmith-32vcpu-ubuntu-2404-arm, arch: arm64 }
+          - { runner: macos-15, arch: arm64 }
+          - { runner: macos-15-intel, arch: x64 }
+          - { runner: windows-2022, arch: x64 }
+          - { runner: windows-11-arm, arch: arm64 }
+    runs-on: ${{ matrix.runner == 'macos-15-intel' && fromJSON(inputs.candidate_macos_x64_runner) || matrix.runner == 'windows-2022' && fromJSON(inputs.candidate_windows_x64_runner) || matrix.runner }}
+    # The Linux x64 host qualifies two engines, the WASM fallback and linux-x64-glibc.
+    timeout-minutes: ${{ matrix.runner == 'ubuntu-24.04' && 60 || 30 }}
+    steps:
+      - name: Check out the dispatch policy
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          architecture: ${{ matrix.arch }}
+      - name: Resolve the candidate source
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_TAG: ${{ inputs.candidate_tag }}
+        shell: bash
+        run: node scripts/release-source-tag.mjs "$CANDIDATE_TAG" --uploaded
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          architecture: ${{ matrix.arch }}
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - name: Download the manually built candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_TAG: ${{ inputs.candidate_tag }}
+          CANDIDATE_RELEASE_ID: ${{ steps.source.outputs.release-id }}
+        run: |
+          mkdir -p .release/candidate
+          gh api "repos/$GITHUB_REPOSITORY/releases/$CANDIDATE_RELEASE_ID" > .release/github-candidate.json
+          gh release download "$CANDIDATE_TAG" --repo "$GITHUB_REPOSITORY" --dir .release/candidate \
+            --pattern 'deepseek-ai-libreoffice-kit*.tar.xz' --pattern 'deepseek-ai-libreoffice-kit*.tgz' \
+            --pattern release.json --pattern dependencies.tar.gz
+      - name: Verify uploaded bytes and extract the offline dependency closure
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_TAG: ${{ inputs.candidate_tag }}
+          CANDIDATE_RELEASE_ID: ${{ steps.source.outputs.release-id }}
+          CANDIDATE_SOURCE: ${{ steps.source.outputs.source }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { createReadStream, readdirSync, readFileSync, statSync } from 'node:fs';
+          import { run } from './scripts/pack-utils.mjs';
+          import { validateReleaseSource, verifyReleaseSourceTag } from './scripts/release-source-tag.mjs';
+          const directory = '.release/candidate';
+          const metadata = JSON.parse(readFileSync('.release/github-candidate.json', 'utf8'));
+          assert(String(metadata.id) === process.env.CANDIDATE_RELEASE_ID && metadata.tag_name === process.env.CANDIDATE_TAG && !metadata.draft);
+          for (const file of readdirSync(directory)) {
+            assert(/^[0-9A-Za-z._-]+$/.test(file), 'Unsafe asset filename');
+            const assets = metadata.assets.filter(asset => asset.name === file);
+            const path = `${directory}/${file}`;
+            assert(assets.length === 1 && statSync(path).size === assets[0].size, 'Missing or changed asset');
+            const hash = createHash('sha256');
+            for await (const bytes of createReadStream(path)) hash.update(bytes);
+            assert(assets[0].digest === `sha256:${hash.digest('hex')}`, 'GitHub asset digest mismatch');
+          }
+          const release = JSON.parse(readFileSync(`${directory}/release.json`, 'utf8'));
+          const source = JSON.parse(process.env.CANDIDATE_SOURCE);
+          validateReleaseSource(release.source, source.version, source.commit);
+          verifyReleaseSourceTag(source.repository, process.env.CANDIDATE_TAG, release.source);
+          const expected = new Set(release.dependencies.map(record => record.file));
+          assert([...expected].every(file => /^dependencies\/[0-9A-Za-z._-]+\.tgz$/.test(file)), 'Unsafe dependency path');
+          const archive = `${directory}/dependencies.tar.gz`;
+          const members = run('tar', ['-tf', archive]).trim().split(/\r?\n/).filter(name => name !== 'dependencies/');
+          assert(members.length === expected.size && new Set(members).size === members.length && members.every(name => expected.has(name)), 'Dependency archive membership differs');
+          assert(run('tar', ['-tvf', archive]).trim().split(/\r?\n/).every(line => /^[-d]/.test(line)), 'Dependency archive contains links');
+          run('tar', ['-xzf', archive, '-C', directory]);
+          NODE
+      - name: Download retained npm engine dependencies
+        run: node scripts/retained-engines.mjs .release/candidate
+      - name: Select native SDK qualification
+        id: sdk
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import { hostTarget, readJson } from './scripts/platform-matrix.mjs';
+          import { targets as sdkTargets } from './packages/frame-forwarding/scripts/metadata.mjs';
+          const target = hostTarget();
+          const release = readJson('.release/candidate/release.json');
+          const record = release.packages.find(record => record.platform === target);
+          // Linux engines qualify without the frame-forwarding SDK, which has no Linux prebuild.
+          appendFileSync(process.env.GITHUB_OUTPUT,
+            `native=${Boolean(record)}\nenabled=${Boolean(record) && sdkTargets.includes(target)}\n`);
+          NODE
+      - name: Prepare macOS SDK lifecycle Node headers
+        if: runner.os == 'macOS' && steps.sdk.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { appendFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          import { run } from './scripts/pack-utils.mjs';
+          const version = process.versions.node;
+          const filename = `node-v${version}-headers.tar.gz`;
+          const base = `https://nodejs.org/dist/v${version}`;
+          const download = async name => {
+            const response = await fetch(`${base}/${name}`, { signal: AbortSignal.timeout(120_000) });
+            assert(response.ok, `Node download failed: ${name}, HTTP ${response.status}`);
+            return Buffer.from(await response.arrayBuffer());
+          };
+          const checksums = (await download('SHASUMS256.txt')).toString('utf8');
+          const entries = checksums.split(/\r?\n/).filter(line => line.endsWith(`  ${filename}`));
+          assert(entries.length === 1 && /^[a-f0-9]{64}  /.test(entries[0]) && entries[0].length === 66 + filename.length, 'Missing or duplicate Node headers checksum');
+          const bytes = await download(filename);
+          assert(createHash('sha256').update(bytes).digest('hex') === entries[0].slice(0, 64), 'Node headers checksum mismatch');
+          const directory = mkdtempSync(join(process.env.RUNNER_TEMP, 'frame-forwarding-node-'));
+          const archive = join(directory, filename);
+          writeFileSync(archive, bytes);
+          run('tar', ['-xzf', archive, '-C', directory]);
+          appendFileSync(process.env.GITHUB_ENV, `DSH_NODE_INCLUDE=${join(directory, `node-v${version}`, 'include/node')}\n`);
+          NODE
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows' && steps.sdk.outputs.enabled == 'true'
+        with:
+          arch: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - name: Prepare Windows SDK lifecycle dependencies
+        if: runner.os == 'Windows' && steps.sdk.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $version = node -p "process.versions.node"
+          $arch = node -p "process.arch"
+          $directory = Join-Path $env:RUNNER_TEMP ("frame-forwarding-node-$version-$arch-" + [guid]::NewGuid().ToString())
+          New-Item -ItemType Directory $directory | Out-Null
+          $headers = Join-Path $directory 'headers.tar.gz'
+          $library = Join-Path $directory 'node.lib'
+          $checksums = Join-Path $directory 'SHASUMS256.txt'
+          Invoke-WebRequest "https://nodejs.org/dist/v$version/SHASUMS256.txt" -OutFile $checksums
+          Invoke-WebRequest "https://nodejs.org/dist/v$version/node-v$version-headers.tar.gz" -OutFile $headers
+          Invoke-WebRequest "https://nodejs.org/dist/v$version/win-$arch/node.lib" -OutFile $library
+          foreach ($artifact in @(@{ Name = "node-v$version-headers.tar.gz"; Path = $headers }, @{ Name = "win-$arch/node.lib"; Path = $library })) {
+            $pattern = '^[0-9a-f]{64}  ' + [regex]::Escape($artifact.Name) + '$'
+            $entries = @(Get-Content $checksums | Where-Object { $_ -cmatch $pattern })
+            if ($entries.Count -ne 1) { throw "Missing or duplicate Node checksum: $($artifact.Name)" }
+            $expected = ($entries[0] -split '\s+')[0]
+            if ((Get-FileHash $artifact.Path -Algorithm SHA256).Hash -ne $expected) { throw "Node checksum mismatch: $($artifact.Name)" }
+          }
+          tar -xzf $headers -C $directory
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "DSH_NODE_INCLUDE=$directory/node-v$version/include/node" >> $env:GITHUB_ENV
+          "DSH_NODE_LIB=$library" >> $env:GITHUB_ENV
+      - name: Prepare Electron for native presentation qualification
+        if: steps.sdk.outputs.enabled == 'true'
+        run: node packages/frame-forwarding/node_modules/electron/install.js
+      - name: Prepare the hosted Windows ARM64 interactive desktop
+        if: steps.sdk.outputs.enabled == 'true' && runner.os == 'Windows' && runner.arch == 'ARM64' && runner.environment == 'github-hosted'
+        shell: pwsh
+        run: '& packages/frame-forwarding/scripts/prepare-ci-desktop.ps1'
+      - name: Preserve frame-forwarding diagnostics
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: '"DSH_FRAME_FORWARDING_DIAGNOSTICS=$env:RUNNER_TEMP/frame-forwarding-diagnostics" >> $env:GITHUB_ENV'
+      - name: Install Windows ARM64 C++ runtime
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'vc_redist.arm64.exe'
+          Invoke-WebRequest 'https://aka.ms/vs/17/release/vc_redist.arm64.exe' -OutFile $installer
+          $process = Start-Process $installer -ArgumentList '/install', '/quiet', '/norestart' -WindowStyle Hidden -Wait -PassThru
+          if ($process.ExitCode -notin @(0, 1638, 3010)) { throw "ARM64 VC runtime install failed: $($process.ExitCode)" }
+      - name: Qualify the exact installed adapter and engine offline
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          QUALIFIED_SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+          LIBREOFFICE_RENDER_ARTIFACTS: ${{ runner.temp }}/render-artifacts
+          NATIVE_HOST: ${{ steps.sdk.outputs.native }}
+        run: |
+          export GITHUB_SHA="$QUALIFIED_SOURCE_COMMIT"
+          if [ "$RUNNER_OS" = Linux ] && [ "$RUNNER_ARCH" = X64 ]; then
+            # Qualify WASM once, alongside the x64 native receipt. The arm64 host
+            # follows the native-only path below and must produce its own receipt.
+            status=0
+            LIBREOFFICE_RENDER_ARTIFACTS="$LIBREOFFICE_RENDER_ARTIFACTS/wasm" \
+              pnpm exec node scripts/verify-release-host.mjs .release/candidate --wasm-only || status=$?
+            if [ "$NATIVE_HOST" = true ]; then
+              LIBREOFFICE_RENDER_ARTIFACTS="$LIBREOFFICE_RENDER_ARTIFACTS/native" \
+                pnpm exec node scripts/verify-release-host.mjs .release/candidate || status=$?
+            fi
+            exit "$status"
+          else
+            pnpm exec node scripts/verify-release-host.mjs .release/candidate
+          fi
+      - name: Install XZ-capable archive tools on Windows x64
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        id: archive-tools
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MSYS
+          install: tar xz
+      - name: Qualify the exact installed Windows adapter and engine offline
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          QUALIFIED_SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+          LIBREOFFICE_RENDER_ARTIFACTS: ${{ runner.temp }}/render-artifacts
+          ARCHIVE_TOOLS_ROOT: ${{ steps.archive-tools.outputs.msys2-location }}
+        run: |
+          $env:GITHUB_SHA = $env:QUALIFIED_SOURCE_COMMIT
+          # Git Bash tar treats drive-qualified archive paths as remote hosts.
+          $env:PATH = "$env:SystemRoot\System32;$env:PATH"
+          # Older Windows bsdtar builds lack built-in XZ support. GNU tar needs
+          # an installed xz and --force-local for drive-qualified archive paths.
+          if ((tar --version) -notmatch 'liblzma') {
+            if (!$env:ARCHIVE_TOOLS_ROOT) { throw 'XZ-capable archive tools are required' }
+            $archiveTools = Join-Path $env:ARCHIVE_TOOLS_ROOT 'usr/bin'
+            foreach ($tool in @('tar.exe', 'xz.exe')) {
+              if (!(Test-Path (Join-Path $archiveTools $tool))) { throw "Missing archive tool: $tool" }
+            }
+            $env:PATH = "$archiveTools;$env:PATH"
+            $env:TAR_OPTIONS = '--force-local'
+          }
+          # The uploaded adapter is already packed; keep this PATH when launching Node.
+          node -e "const cp = require('node:child_process'); console.log(cp.execFileSync('where.exe', ['tar'], {encoding:'utf8'})); console.log(cp.execFileSync('tar', ['--version'], {encoding:'utf8'}));"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/verify-release-host.mjs .release/candidate
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-qualification-${{ matrix.runner }}
+          path: |
+            .release/candidate/evidence
+            ${{ runner.temp }}/render-artifacts
+            ${{ runner.temp }}/frame-forwarding-diagnostics
+          if-no-files-found: ignore
+
+  sdk-prebuilds:
+    if: github.event_name == 'workflow_dispatch' && inputs.sdk_prebuilds
+    name: SDK / ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            platform: darwin-arm64
+            arch: arm64
+          - runner: macos-15-intel
+            platform: darwin-x64
+            arch: x64
+          - runner: windows-2022
+            platform: win32-x64
+            arch: x64
+          - runner: windows-11-arm
+            platform: win32-arm64
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          architecture: ${{ matrix.arch }}
+      - uses: ilammy/msvc-dev-cmd@v1
+        if: runner.os == 'Windows'
+        with:
+          arch: ${{ matrix.arch }}
+      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - name: Prepare verified Node headers and import library
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+          import { join, resolve } from 'node:path';
+          import { execFileSync } from 'node:child_process';
+          const version = process.versions.node;
+          const base = `https://nodejs.org/dist/v${version}`;
+          const directory = resolve('.build/frame-forwarding-node');
+          mkdirSync(directory, { recursive: true });
+          const download = async name => {
+            const response = await fetch(`${base}/${name}`, { signal: AbortSignal.timeout(120_000) });
+            assert(response.ok, `Node download failed: ${name}, HTTP ${response.status}`);
+            return Buffer.from(await response.arrayBuffer());
+          };
+          const checksums = (await download('SHASUMS256.txt')).toString('utf8').split(/\r?\n/);
+          const verified = async (name, destination) => {
+            const entries = checksums.filter(line => line.endsWith(`  ${name}`));
+            assert(entries.length === 1 && /^[a-f0-9]{64}  /.test(entries[0]) && entries[0].length === 66 + name.length,
+              `Missing or duplicate Node checksum: ${name}`);
+            const bytes = await download(name);
+            assert(createHash('sha256').update(bytes).digest('hex') === entries[0].slice(0, 64), `Node checksum mismatch: ${name}`);
+            writeFileSync(destination, bytes);
+          };
+          const headers = join(directory, 'headers.tar.gz');
+          await verified(`node-v${version}-headers.tar.gz`, headers);
+          const tar = process.platform === 'win32' ? join(process.env.SystemRoot, 'System32/tar.exe') : 'tar';
+          execFileSync(tar, ['-xzf', headers, '-C', directory]);
+          appendFileSync(process.env.GITHUB_ENV, `DSH_NODE_INCLUDE=${join(directory, `node-v${version}`, 'include/node')}\n`);
+          if (process.platform === 'win32') {
+            const library = join(directory, 'node.lib');
+            await verified(`win-${process.arch}/node.lib`, library);
+            appendFileSync(process.env.GITHUB_ENV, `DSH_NODE_LIB=${library}\n`);
+          }
+          NODE
+      - name: Build SDK at the selected source commit
+        run: pnpm build:frame-forwarding
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frame-forwarding-${{ matrix.platform }}-${{ github.sha }}
+          path: packages/frame-forwarding/prebuilds/${{ matrix.platform }}
+          if-no-files-found: error

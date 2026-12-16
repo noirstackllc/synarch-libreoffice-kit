@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "version": "0.2.4",
+  "platform": "wasm",
+  "status": "unbuilt",
+  "engine": {
+    "kind": "wasm",
+    "loader": "assets/dsoffice.cjs",
+    "wasm": "assets/dsoffice.wasm",
+    "data": "assets/dsoffice.data",
+    "metadata": "assets/dsoffice.data.js.metadata",
+    "programDirectory": "/instdir/program"
+  },
+  "files": {},
+  "source": null,
+  "licenses": []
+}
