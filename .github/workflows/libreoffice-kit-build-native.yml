@@ -19,7 +19,7 @@
 # Windows runner families here are ARM64-only and x64-only respectively. Linux targets
 # build natively on a host of their own architecture, inside a pinned manylinux_2_28
 # container (AlmaLinux 8, glibc 2.28, gcc-toolset) that fixes the glibc floor to the one
-# DSH's Linux runtime wheels require. An explicit `platforms` input may name an undeclared
+# Synarch's Linux runtime wheels require. An explicit `platforms` input may name an undeclared
 # development recipe to prove that it compiles; candidate
 # assembly imports declared targets only.
 name: Synarch LibreOffice Kit build native
