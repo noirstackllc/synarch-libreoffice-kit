@@ -1,5 +1,5 @@
 // A continuous producer: its state advances every tick and each frame uses submit_latest, never waiting for credit.
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>

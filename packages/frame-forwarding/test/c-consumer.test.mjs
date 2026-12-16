@@ -22,7 +22,7 @@ test('a C consumer links the static SDK and closes after a bidirectional exchang
   });
   const source = join(temporary, 'consumer.c'), object = join(temporary, 'consumer.obj');
   const executable = join(temporary, process.platform === 'win32' ? 'consumer.exe' : 'consumer');
-  await writeFile(source, `#include "dsh_frame_forwarding.h"
+  await writeFile(source, `#include "syn_frame_forwarding.h"
 #include <string.h>
 int main(int argc, char** argv) {
   char error[256] = {0};

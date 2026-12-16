@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Hira Barton -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # Licensing
 
 This repository is an open-source MPL-2.0 fork. It is not offered under a proprietary source license.

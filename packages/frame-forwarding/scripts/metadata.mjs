@@ -13,12 +13,12 @@ export const targets = ['darwin-arm64', 'darwin-x64', 'win32-x64', 'win32-arm64'
  */
 export const capabilities = ['transferable-tx', 'producer-local-handles'];
 export const buildSources = [
-  'include/dsh_frame_forwarding.h', 'src/graphite-interop-internal.hxx', 'src/node-producer.cc', 'src/producer-internal.h', 'src/transport.h', 'src/transport.cc', 'src/relay-transport.inc',
+  'include/syn_frame_forwarding.h', 'src/graphite-interop-internal.hxx', 'src/node-producer.cc', 'src/producer-internal.h', 'src/transport.h', 'src/transport.cc', 'src/relay-transport.inc',
   'src/producer.cc', 'src/receiver.cc', 'src/win-delay-load.cc', 'src/win-delay-load.LICENSE', 'src/graphite-interop.cc',
   'CMakeLists.txt', 'sdk.json', 'scripts/build.mjs', 'scripts/metadata.mjs', 'scripts/source-identity.mjs', 'scripts/build-webgpu.mjs', 'webgpu-dependencies.json',
 ];
 export const webgpuSources = ['CMakeLists.txt', 'sdk.json', 'scripts/metadata.mjs', 'webgpu-dependencies.json',
-  'scripts/build-webgpu.mjs', 'include/dsh_frame_forwarding.h', 'src/graphite-interop-internal.hxx', 'src/producer.cc', 'src/producer-internal.h', 'src/transport.cc', 'src/transport.h',
+  'scripts/build-webgpu.mjs', 'include/syn_frame_forwarding.h', 'src/graphite-interop-internal.hxx', 'src/producer.cc', 'src/producer-internal.h', 'src/transport.cc', 'src/transport.h',
   'src/relay-transport.inc', 'src/graphite-interop.cc'];
 export const presentationFiles = ['browser/index', 'browser/types', 'browser/painters', 'browser/display',
   'electron/index', 'electron/adapter', 'electron/transfer', 'electron/preload']
@@ -38,7 +38,7 @@ export function hashFile(file) {
 export function updateSdkMetadata(root = sdkRoot) {
   const kitFile = existsSync(join(root, '../package.json')) ? join(root, '../package.json') : join(root, '../entry/package.json');
   const kit = JSON.parse(readFileSync(kitFile, 'utf8'));
-  const sdk = { version: kit.version, protocolVersion: 2, capabilities, header: 'include/dsh_frame_forwarding.h',
+  const sdk = { version: kit.version, protocolVersion: 2, capabilities, header: 'include/syn_frame_forwarding.h',
     sources: ['src/transport.cc', 'src/producer.cc'], cxxStandard: 17, platforms: targets,
     staticLibraries: Object.fromEntries(targets.map(target => [target,
       `prebuilds/${target}/${target.startsWith('win32-') ? 'dsh_frame_forwarding_sdk.lib' : 'libdsh_frame_forwarding_sdk.a'}`])),

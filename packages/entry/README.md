@@ -169,3 +169,7 @@ This package is licensed under [MPL-2.0](LICENSE). The engine packages include `
 ## Frame forwarding SDK
 
 `@synarch-ai/libreoffice-kit/frame-forwarding` provides the standalone Node producer/receiver and C/C++ SDK for macOS and Windows x64/ARM64. Install with `--omit=optional` when LibreOffice engines are not needed. All four addons and static libraries ship in the main Kit package. `./frame-forwarding/sdk` describes source and library paths, and `./frame-forwarding/verify` checks complete SDK payloads. Installation and normal runtime do not compile or download native code. See the [SDK documentation](../frame-forwarding/README.md) for ownership and explicit diagnostic builds.
+
+---
+
+© 2026 Hira Barton. Synarch fork modifications are licensed to Noir Stack LLC under [MPL-2.0](LICENSE). Third-party attribution and notices are preserved in [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

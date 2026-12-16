@@ -1,0 +1,17 @@
+version = 1
+
+SPDX-PackageName = "synarch-libreoffice-kit"
+SPDX-PackageSupplier = "Hira Barton"
+SPDX-PackageDownloadLocation = "https://github.com/noirstackllc/synarch-libreoffice-kit"
+
+[[annotations]]
+path = ["COPYRIGHT", "AUTHORS.md", "THIRD-PARTY-NOTICES.md", "SECURITY.md", "CONTRIBUTING.md", "legal/**", "REUSE.toml"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Hira Barton"
+SPDX-License-Identifier = "MPL-2.0"
+
+[[annotations]]
+path = ["packages/frame-forwarding/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Hira Barton and contributors"
+SPDX-License-Identifier = "MIT"

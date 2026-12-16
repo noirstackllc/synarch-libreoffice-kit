@@ -124,8 +124,8 @@ test('packaged SDK recipes omit external cache and Python home paths without cha
 test('Graphite interop ships as internal C++ source with only the frame-forwarding C header public', () => {
   const sdk = join(root, 'packages/frame-forwarding');
   const metadata = JSON.parse(readFileSync(join(sdk, 'sdk.json'), 'utf8'));
-  assert.equal(metadata.header, 'include/dsh_frame_forwarding.h');
-  assert.deepEqual(metadata.buildSources.filter(file => file.startsWith('include/')), ['include/dsh_frame_forwarding.h']);
+  assert.equal(metadata.header, 'include/syn_frame_forwarding.h');
+  assert.deepEqual(metadata.buildSources.filter(file => file.startsWith('include/')), ['include/syn_frame_forwarding.h']);
   for (const file of ['src/graphite-interop-internal.hxx', 'src/graphite-interop.cc']) {
     assert.ok(metadata.buildSources.includes(file));
     const source = readFileSync(join(sdk, file), 'utf8');

@@ -160,3 +160,7 @@ pnpm test:packaging
 Real engine tests additionally require `pnpm run build:adapter`, prepared engine payloads, and `LIBREOFFICE_RUNTIME_ENTRY` pointing to the absolute path of `packages/entry/lib/index.js`. Build platforms sequentially with explicit parallelism suited to CPU and memory; `pnpm gha:matrix` lists the platform matrix. Build output remains ignored.
 
 [Benchmarks](benchmarks/README.md) measure the public disk API in separate native and WASM installations and distinguish first font indexing from converter reuse. Use the same source revision, documents, font roots, and PDF options for comparisons; frontend transport and painting are separate measurements.
+
+---
+
+© 2026 Hira Barton. Synarch fork modifications are licensed to Noir Stack LLC under [MPL-2.0](LICENSE). Third-party attribution and notices are preserved in [NOTICE](NOTICE) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -1,5 +1,5 @@
 #pragma once
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 
 /** Private polling variant: distinguish a received credit from a timeout without
  * changing the public event kinds. Only one thread may poll a client.

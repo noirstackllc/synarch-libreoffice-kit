@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Hira Barton -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # Security Policy
 
 Please report security vulnerabilities privately to Noir Stack LLC through the security contact published by the repository owner. Do not open a public issue for an unpatched vulnerability.

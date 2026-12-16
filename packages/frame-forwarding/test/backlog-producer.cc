@@ -16,7 +16,7 @@
 //
 // Every observation is one stdout line, `<ms since start> <word> <details>`. With signal=PREFIX each word also creates
 // the empty file PREFIX.<word>, so a test whose JavaScript thread is blocked can still observe progress.
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>

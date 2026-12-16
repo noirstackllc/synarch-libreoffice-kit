@@ -2,7 +2,7 @@
 // macOS (IOSurface) and Windows (D3D11). The editor still advertises its protocol versions
 // and returns raster pixels over stdio; a request for shared output fails at connection,
 // so no other entry point can be reached with a client.
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 
 #include <cstdio>
 

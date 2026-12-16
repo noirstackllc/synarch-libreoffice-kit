@@ -150,7 +150,7 @@ if (/^(darwin|win32)-(arm64|x64)$/.test(platform)) {
   rmSync(join(core, 'desktop/source/lib/dsh_webgpu.h'), { force: true });
   for (const [source, name] of [
     ['engine/native/editor-render.hxx', 'editor-render.hxx'],
-    ['packages/frame-forwarding/include/dsh_frame_forwarding.h', 'dsh_frame_forwarding.h'],
+    ['packages/frame-forwarding/include/syn_frame_forwarding.h', 'syn_frame_forwarding.h'],
     ['packages/frame-forwarding/src/graphite-interop-internal.hxx', 'graphite-interop-internal.hxx'],
     ['packages/frame-forwarding/src/producer-internal.h', 'producer-internal.h'],
     ['packages/frame-forwarding/src/transport.h', 'transport.h'],
@@ -177,7 +177,7 @@ if (/^(darwin|win32)-(arm64|x64)$/.test(platform)) {
   }
   run('git', ['add', '--intent-to-add', '--', 'vcl/inc/skia/dsh_graphite.hxx', 'vcl/skia/dsh_graphite.cxx', 'vcl/inc/skia/dsh_ganesh.hxx', 'vcl/skia/dsh_ganesh.cxx', 'vcl/skia/dsh_ganesh_metal.mm', 'vcl/skia/dsh_ganesh_vulkan.cxx', 'desktop/source/lib/graphite-interop-internal.hxx', 'desktop/source/app/dsh_native_worker.cxx',
     'desktop/source/app/dsh-document-operations.hxx', 'desktop/source/app/load-diagnostics.hxx', 'desktop/source/lib/dsh_slideshow_probe.cxx', 'desktop/source/lib/dsh_editor_session.cxx',
-    'desktop/source/lib/editor-pixels.hxx', 'desktop/source/lib/editor-render.hxx', 'desktop/source/lib/dsh_frame_forwarding.h',
+    'desktop/source/lib/editor-pixels.hxx', 'desktop/source/lib/editor-render.hxx', 'desktop/source/lib/syn_frame_forwarding.h',
     'desktop/source/lib/producer-internal.h', 'desktop/source/lib/transport.h', 'desktop/source/lib/relay-transport.inc', 'desktop/source/lib/dsh_frame_forwarding_transport.cxx', 'desktop/source/lib/dsh_frame_forwarding_producer.cxx', 'desktop/source/lib/dsh_frame_forwarding_unavailable.cxx'], core);
 }
 run(make, ['build', `PARALLELISM=${parallelism}`], build, coreEnvironment);

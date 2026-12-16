@@ -2,7 +2,7 @@
 // uv.h includes <windows.h>, whose min and max macros would replace std::min and time_point::max.
 #define NOMINMAX
 #endif
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 #include "producer-internal.h"
 #include <node_api.h>
 #include <uv.h>

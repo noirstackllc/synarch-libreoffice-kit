@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Hira Barton -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # Third-Party Notices
 
 This repository is a Synarch-maintained fork of the LibreOffice Kit wrapper. The authoritative attribution and license notices for incorporated portions are preserved in:

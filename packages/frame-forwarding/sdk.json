@@ -5,7 +5,7 @@
     "transferable-tx",
     "producer-local-handles"
   ],
-  "header": "include/dsh_frame_forwarding.h",
+  "header": "include/syn_frame_forwarding.h",
   "sources": [
     "src/transport.cc",
     "src/producer.cc"
@@ -24,7 +24,7 @@
     "win32-arm64": "prebuilds/win32-arm64/dsh_frame_forwarding_sdk.lib"
   },
   "buildSources": [
-    "include/dsh_frame_forwarding.h",
+    "include/syn_frame_forwarding.h",
     "src/graphite-interop-internal.hxx",
     "src/node-producer.cc",
     "src/producer-internal.h",

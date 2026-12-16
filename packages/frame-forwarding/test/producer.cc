@@ -2,7 +2,7 @@
 // timeout in argv[2] milliseconds, submits a 64x64 frame per "render", answers "ack", and returns its idle surfaces on
 // "trim" before answering. On Windows "usage" answers with the video memory this process uses. It writes "connected"
 // to stdout once ready and the connection error to stderr.
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

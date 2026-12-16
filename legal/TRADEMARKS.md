@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Hira Barton -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # Trademarks
 
 SYNARCH, Synarch, and Noir Stack names, logos, and brand assets are trademarks or brand identifiers of Hira Barton / Noir Stack LLC. No trademark license is granted by the software license.

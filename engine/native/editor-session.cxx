@@ -34,7 +34,7 @@
 #include <thread>
 #include <vector>
 #include "editor-pixels.hxx"
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 #ifdef SK_GRAPHITE
 #include "graphite-interop-internal.hxx"
 #include <skia/dsh_graphite.hxx>

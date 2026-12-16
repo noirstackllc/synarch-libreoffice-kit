@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Hira Barton -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # Authors
 
 ## Synarch fork

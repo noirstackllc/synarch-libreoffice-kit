@@ -7,7 +7,7 @@
 #include <vector>
 #include <functional>
 #include <chrono>
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 namespace dsh_frame_forwarding {
 constexpr uint32_t magic = 0x44535231;
 enum Kind : uint32_t { hello = 1, ready, frame, release, message, goodbye, allocate, allocated, deallocate };

@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Hira Barton -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # Contributing
 
 Contributions to this Synarch fork are accepted under the repository's MPL-2.0 terms unless a separate written agreement states otherwise.

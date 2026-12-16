@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 Hira Barton -->
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # Confidential Information and Trade Secrets
 
 This is a public open-source repository. Do not commit credentials, signing keys, private customer data, internal pricing, unpublished security details, or other confidential information.

@@ -1,7 +1,7 @@
 #ifndef DSH_GRAPHITE_INTEROP_INTERNAL_HXX
 #define DSH_GRAPHITE_INTEROP_INTERNAL_HXX
 /* Internal Graphite texture adapter; not part of the public frame-forwarding SDK. */
-#include "dsh_frame_forwarding.h"
+#include "syn_frame_forwarding.h"
 #include <webgpu/webgpu.h>
 namespace dsh::graphite::detail {
 struct InteropContext;
