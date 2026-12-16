@@ -21,14 +21,14 @@ int main() {
                 pixels.push_back((channel + 73) % 256); pixels.push_back(alpha);
             }
         auto* allocation = pixels.data();
-        dsh::editor::straightRgba(pixels, mode);
+        syn::editor::straightRgba(pixels, mode);
         if (pixels.data() != allocation) return 1;
         if (std::fwrite(pixels.data(), 1, pixels.size(), stdout) != pixels.size()) return 2;
     }
     std::vector<unsigned char> invalid(4);
-    try { dsh::editor::straightRgba(invalid, 2); return 3; } catch (const std::runtime_error&) {}
+    try { syn::editor::straightRgba(invalid, 2); return 3; } catch (const std::runtime_error&) {}
     invalid.resize(3);
-    try { dsh::editor::straightRgba(invalid, 0); return 4; } catch (const std::runtime_error&) {}
+    try { syn::editor::straightRgba(invalid, 0); return 4; } catch (const std::runtime_error&) {}
 }
 `);
   const compile = spawnSync('c++', ['-std=c++17', '-O2', '-I', fileURLToPath(new URL('../engine/native/', import.meta.url)), source, '-o', executable], { encoding: 'utf8', timeout: 30000 });

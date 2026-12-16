@@ -122,7 +122,7 @@ export async function buildWebGPU({ root = defaultRoot, arch = process.arch, out
   const python = run(process.env.DSH_PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3'),
     ['-c', 'import sys; print(sys.executable)'], root, true);
   const build = join(cache, process.platform === 'win32' ? `${platform}-clang` : platform);
-  const pathFlags = [[root, '/dsh-sdk'], [cache, '/dsh-build'], [dawn, '/dawn']]
+  const pathFlags = [[root, '/syn-sdk'], [cache, '/syn-build'], [dawn, '/dawn']]
     .flatMap(([from, to]) => ['file', 'debug'].map(kind =>
       `${process.platform === 'win32' ? '/clang:' : ''}-f${kind}-prefix-map="${from.replaceAll('\\', '/')}=${to}"`)).join(' ');
   const off = [
@@ -169,7 +169,7 @@ export async function buildWebGPU({ root = defaultRoot, arch = process.arch, out
       await cp(join(prepared[name].path, license), destination, { recursive: true });
     }
   }
-  await cp(join(root, 'LICENSE'), join(output, 'licenses', 'DSH-LICENSE'));
+  await cp(join(root, 'LICENSE'), join(output, 'licenses', 'SYN-LICENSE'));
   await rm(join(output, 'include/dsh_webgpu.h'), { force: true });
   const artifacts = await tree(output);
   delete artifacts['receipt.json'];

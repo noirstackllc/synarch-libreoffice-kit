@@ -45,10 +45,10 @@ export function publicFrameForwardingSdkBuildReceipt(receipt) {
   const definition = name => configure.find(value => value.startsWith(`-D${name}=`))?.slice(name.length + 3);
   const build = argument('-B');
   const mappings = [
-    [argument('-S'), '/dsh-sdk'],
-    [build && posix.dirname(build.replaceAll('\\', '/')), '/dsh-build'],
+    [argument('-S'), '/syn-sdk'],
+    [build && posix.dirname(build.replaceAll('\\', '/')), '/syn-build'],
     [definition('DSH_DAWN_SOURCE_DIR'), '/dawn'],
-    [definition('CMAKE_INSTALL_PREFIX'), '/dsh-install'],
+    [definition('CMAKE_INSTALL_PREFIX'), '/syn-install'],
     [definition('Python3_EXECUTABLE'), 'python3'],
   ];
   if (mappings.some(([path]) => typeof path !== 'string' || path.length === 0))

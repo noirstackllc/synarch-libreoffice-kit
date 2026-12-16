@@ -1,5 +1,5 @@
 --- /dev/null
-+++ b/external/dsh-static-msvc.props
++++ b/external/syn-static-msvc.props
 @@ -0,0 +1,17 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">

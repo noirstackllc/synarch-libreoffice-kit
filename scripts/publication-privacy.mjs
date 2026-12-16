@@ -170,7 +170,7 @@ export function auditNpmArchive(file, options = privacyOptions()) {
     if (!name.startsWith('package/') || name.split('/').some(part => part === '..') || /[\\\x00-\x1f]/.test(name)) fail('archive', 'unsafe package path');
     if (entry.uid !== 0 || entry.gid !== 0 || entry.uname || entry.gname
       || Object.keys(extended).some(key => !['path', 'size', 'mtime'].includes(key))) fail(name, 'archive ownership or extended metadata');
-    if (/(?:^|\/)(?:\._[^/]*|\.DS_Store|\.npmrc|\.env(?:\.[^/]*)?|\.git|\.dsh-dev-api|id_rsa|id_ed25519)(?:\/|$)/.test(name)) fail(name, 'private file');
+    if (/(?:^|\/)(?:\._[^/]*|\.DS_Store|\.npmrc|\.env(?:\.[^/]*)?|\.git|\.syn-dev-api|id_rsa|id_ed25519)(?:\/|$)/.test(name)) fail(name, 'private file');
     if (type === '0') {
       if (!['package/assets/dsoffice.data', 'package/assets/soffice.data'].includes(name)) auditBytes(data, name, options);
       files.set(name, data);

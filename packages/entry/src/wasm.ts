@@ -201,8 +201,8 @@ export async function withWasmSession<T>(request: Omit<WasmConversionRequest, 'o
           return path
         }, faces, request.fontCache)
         if (pdf) {
-          loadedModule.FS.mkdirTree('/usr/share/fonts/dsh-pdfium')
-          preloadPdfFonts(options, faces, (name, bytes) => loadedModule.FS.writeFile(`/usr/share/fonts/dsh-pdfium/${name}`, bytes))
+          loadedModule.FS.mkdirTree('/usr/share/fonts/syn-pdfium')
+          preloadPdfFonts(options, faces, (name, bytes) => loadedModule.FS.writeFile(`/usr/share/fonts/syn-pdfium/${name}`, bytes))
         } else preloadFonts(fontLoader, options, metadata)
       }],
       onAbort() { fatal = true },

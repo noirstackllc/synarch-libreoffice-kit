@@ -44,7 +44,7 @@ module.exports=async options=>{
  options.dshOnCallback(16,JSON.stringify({commandName:'.uno:ReportWhenIdle',idleID:'different-owner'}));
  options.preRun.forEach(hook=>hook(module));return module;
 }`)
-  const engine: WasmEngine = { backend: 'wasm', root, loader, data, wasm: join(root, 'dsh-office.wasm'), metadata: join(root, 'soffice.metadata'), programDirectory: '/instdir/program' }
+  const engine: WasmEngine = { backend: 'wasm', root, loader, data, wasm: join(root, 'syn-office.wasm'), metadata: join(root, 'soffice.metadata'), programDirectory: '/instdir/program' }
   const faces: FontFace[] = []
   if (behavior.preloadFonts) {
     const path = join(root, 'fixture.otf')
@@ -80,8 +80,8 @@ it('mounts complete PDF fonts before opening and lets immutable PDF sessions ski
   const f = await fixture({ extension: 'pdf', preloadFonts: true })
   await f.run(async session => { expect(session.pdf).toBe(true); await session.idle() })
   const calls = await f.calls(), opened = calls.findIndex(([name]) => name === 'dsh_pdf_open')
-  expect(calls.slice(0, opened).find(([name, path]) => name === 'write' && String(path).startsWith('/usr/share/fonts/dsh-pdfium/')))
-    .toEqual(['write', expect.stringMatching(/^\/usr\/share\/fonts\/dsh-pdfium\/.*\.otf$/), 36])
+  expect(calls.slice(0, opened).find(([name, path]) => name === 'write' && String(path).startsWith('/usr/share/fonts/syn-pdfium/')))
+    .toEqual(['write', expect.stringMatching(/^\/usr\/share\/fonts\/syn-pdfium\/.*\.otf$/), 36])
   expect(calls.some(([name]) => name === 'dsh_lok_pump' || name === 'dsh_lok_initialize')).toBe(false)
   expect(calls.slice(-2).map(([name]) => name)).toEqual(['dsh_pdf_destroy', 'terminate'])
 })

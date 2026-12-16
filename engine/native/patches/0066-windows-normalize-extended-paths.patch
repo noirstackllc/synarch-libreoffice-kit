@@ -52,7 +52,7 @@
 +#ifdef _WIN32
 +    void SystemPath_FileURL::getSystemPathFromFileURL_long()
 +    {
-+        const OUString roots[] = { u"C:\\"_ustr, u"\\\\localhost\\dsh-missing-share\\"_ustr };
++        const OUString roots[] = { u"C:\\"_ustr, u"\\\\localhost\\syn-missing-share\\"_ustr };
 +        const OUString suffix = u"\\program\\..\\.\\share\\\\file.ui"_ustr;
 +        for (const auto& root : roots)
 +        {

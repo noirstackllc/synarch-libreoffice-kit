@@ -298,8 +298,8 @@ int dsh_lok_document_export(LibreOfficeKit* office, LibreOfficeKitDocument* docu
     const char* url, const char* format, const char* filterOptions, int calculate, const char* sheet)
 {
     return guarded([&] {
-        if (calculate) dsh::recalculate(office, document);
-        if (std::strcmp(format, "csv") == 0) dsh::selectCsvSheet(office, document, sheet && sheet[0] ? sheet : nullptr);
+        if (calculate) syn::recalculate(office, document);
+        if (std::strcmp(format, "csv") == 0) syn::selectCsvSheet(office, document, sheet && sheet[0] ? sheet : nullptr);
         return document->pClass->saveAs(document, url, format, filterOptions);
     }, 0);
 }

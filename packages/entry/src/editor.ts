@@ -46,7 +46,7 @@ export interface OpenDocumentOptions {
 /** A snapshot identifies exactly the serialized document revision; later input remains unsaved. */
 export interface EditorSnapshot { readonly bytes: Uint8Array; readonly format: OfficeFormat; readonly revision: number }
 
-/** Correlation fields for a shared image delivered through the DSH native SDK. */
+/** Correlation fields for a shared image delivered through the SYN native SDK. */
 export interface EditorSurfaceRequest {
   readonly requestId: string
   readonly generation: number

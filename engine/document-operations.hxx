@@ -10,7 +10,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace dsh {
+namespace syn {
 inline void checkError(LibreOfficeKit* office)
 {
     std::unique_ptr<char, decltype(&std::free)> error(office->pClass->getError(office), std::free);

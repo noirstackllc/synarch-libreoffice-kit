@@ -44,13 +44,13 @@ const emsdk = path.resolve(values.emsdk);
 const build = path.resolve(values.build);
 const tarballs = path.resolve(values.tarballs);
 const output = path.resolve(values.output);
-const receiptPath = path.join(build, 'dsh-wasm-build.json');
+const receiptPath = path.join(build, 'syn-wasm-build.json');
 const shimTarget = path.join(source, 'desktop/source/lib/dsh_wasm.cxx');
 const operationsTarget = path.join(source, 'desktop/source/lib/dsh_document_operations.hxx');
 const identityPaths = { workspace: repository, source, build, tarballs, emsdk };
 const env = buildEnvironment(process.env, 'wasm', identityPaths);
 const identity = buildIdentity('wasm', identityPaths, env);
-const identityFile = path.join(build, 'dsh-build-identity.json');
+const identityFile = path.join(build, 'syn-build-identity.json');
 env.MAKE = env.GNUMAKE || env.MAKE || (process.platform === 'darwin' ? 'gmake' : 'make');
 const artifacts = {
   'soffice.cjs': 'soffice.js',
@@ -125,7 +125,7 @@ function prepare() {
 }
 
 function withEmsdk(command, args, options = {}) {
-  return run('bash', ['-c', 'set -e\nsource "$1" >/dev/null\nshift\nexec "$@"', 'dsh-libreoffice-build', path.join(emsdk, 'emsdk_env.sh'), command, ...args], options);
+  return run('bash', ['-c', 'set -e\nsource "$1" >/dev/null\nshift\nexec "$@"', 'syn-libreoffice-build', path.join(emsdk, 'emsdk_env.sh'), command, ...args], options);
 }
 
 function verifyRecipe() {

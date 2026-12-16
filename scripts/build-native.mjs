@@ -97,7 +97,7 @@ if (process.platform === 'win32') {
   buildEnvironment[pathKey] = [dirname(make), dirname(compiler.stdout.trim().split(/\r?\n/)[0]), join(cygwin, 'bin'), buildEnvironment[pathKey]].join(';');
 }
 const identity = { ...buildIdentity(platform, identityPaths, buildEnvironment), ...(crossCompile ? { crossCompile: true } : {}), ...(clangCl ? { compiler: 'clang-cl' } : {}) };
-const identityFile = join(build, 'dsh-build-identity.json');
+const identityFile = join(build, 'syn-build-identity.json');
 if (args.includes('--resume') || existsSync(join(build, 'config_host.mk'))) {
   if (!existsSync(identityFile) || JSON.stringify(JSON.parse(readFileSync(identityFile, 'utf8'))) !== JSON.stringify(identity))
     throw new Error('Build identity differs; use a fresh Core build directory');
@@ -126,10 +126,10 @@ if (/^(darwin|win32)-(arm64|x64)$/.test(platform)) {
 
 {
   const worker = readFileSync(join(root, 'engine/native/worker.cxx'), 'utf8')
-    .replace('"../document-operations.hxx"', '"dsh-document-operations.hxx"');
+    .replace('"../document-operations.hxx"', '"syn-document-operations.hxx"');
   for (const [name, contents] of [
     ['dsh_native_worker.cxx', worker],
-    ['dsh-document-operations.hxx', readFileSync(join(root, 'engine/document-operations.hxx'), 'utf8')],
+    ['syn-document-operations.hxx', readFileSync(join(root, 'engine/document-operations.hxx'), 'utf8')],
     ['load-diagnostics.hxx', readFileSync(join(root, 'engine/native/load-diagnostics.hxx'), 'utf8')],
   ]) {
     const destination = join(core, 'desktop/source/app', name);
@@ -176,7 +176,7 @@ if (/^(darwin|win32)-(arm64|x64)$/.test(platform)) {
     if (!existsSync(destination) || readFileSync(destination, 'utf8') !== contents) writeFileSync(destination, contents);
   }
   run('git', ['add', '--intent-to-add', '--', 'vcl/inc/skia/dsh_graphite.hxx', 'vcl/skia/dsh_graphite.cxx', 'vcl/inc/skia/dsh_ganesh.hxx', 'vcl/skia/dsh_ganesh.cxx', 'vcl/skia/dsh_ganesh_metal.mm', 'vcl/skia/dsh_ganesh_vulkan.cxx', 'desktop/source/lib/graphite-interop-internal.hxx', 'desktop/source/app/dsh_native_worker.cxx',
-    'desktop/source/app/dsh-document-operations.hxx', 'desktop/source/app/load-diagnostics.hxx', 'desktop/source/lib/dsh_slideshow_probe.cxx', 'desktop/source/lib/dsh_editor_session.cxx',
+    'desktop/source/app/syn-document-operations.hxx', 'desktop/source/app/load-diagnostics.hxx', 'desktop/source/lib/dsh_slideshow_probe.cxx', 'desktop/source/lib/dsh_editor_session.cxx',
     'desktop/source/lib/editor-pixels.hxx', 'desktop/source/lib/editor-render.hxx', 'desktop/source/lib/syn_frame_forwarding.h',
     'desktop/source/lib/producer-internal.h', 'desktop/source/lib/transport.h', 'desktop/source/lib/relay-transport.inc', 'desktop/source/lib/dsh_frame_forwarding_transport.cxx', 'desktop/source/lib/dsh_frame_forwarding_producer.cxx', 'desktop/source/lib/dsh_frame_forwarding_unavailable.cxx'], core);
 }

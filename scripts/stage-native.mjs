@@ -118,7 +118,7 @@ export function stageNative({ platform, core, build, repo = root }) {
   packagedSource.push('sources/core-changes.patch');
   writeFileSync(join(dir, 'sources/core.json'), `${JSON.stringify({ ...source, version, omittedBuildAliases: omitted,
     configure: publicBuildValue(configured, { workspace: repo, source: core, build, tarballs: configured.find(flag => flag.startsWith('--with-external-tar=')).slice('--with-external-tar='.length) }),
-    configureSha256: sha256(join(build, 'autogen.input')), buildIdentity: readJson(join(build, 'dsh-build-identity.json')) }, null, 2)}\n`);
+    configureSha256: sha256(join(build, 'autogen.input')), buildIdentity: readJson(join(build, 'syn-build-identity.json')) }, null, 2)}\n`);
   packagedSource.push('sources/core.json');
   function inventory(prefix) {
     return readdirSync(join(dir, prefix), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((entry) => {

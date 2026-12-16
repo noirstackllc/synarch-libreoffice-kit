@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace dsh::editor {
+namespace syn::editor {
 // Match ImageData's Uint8ClampedArray rounding, including half-to-even ties.
 inline unsigned char clampedChannel(double value)
 {

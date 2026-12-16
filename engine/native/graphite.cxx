@@ -1,4 +1,4 @@
-// Graphite owns the rendering recorder; DSH supplies the actual WebGPU objects.
+// Graphite owns the rendering recorder; SYN supplies the actual WebGPU objects.
 #include <skia/dsh_graphite.hxx>
 #include <skia/dsh_ganesh.hxx>
 #include <skia/gdiimpl.hxx>

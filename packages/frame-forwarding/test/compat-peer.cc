@@ -55,7 +55,7 @@ Endpoint published() {
 #if defined(__APPLE__)
   endpoint.name = "ai.synarch render." + hex(32);
 #else
-  endpoint.name = "\\\\.\\pipe\\dsh-render-" + hex(32);
+  endpoint.name = "\\\\.\\pipe\\syn-render-" + hex(32);
 #endif
   return endpoint;
 }

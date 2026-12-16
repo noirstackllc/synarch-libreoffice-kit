@@ -283,7 +283,7 @@ DocumentPtr loadDocument(const Request& request, LibreOfficeKit* office)
         std::fprintf(stderr, "officeLoad {\"type\":%d,\"payload\":%s}\n", type, jsonString(payload).c_str());
         std::fflush(stderr);
     };
-    dsh::LoadDiagnostics loading(office, diagnostics ? report : nullptr);
+    syn::LoadDiagnostics loading(office, diagnostics ? report : nullptr);
     if (diagnostics) { std::fputs("officeLoad begin\n", stderr); std::fflush(stderr); }
     LibreOfficeKitDocument* loaded = nullptr;
     if (!request.source.empty()) {
@@ -312,8 +312,8 @@ void convert(const Request& request)
     prepareEnvironment(request);
     auto office = createOffice(request);
     auto document = loadDocument(request, office.get());
-    if (request.recalculate) dsh::recalculate(office.get(), document.get());
-    if (request.format == "csv") dsh::selectCsvSheet(office.get(), document.get(), request.sheet.empty() ? nullptr : request.sheet.c_str());
+    if (request.recalculate) syn::recalculate(office.get(), document.get());
+    if (request.format == "csv") syn::selectCsvSheet(office.get(), document.get(), request.sheet.empty() ? nullptr : request.sheet.c_str());
     const auto options = std::string("{\"ReduceImageResolution\":{\"type\":\"boolean\",\"value\":\"true\"},\"MaxImageResolution\":{\"type\":\"long\",\"value\":\"")
         + std::to_string(request.resolution) + "\"},\"ExportBookmarks\":{\"type\":\"boolean\",\"value\":\"true\"}}";
     const auto output = fileUrl(request.output);

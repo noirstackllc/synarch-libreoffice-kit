@@ -23,7 +23,7 @@ test('real native PDF uses configured missing-family substitutions and preserves
   const substitute = select(['Courier New', 'Liberation Mono', 'DejaVu Sans Mono', 'Menlo', 'Monaco']);
   const original = select(['Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', 'Times New Roman']);
   if (!substitute || !original) { t.skip('This host needs distinct readable Latin text and monospace families.'); return; }
-  const missing = 'DSH Missing Configured Typeface';
+  const missing = 'SYN Missing Configured Typeface';
   assert.ok(!faces.some(face => face.aliases.includes(normalize(missing))));
   const { createConverter } = await import(pathToFileURL(entry).href);
   const root = await mkdtemp(join(tmpdir(), 'synarch-native-font-substitution-'));

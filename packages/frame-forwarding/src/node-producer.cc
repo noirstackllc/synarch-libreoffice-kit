@@ -328,7 +328,7 @@ void dispatch(napi_env env, napi_value callback, void* context, void* data) {
     napi_value exception; napi_get_and_clear_last_exception(env, &exception);
     const auto diagnostics = std::getenv("DSH_FRAME_FORWARDING_DIAGNOSTICS");
     if (diagnostics && std::strcmp(diagnostics, "1") == 0)
-      std::fputs("DSH native producer event callback threw; delivery continues\n", stderr);
+      std::fputs("SYN native producer event callback threw; delivery continues\n", stderr);
   }
   if (delivery->type == Delivery::closed) { self->delivered = true; finish_on_main(self); }
 }
@@ -366,7 +366,7 @@ napi_value create_producer(napi_env env, napi_callback_info info) {
   napi_type_tag_object(env, native, &producer_tag);
   property(env, result, "native", native); property(env, result, "ready", ready); property(env, result, "closed", closed);
   auto callback_holder = new std::shared_ptr<Producer>(self);
-  if (napi_create_threadsafe_function(env, args[3], nullptr, text(env, "DSH native producer"), max_pending + 4, 2,
+  if (napi_create_threadsafe_function(env, args[3], nullptr, text(env, "SYN native producer"), max_pending + 4, 2,
       callback_holder, [](napi_env, void* data, void*) { delete static_cast<std::shared_ptr<Producer>*>(data); }, self.get(), dispatch, &self->callback) != napi_ok) {
     delete callback_holder;
     return invalid(env, "Cannot create native producer dispatcher");

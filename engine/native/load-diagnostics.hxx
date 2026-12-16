@@ -7,7 +7,7 @@
 #include <LibreOfficeKit/LibreOfficeKitEnums.h>
 #include <string>
 
-namespace dsh {
+namespace syn {
 // The helper owns this office callback only while loading one document.
 class LoadDiagnostics {
     LibreOfficeKit* office_;

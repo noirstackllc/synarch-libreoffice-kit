@@ -9,9 +9,9 @@ diff --git a/desktop/Executable_soffice_bin.mk b/desktop/Executable_soffice_bin.
 --- a/desktop/Executable_soffice_bin.mk
 +++ b/desktop/Executable_soffice_bin.mk
 @@ -49,6 +49,7 @@
- $(eval $(call gb_Executable_add_ldflags,soffice_bin,/OPT:REF /OPT:ICF /INCREMENTAL:NO /MAP:$(WORKDIR)/dsh-native-static.map))
+ $(eval $(call gb_Executable_add_ldflags,soffice_bin,/OPT:REF /OPT:ICF /INCREMENTAL:NO /MAP:$(WORKDIR)/syn-native-static.map))
  else
- $(eval $(call gb_Executable_add_ldflags,soffice_bin,-Wl$(COMMA)--gc-sections -Wl$(COMMA)--exclude-libs$(COMMA)ALL -Wl$(COMMA)-Map=$(WORKDIR)/dsh-native-static.map))
+ $(eval $(call gb_Executable_add_ldflags,soffice_bin,-Wl$(COMMA)--gc-sections -Wl$(COMMA)--exclude-libs$(COMMA)ALL -Wl$(COMMA)-Map=$(WORKDIR)/syn-native-static.map))
 +$(eval $(call gb_Executable_add_ldflags,soffice_bin,-static-libstdc++ -static-libgcc))
  endif
  else

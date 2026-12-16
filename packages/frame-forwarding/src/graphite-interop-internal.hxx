@@ -3,7 +3,7 @@
 /* Internal Graphite texture adapter; not part of the public frame-forwarding SDK. */
 #include "syn_frame_forwarding.h"
 #include <webgpu/webgpu.h>
-namespace dsh::graphite::detail {
+namespace syn::graphite::detail {
 struct InteropContext;
 struct InteropFrame;
 /** Borrowed native Dawn objects. Release producer-owned references before destroying
@@ -46,7 +46,7 @@ int discard(InteropFrame* frame, char* error, size_t error_size);
 /** Dispose the lease; an active lease is cancelled. No context/client call may race. */
 void release_frame(InteropFrame* frame);
 /** Release SDK context ownership. Outstanding frames retain the device; consumers'
- * imported images are owned by the existing DSH release protocol. */
+ * imported images are owned by the existing SYN release protocol. */
 void destroy_context(InteropContext* context);
 }
 #endif

@@ -53,7 +53,7 @@ extern "C" void dsh_native_paint_ganesh(LibreOfficeKitDocument*, const office_ga
 extern "C" int dsh_native_slideshow_ganesh(void*, const office_ganesh::Target*, int*);
 extern "C" void dsh_native_slideshow_draw_ganesh(void*, const office_ganesh::Target*);
 namespace {
-dsh::graphite::detail::InteropContext* graphiteContext = nullptr;
+syn::graphite::detail::InteropContext* graphiteContext = nullptr;
 /** Appends the recorded Graphite failure to a fixed message, when the backend recorded one. */
 std::string withGraphiteCause(std::string message)
 {
@@ -65,7 +65,7 @@ extern "C" void dsh_native_graphite_initialize(unsigned long long cacheBytes)
 {
     if (graphiteContext) throw std::runtime_error("Graphite is already initialized");
     char error[512]{};
-    dsh::graphite::detail::DawnObjects objects{};
+    syn::graphite::detail::DawnObjects objects{};
     WGPUDeviceDescriptor descriptor = WGPU_DEVICE_DESCRIPTOR_INIT;
     descriptor.deviceLostCallbackInfo.mode = WGPUCallbackMode_AllowSpontaneous;
     descriptor.deviceLostCallbackInfo.callback = [](WGPUDevice const*, WGPUDeviceLostReason reason, WGPUStringView message, void*, void*) {
@@ -78,16 +78,16 @@ extern "C" void dsh_native_graphite_initialize(unsigned long long cacheBytes)
         std::fprintf(stderr, "WebGPU: %s\n", text.c_str());
         office_graphite::deviceError(text.c_str());
     };
-    auto* context = dsh::graphite::detail::create_context(&descriptor, &objects, error, sizeof(error));
+    auto* context = syn::graphite::detail::create_context(&descriptor, &objects, error, sizeof(error));
     if (!context) throw std::runtime_error(error);
     try { office_graphite::initialize(objects.instance, objects.device, objects.queue, static_cast<size_t>(cacheBytes)); }
-    catch (...) { dsh::graphite::detail::destroy_context(context); throw; }
+    catch (...) { syn::graphite::detail::destroy_context(context); throw; }
     graphiteContext = context;
 }
 extern "C" void dsh_native_graphite_shutdown()
 {
     office_graphite::shutdown();
-    dsh::graphite::detail::destroy_context(graphiteContext);
+    syn::graphite::detail::destroy_context(graphiteContext);
     graphiteContext = nullptr;
 }
 #else
@@ -690,7 +690,7 @@ extern "C" SAL_DLLPUBLIC_EXPORT void dsh_native_editor_session(
                         document->pClass->paintTile(document, pixels.data(), width, height, bounded(value, "x", 0, INT_MAX), bounded(value, "y", 0, INT_MAX),
                             bounded(value, "width", 1, INT_MAX), bounded(value, "height", 1, INT_MAX));
                     });
-                    dsh::editor::straightRgba(pixels, document->pClass->getTileMode(document));
+                    syn::editor::straightRgba(pixels, document->pClass->getTileMode(document));
                     reply.put("pixelWidth", width); reply.put("pixelHeight", height); reply.put("pixelFormat", "rgba-straight");
                 } else if (operation == "save") {
                     const auto path = value.get<std::string>("path"), url = value.get<std::string>("url"), format = value.get<std::string>("format");

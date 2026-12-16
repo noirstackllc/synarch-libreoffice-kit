@@ -13,7 +13,7 @@
 #include <wrl/client.h>
 #endif
 
-namespace dsh::graphite::detail {
+namespace syn::graphite::detail {
 namespace {
 void errorText(char* output, size_t size, const char* message) {
   if (output && size) std::snprintf(output, size, "%s", message);
@@ -105,7 +105,7 @@ InteropContext* create_context(const WGPUDeviceDescriptor* requested,
     feature(WGPUFeatureName_SharedTextureMemoryDXGISharedHandle);
     feature(WGPUFeatureName_SharedFenceDXGISharedHandle);
 #else
-#error DSH native WebGPU requires macOS or Windows
+#error SYN native WebGPU requires macOS or Windows
 #endif
     auto adapters = state->instance->EnumerateAdapters(&adapterOptions);
     if (adapters.empty()) throw std::runtime_error("Compatible hardware WebGPU adapter unavailable");
@@ -221,4 +221,4 @@ void release_frame(InteropFrame* frame) {
 }
 void destroy_context(InteropContext* context) { delete context; }
 
-} // namespace dsh::graphite::detail
+} // namespace syn::graphite::detail

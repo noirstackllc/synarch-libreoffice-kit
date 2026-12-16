@@ -89,7 +89,7 @@
 +$(eval $(call gb_Executable_use_system_darwin_frameworks,soffice_bin,CoreFoundation CoreText))
 +$(eval $(call gb_Executable_add_ldflags,soffice_bin,\
 +    -Wl$(COMMA)-ObjC -Wl$(COMMA)-dead_strip -Wl$(COMMA)-exported_symbol$(COMMA)_main \
-+    -Wl$(COMMA)-map$(COMMA)$(WORKDIR)/dsh-native-static.map \
++    -Wl$(COMMA)-map$(COMMA)$(WORKDIR)/syn-native-static.map \
 +))
 +ifeq ($(CPUNAME),X86_64)
 +# The Intel UNO bridge needs canonical exception RTTI from dlsym for catch matching.
@@ -100,9 +100,9 @@
 +else ifeq ($(OS),WNT)
 +$(eval $(call gb_Executable_use_system_win32_libs,soffice_bin,gdi32))
 +$(eval $(call gb_Executable_add_nativeres,soffice_bin,vcl/salsrc))
-+$(eval $(call gb_Executable_add_ldflags,soffice_bin,/OPT:REF /OPT:ICF /INCREMENTAL:NO /MAP:$(WORKDIR)/dsh-native-static.map))
++$(eval $(call gb_Executable_add_ldflags,soffice_bin,/OPT:REF /OPT:ICF /INCREMENTAL:NO /MAP:$(WORKDIR)/syn-native-static.map))
 +else
-+$(eval $(call gb_Executable_add_ldflags,soffice_bin,-Wl$(COMMA)--gc-sections -Wl$(COMMA)--exclude-libs$(COMMA)ALL -Wl$(COMMA)-Map=$(WORKDIR)/dsh-native-static.map))
++$(eval $(call gb_Executable_add_ldflags,soffice_bin,-Wl$(COMMA)--gc-sections -Wl$(COMMA)--exclude-libs$(COMMA)ALL -Wl$(COMMA)-Map=$(WORKDIR)/syn-native-static.map))
 +endif
 +else
  $(eval $(call gb_Executable_add_cobjects,soffice_bin,\

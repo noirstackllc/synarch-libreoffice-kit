@@ -39,7 +39,7 @@ int main() {
     Office office; office.pClass = &api;
     const char* detail = R"({"classification":"error","kind":"io","code":42,"message":"cannot read"})";
     {
-        dsh::LoadDiagnostics loading(&office);
+        syn::LoadDiagnostics loading(&office);
         assert(office.callback && office.data);
         office.callback(LOK_CALLBACK_STATUS_INDICATOR_SET_VALUE, "20", office.data);
         assert(loading.error().empty());
@@ -49,7 +49,7 @@ int main() {
     }
     assert(!office.callback && !office.data);
     try {
-        dsh::LoadDiagnostics loading(&office, [](int, const char* payload) { assert(payload); ++reports; });
+        syn::LoadDiagnostics loading(&office, [](int, const char* payload) { assert(payload); ++reports; });
         office.callback(LOK_CALLBACK_STATUS_INDICATOR_START, nullptr, office.data);
         office.callback(LOK_CALLBACK_ERROR, detail, office.data);
         throw std::runtime_error(loading.error());
