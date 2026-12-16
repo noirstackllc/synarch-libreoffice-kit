@@ -28,5 +28,6 @@
   ],
   "scripts": {
     "prepack": "node ../../scripts/verify-artifacts.mjs ."
-  }
+  },
+  "author": "Hira Barton"
 }

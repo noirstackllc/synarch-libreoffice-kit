@@ -9,6 +9,6 @@
 
 - LibreOffice / The Document Foundation contributors
 - Macro LibreOfficeKit contributors
-- DeepSeek Harness contributors for incorporated MIT-licensed portions
+- Contributors to incorporated MIT-licensed portions identified in NOTICE
 
 See NOTICE and THIRD-PARTY-NOTICES.md for the required attribution and license terms. This file records provenance and does not alter ownership of third-party works.
